@@ -26,8 +26,8 @@ export interface Household {
   /** Anchors the monthly Period (1–28). */
   periodStartDay: number
   /**
-   * IANA zone that decides what "today" is. Null only for a Personal household
-   * created before zones were recorded — read it as the device zone.
+   * IANA zone that decides what "today" is. The API always sets one; null is
+   * read as the device zone, as a defensive fallback only.
    */
   timeZone: string | null
   /** The current user's role in this Household. */
@@ -36,10 +36,9 @@ export interface Household {
 }
 
 /**
- * Where a new ledger row goes and who is writing it. `profileId` is still
- * stored on the row (the pre-household owner column, dropped in the contract
- * migration); access is decided by membership of `householdId`, and the author
- * is taken from the token, never from here.
+ * Where a new ledger row goes, and who the signed-in writer is. Only
+ * `householdId` is sent: the backend takes the author from the token. The
+ * `profileId` is for the UI (e.g. labelling the user's own entries "You").
  */
 export interface LedgerScope {
   householdId: string

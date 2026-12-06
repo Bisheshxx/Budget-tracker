@@ -1,6 +1,13 @@
 import { supabase } from '#/lib/supabase'
 import type { Session } from '@supabase/supabase-js'
-import type { AuthSession, Credentials } from '#/features/auth/types/auth.type'
+import type {
+  AuthSession,
+  Credentials,
+  EmailLinkToken,
+  OAuthStart,
+  PasswordReset,
+  SignUpInput,
+} from '#/features/auth/types/auth.type'
 import { DataError } from '#/data/data-error'
 import { toDataError } from '#/data/supabase-error'
 import type { IAuthRepository } from './IAuthRepository'
@@ -21,12 +28,30 @@ function toAuthSession(session: Session | null): AuthSession | null {
   }
 }
 
+// The emailed-token flows (confirm, reset) belong to the API; Supabase handles
+// its own links on its side. Removed with Supabase (ADR 0013).
+function notOnSupabase(): never {
+  throw new DataError(
+    'unknown',
+    'This is not available on the Supabase backend.',
+  )
+}
+
 export class SupabaseAuthRepository implements IAuthRepository {
-  async signUp(credentials: Credentials): Promise<AuthSession | null> {
-    const { data, error } = await supabase.auth.signUp(credentials)
+  // `timeZone` is ignored: Supabase's signup trigger creates the Personal
+  // household without one (read as the device zone).
+  async signUp({ email, password }: SignUpInput): Promise<void> {
+    const { error } = await supabase.auth.signUp({ email, password })
     if (error) throw toDataError(error)
-    // With email confirmation enabled, session is null until the user confirms.
-    return toAuthSession(data.session)
+  }
+
+  async confirmEmail(_input: EmailLinkToken): Promise<AuthSession> {
+    return notOnSupabase()
+  }
+
+  async resendConfirmation(email: string): Promise<void> {
+    const { error } = await supabase.auth.resend({ type: 'signup', email })
+    if (error) throw toDataError(error)
   }
 
   async signIn(credentials: Credentials): Promise<AuthSession> {
@@ -42,12 +67,37 @@ export class SupabaseAuthRepository implements IAuthRepository {
     return session
   }
 
-  async signInWithOAuth(provider: 'google', redirectTo: string): Promise<void> {
+  async requestPasswordReset(email: string): Promise<void> {
+    const { error } = await supabase.auth.resetPasswordForEmail(email)
+    if (error) throw toDataError(error)
+  }
+
+  async resetPassword(_input: PasswordReset): Promise<void> {
+    return notOnSupabase()
+  }
+
+  async signInWithOAuth(
+    provider: 'google',
+    { redirectTo }: OAuthStart,
+  ): Promise<void> {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo },
     })
     if (error) throw toDataError(error)
+  }
+
+  async exchangeOAuthCode(code: string): Promise<AuthSession> {
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+    if (error) throw toDataError(error)
+    const session = toAuthSession(data.session)
+    if (!session) {
+      throw new DataError(
+        'unknown',
+        'Sign in succeeded but no session returned',
+      )
+    }
+    return session
   }
 
   async signOut(): Promise<void> {

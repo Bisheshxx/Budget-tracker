@@ -1,6 +1,7 @@
 import { supabase } from '#/lib/supabase'
 import { toDataError } from '#/data/supabase-error'
 import { toTransaction } from '#/data/transactions/supabase-transactions-repository'
+import { currentProfileId } from '#/data/supabase-session'
 import type { Database } from '#/lib/database.types'
 import type {
   MonthlyNth,
@@ -103,7 +104,8 @@ function toRecurringTransaction(
 ): RecurringTransaction {
   return {
     id: row.id,
-    userId: row.user_id,
+    householdId: row.household_id,
+    createdBy: row.user_id,
     categoryId: row.category_id,
     name: row.name,
     amountCents: row.amount_cents,
@@ -151,17 +153,6 @@ function monthlyRuleColumns(monthlyRule: MonthlyRule | null): {
 }
 
 export class SupabaseRecurringTransactionRepository implements IRecurringTransactionRepository {
-  async listActive(householdId: string): Promise<RecurringTransaction[]> {
-    const { data, error } = await supabase
-      .from('recurring_transactions')
-      .select('*')
-      .eq('household_id', householdId)
-      .eq('active', true)
-      .order('created_at', { ascending: true })
-    if (error) throw toDataError(error)
-    return data.map(toRecurringTransaction)
-  }
-
   async listAll(householdId: string): Promise<RecurringTransaction[]> {
     const { data, error } = await supabase
       .from('recurring_transactions')
@@ -179,7 +170,8 @@ export class SupabaseRecurringTransactionRepository implements IRecurringTransac
     const dbInsert: Database['public']['Tables']['recurring_transactions']['Insert'] =
       {
         household_id: input.householdId,
-        user_id: input.userId,
+        // Supabase's expand-phase schema still needs the owner column.
+        user_id: await currentProfileId(),
         category_id: input.categoryId,
         name: input.name,
         amount_cents: input.amountCents,
@@ -262,59 +254,30 @@ export class SupabaseRecurringTransactionRepository implements IRecurringTransac
     return (count ?? 0) > 0
   }
 
-  async listOccurrencesInRange(
-    recurringTransactionIds: string[],
-    startInclusive: string,
-    endExclusive: string,
-  ): Promise<RecurringOccurrence[]> {
-    if (recurringTransactionIds.length === 0) return []
-    const { data, error } = await supabase
+  // Emulates the API's atomic undo with three calls (read, delete, upsert);
+  // Supabase has no single operation for it. Removed with Supabase (ADR 0013).
+  async undoOccurrence(occurrenceId: string): Promise<RecurringOccurrence> {
+    const { data: occurrence, error: readError } = await supabase
       .from('recurring_transaction_occurrences')
       .select('*')
-      .in('recurring_transaction_id', recurringTransactionIds)
-      .gte('occurrence_date', startInclusive)
-      .lt('occurrence_date', endExclusive)
-    if (error) throw toDataError(error)
-    return data.map(toOccurrence)
-  }
-
-  async recordConfirmed(
-    recurringTransactionId: string,
-    occurrenceDate: string,
-    transactionId: string,
-  ): Promise<RecurringOccurrence> {
-    const dbInsert: Database['public']['Tables']['recurring_transaction_occurrences']['Insert'] =
-      {
-        recurring_transaction_id: recurringTransactionId,
-        occurrence_date: occurrenceDate,
-        status: 'confirmed',
-        transaction_id: transactionId,
-      }
-    // First writer wins: DO NOTHING on conflict (not overwrite) so concurrent
-    // callers racing for the same slot (client on load + the daily cron) can't
-    // clobber each other's transaction_id. A caller that loses the race gets
-    // no row back here and must look up the actual winner below.
-    const { data: inserted, error: insertError } = await supabase
-      .from('recurring_transaction_occurrences')
-      .upsert(dbInsert, {
-        onConflict: 'recurring_transaction_id,occurrence_date',
-        ignoreDuplicates: true,
-      })
-      .select('*')
-    if (insertError) throw toDataError(insertError)
-    if (inserted.length > 0) return toOccurrence(inserted[0])
-
-    const { data: existing, error: selectError } = await supabase
-      .from('recurring_transaction_occurrences')
-      .select('*')
-      .eq('recurring_transaction_id', recurringTransactionId)
-      .eq('occurrence_date', occurrenceDate)
+      .eq('id', occurrenceId)
       .single()
-    if (selectError) throw toDataError(selectError)
-    return toOccurrence(existing)
+    if (readError) throw toDataError(readError)
+
+    if (occurrence.transaction_id) {
+      const { error: deleteError } = await supabase
+        .from('transactions')
+        .delete()
+        .eq('id', occurrence.transaction_id)
+      if (deleteError) throw toDataError(deleteError)
+    }
+    return this.skipUpcoming(
+      occurrence.recurring_transaction_id,
+      occurrence.occurrence_date,
+    )
   }
 
-  async recordSkipped(
+  async skipUpcoming(
     recurringTransactionId: string,
     occurrenceDate: string,
   ): Promise<RecurringOccurrence> {

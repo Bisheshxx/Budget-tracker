@@ -3,6 +3,7 @@ import { transactionService } from '#/features/transactions'
 import { invalidateTransactionViews } from '#/shared/lib/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import type { QuickAddInput } from '#/shared/schemas/transaction.schema'
+import type { TransactionTarget } from '#/shared/types/transaction.type'
 
 // Create mutation that refreshes the recent list and Period summary on success.
 // Lives in shared (not the transactions feature) because recurring's Due-Now
@@ -25,13 +26,20 @@ export function useCreateTransaction() {
 
 // Edit mutation. Refreshes the recent list and Period summary so an edited
 // amount/type/category/date is reflected in both the list and the totals.
+// `target` is the transaction as it was read (its id and version), so an edit
+// made against a stale copy fails with `conflict` instead of overwriting.
 export function useUpdateTransaction() {
   const { ledger } = useLedger()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: QuickAddInput }) =>
-      transactionService.update(id, input),
+    mutationFn: ({
+      target,
+      input,
+    }: {
+      target: TransactionTarget
+      input: QuickAddInput
+    }) => transactionService.update(target, input),
     onSuccess: () => {
       if (!ledger) return
       return invalidateTransactionViews(queryClient, ledger.householdId)

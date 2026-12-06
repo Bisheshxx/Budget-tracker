@@ -128,7 +128,7 @@ function RecurringRow({
   const { categoryFor } = useCategoryLookup()
   // Who set the template up — shown in a group, null in a Personal household.
   const { authorOf } = useEntryAuthors()
-  const owner = authorOf({ createdBy: rt.userId })
+  const owner = authorOf({ createdBy: rt.createdBy })
   const deactivate = useDeactivateRecurring()
   const del = useDeleteRecurring()
   const skipUpcoming = useSkipUpcoming()

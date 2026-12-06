@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted
+accepted. A second factory, `createApiDataSource()`, is being added for the first-party .NET API ([ADR 0013](./0013-first-party-dotnet-backend.md)), and the Supabase factory is being removed. The API adapter derives `DataError.code` from the HTTP status as planned here, and also carries the API's dotted problem `code` as `DataError.reason`. The "still coupled to Supabase by behaviour" items under Consequences are resolved by ADR 0013 (identity from the token, server-owned reconcile, one-call template delete).
 
 ## Context
 

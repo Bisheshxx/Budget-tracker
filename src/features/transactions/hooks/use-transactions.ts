@@ -9,12 +9,10 @@ import { TRANSACTION_PAGE_SIZE } from '#/shared/constants/transactions.constant'
 import { invalidateTransactionViews, queryKeys } from '#/shared/lib/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import { daysIntoPeriod, resolvePeriod } from '#/shared/lib/period'
-import { nextPageCursor } from '#/shared/utils/pagination.util'
 import type { PeriodRange } from '#/shared/lib/period'
 import type {
   PeriodSummary,
   Transaction,
-  TransactionPageCursor,
 } from '#/shared/types/transaction.type'
 
 interface InfiniteTransactionsResult {
@@ -27,8 +25,8 @@ interface InfiniteTransactionsResult {
   fetchNextPage: () => void
 }
 
-// The Dashboard transaction list as an infinite, keyset-paginated query, scoped
-// to the active Household. The
+// The Dashboard transaction list as an infinite, cursor-paginated query, scoped
+// to the active Household. Each page carries the opaque cursor for the next. The
 // optional `bounds` is a half-open [from, to) date window; when omitted the list
 // defaults to the current Period (so it matches the "This Period" card). PRD B
 // passes an explicit Range here to re-scope both. Disabled until the Household
@@ -53,20 +51,15 @@ export function useTransactionsInfinite(bounds?: {
         from,
         to,
         limit: TRANSACTION_PAGE_SIZE,
-        cursor: pageParam ?? undefined,
+        cursor: pageParam,
       }),
-    initialPageParam: null as TransactionPageCursor | null,
-    getNextPageParam: (lastPage) =>
-      nextPageCursor(lastPage, TRANSACTION_PAGE_SIZE, (last) => ({
-        // Transactions resume from the last row's keyset cursor.
-        transactionDate: last.transactionDate,
-        id: last.id,
-      })),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: !!householdId,
   })
 
   return {
-    transactions: query.data?.pages.flat() ?? [],
+    transactions: query.data?.pages.flatMap((page) => page.items) ?? [],
     loading: ledgerLoading || query.isLoading,
     isError: query.isError,
     error: query.error,

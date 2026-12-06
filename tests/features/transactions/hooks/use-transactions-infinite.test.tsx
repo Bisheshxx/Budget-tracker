@@ -9,7 +9,7 @@ import type { Transaction } from '#/shared/types/transaction.type.ts'
 import { ledgerLoaded, ledgerPending } from '../../../helpers/ledger.ts'
 
 // Mock the ledger hook and the service singleton so the hook is exercised
-// without Supabase; the cursor logic (nextPageCursor) runs for real.
+// without a backend; the hook's paging runs for real.
 const { useLedger } = vi.hoisted(() => ({ useLedger: vi.fn() }))
 const { listPage } = vi.hoisted(() => ({ listPage: vi.fn() }))
 
@@ -27,7 +27,7 @@ const PAGE_SIZE = 25
 function tx(id: string, transactionDate: string): Transaction {
   return {
     id,
-    userId: 'profile-1',
+    householdId: 'house-1',
     categoryId: null,
     type: 'expense',
     amountCents: 100,
@@ -35,6 +35,10 @@ function tx(id: string, transactionDate: string): Transaction {
     transactionDate,
     createdAt: `${transactionDate}T00:00:00Z`,
     createdBy: null,
+    updatedBy: null,
+    updatedAt: null,
+    version: 1,
+    recurringTransactionId: null,
     recurringOwnerId: null,
   }
 }
@@ -68,7 +72,10 @@ describe('useTransactionsInfinite', () => {
 
   it('defaults the first page to the current Period window, no cursor', async () => {
     mockProfile()
-    listPage.mockResolvedValue([tx('a', '2026-06-24')])
+    listPage.mockResolvedValue({
+      items: [tx('a', '2026-06-24')],
+      nextCursor: null,
+    })
 
     const { result } = renderHook(() => useTransactionsInfinite(), { wrapper })
 
@@ -87,7 +94,7 @@ describe('useTransactionsInfinite', () => {
 
   it('queries with explicit Range bounds when given, instead of the Period', async () => {
     mockProfile()
-    listPage.mockResolvedValue([])
+    listPage.mockResolvedValue({ items: [], nextCursor: null })
 
     renderHook(
       () => useTransactionsInfinite({ from: '2026-01-03', to: '2026-03-19' }),
@@ -103,14 +110,16 @@ describe('useTransactionsInfinite', () => {
     })
   })
 
-  it('threads the keyset cursor into the next page and flattens pages', async () => {
+  it("passes each page's opaque cursor to the next request and flattens pages", async () => {
     mockProfile()
-    // A full first page (so there IS a next page) ending at row-24/2026-06-10,
-    // then a short second page (the last one).
-    const page1 = Array.from({ length: PAGE_SIZE }, (_, i) =>
-      tx(`row-${i}`, i < PAGE_SIZE - 1 ? '2026-06-20' : '2026-06-10'),
-    )
-    const page2 = [tx('older-1', '2026-06-05')]
+    // A first page that says there is more, then a last page.
+    const page1 = {
+      items: Array.from({ length: PAGE_SIZE }, (_, i) =>
+        tx(`row-${i}`, '2026-06-20'),
+      ),
+      nextCursor: 'cursor-after-page-1',
+    }
+    const page2 = { items: [tx('older-1', '2026-06-05')], nextCursor: null }
     listPage.mockResolvedValueOnce(page1).mockResolvedValueOnce(page2)
 
     const { result } = renderHook(
@@ -128,14 +137,14 @@ describe('useTransactionsInfinite', () => {
     await waitFor(() =>
       expect(result.current.transactions).toHaveLength(PAGE_SIZE + 1),
     )
-    // The second request resumes from the first page's last row.
+    // The second request passes back the cursor the first page returned.
     expect(listPage).toHaveBeenLastCalledWith('house-1', {
       from: '2026-06-01',
       to: '2026-07-01',
       limit: PAGE_SIZE,
-      cursor: { transactionDate: '2026-06-10', id: 'row-24' },
+      cursor: 'cursor-after-page-1',
     })
-    // Pages flatten in order, and a short page ends the paging.
+    // Pages flatten in order, and a null nextCursor ends the paging.
     expect(result.current.transactions.at(-1)?.id).toBe('older-1')
     expect(result.current.hasNextPage).toBe(false)
   })

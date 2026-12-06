@@ -5,8 +5,8 @@
 
 export interface Category {
   id: string
-  /** Null = a system/preset category visible to everyone; otherwise the owner's profile id. */
-  userId: string | null
+  /** Null = a system/preset category visible to everyone; otherwise the owning Household. */
+  householdId: string | null
   name: string
   colorHex: string
   /** A lucide icon name (e.g. 'home'), or null. */
@@ -20,7 +20,6 @@ export interface Category {
 export interface CategoryCreate {
   /** The Household that owns the custom category. */
   householdId: string
-  userId: string
   name: string
   colorHex: string
   icon: string | null
@@ -34,12 +33,9 @@ export interface CategoryUpdate {
   icon: string | null
 }
 
-export interface CategoryPageCursor {
-  createdAt: string
-  id: string
-}
-
+// One page of categories, newest first. Omit `cursor` for the first page; pass
+// the previous page's opaque `nextCursor` to continue.
 export interface CategoryPageRequest {
   limit: number
-  cursor?: CategoryPageCursor
+  cursor?: string
 }

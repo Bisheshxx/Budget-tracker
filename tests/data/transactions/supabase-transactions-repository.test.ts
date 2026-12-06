@@ -6,11 +6,21 @@ vi.mock('#/lib/supabase.ts', async () => ({
     .client,
 }))
 
+// The signed-in user, as the Supabase adapters look it up (ADR 0013 shim).
+vi.mock('#/data/supabase-session.ts', () => ({
+  currentAuthUserId: async () => 'auth-1',
+  currentProfileId: async () => 'profile-1',
+}))
+
 const { SupabaseTransactionRepository } =
   await import('#/data/transactions/supabase-transactions-repository.ts')
+const { encodeCursor } = await import('#/data/supabase-cursor.ts')
+
+const CURSOR_ID = '0190a1b2-0000-7000-8000-000000000001'
 
 const row = {
   id: 'tx-1',
+  household_id: 'house-1',
   user_id: 'profile-1',
   category_id: 'cat-1',
   type: 'expense',
@@ -19,13 +29,16 @@ const row = {
   transaction_date: '2026-06-10',
   created_at: '2026-06-10T01:00:00.000Z',
   created_by: 'profile-1',
+  updated_by: null,
+  updated_at: null,
+  version: 1,
   recurring_transaction_id: null,
   recurring_transactions: null,
 }
 
 const transaction = {
   id: 'tx-1',
-  userId: 'profile-1',
+  householdId: 'house-1',
   categoryId: 'cat-1',
   type: 'expense',
   amountCents: 1250,
@@ -33,12 +46,15 @@ const transaction = {
   transactionDate: '2026-06-10',
   createdAt: '2026-06-10T01:00:00.000Z',
   createdBy: 'profile-1',
+  updatedBy: null,
+  updatedAt: null,
+  version: 1,
+  recurringTransactionId: null,
   recurringOwnerId: null,
 }
 
 const createInput = {
   householdId: 'house-1',
-  userId: 'profile-1',
   categoryId: 'cat-1',
   type: 'expense' as const,
   amountCents: 1250,
@@ -67,9 +83,17 @@ describe('SupabaseTransactionRepository', () => {
         { limit: 25 },
       )
 
-      expect(result).toEqual([
-        { ...transaction, createdBy: null, recurringOwnerId: 'profile-2' },
-      ])
+      expect(result).toEqual({
+        items: [
+          {
+            ...transaction,
+            createdBy: null,
+            recurringTransactionId: 're-1',
+            recurringOwnerId: 'profile-2',
+          },
+        ],
+        nextCursor: null,
+      })
       expect(fakeSupabase.argsOf(0, 'select')).toEqual([
         ['*, recurring_transactions(user_id)'],
       ])
@@ -83,7 +107,8 @@ describe('SupabaseTransactionRepository', () => {
         { from: '2026-06-01', to: '2026-07-01', limit: 25 },
       )
 
-      expect(result).toEqual([transaction])
+      // A short page is the last one.
+      expect(result).toEqual({ items: [transaction], nextCursor: null })
       expect(fakeSupabase.queries[0].table).toBe('transactions')
       expect(fakeSupabase.argsOf(0, 'eq')).toEqual([
         ['household_id', 'house-1'],
@@ -102,15 +127,37 @@ describe('SupabaseTransactionRepository', () => {
       expect(fakeSupabase.argsOf(0, 'or')).toEqual([])
     })
 
+    it('hands out the last row of a full page as an opaque next cursor', async () => {
+      fakeSupabase.enqueue({ data: [{ ...row, id: CURSOR_ID }] })
+
+      const result = await new SupabaseTransactionRepository().listPage(
+        'house-1',
+        { limit: 1 },
+      )
+
+      expect(result.nextCursor).toBe(
+        encodeCursor({ transactionDate: '2026-06-10', id: CURSOR_ID }),
+      )
+    })
+
+    it('rejects a cursor it did not issue as invalid, before querying', async () => {
+      await expect(
+        new SupabaseTransactionRepository().listPage('house-1', {
+          limit: 25,
+          cursor: encodeCursor({ transactionDate: 'x),id.gt.0', id: 'nope' }),
+        }),
+      ).rejects.toMatchObject({ name: 'DataError', code: 'invalid' })
+    })
+
     it('resumes strictly after the cursor row', async () => {
       await new SupabaseTransactionRepository().listPage('house-1', {
         limit: 25,
-        cursor: { transactionDate: '2026-06-10', id: 'tx-1' },
+        cursor: encodeCursor({ transactionDate: '2026-06-10', id: CURSOR_ID }),
       })
 
       expect(fakeSupabase.argsOf(0, 'or')).toEqual([
         [
-          'transaction_date.lt.2026-06-10,and(transaction_date.eq.2026-06-10,id.lt.tx-1)',
+          `transaction_date.lt.2026-06-10,and(transaction_date.eq.2026-06-10,id.lt.${CURSOR_ID})`,
         ],
       ])
       // No window given → no date bounds.
@@ -138,7 +185,7 @@ describe('SupabaseTransactionRepository', () => {
     ])
   })
 
-  it('inserts in column names, with no recurring link by default', async () => {
+  it('inserts in column names, filed under the signed-in profile', async () => {
     fakeSupabase.enqueue({ data: row })
 
     const result = await new SupabaseTransactionRepository().create(createInput)
@@ -154,47 +201,9 @@ describe('SupabaseTransactionRepository', () => {
           amount_cents: 1250,
           note: 'Lunch',
           transaction_date: '2026-06-10',
-          recurring_transaction_id: null,
         },
       ],
     ])
-  })
-
-  describe('createForRecurringOccurrence', () => {
-    const input = { ...createInput, recurringTransactionId: 're-1' }
-
-    it('returns the row it inserted when it wins the slot', async () => {
-      fakeSupabase.enqueue({ data: [row] })
-
-      const result =
-        await new SupabaseTransactionRepository().createForRecurringOccurrence(
-          input,
-        )
-
-      expect(result).toEqual(transaction)
-      expect(fakeSupabase.queries).toHaveLength(1)
-      expect(fakeSupabase.argsOf(0, 'upsert')[0][1]).toEqual({
-        onConflict: 'recurring_transaction_id,transaction_date',
-        ignoreDuplicates: true,
-      })
-    })
-
-    it('returns the existing row when the slot was already posted', async () => {
-      fakeSupabase
-        .enqueue({ data: [] })
-        .enqueue({ data: { ...row, id: 'tx-winner' } })
-
-      const result =
-        await new SupabaseTransactionRepository().createForRecurringOccurrence(
-          input,
-        )
-
-      expect(result.id).toBe('tx-winner')
-      expect(fakeSupabase.argsOf(1, 'eq')).toEqual([
-        ['recurring_transaction_id', 're-1'],
-        ['transaction_date', '2026-06-10'],
-      ])
-    })
   })
 
   it('updates the editable columns of one transaction', async () => {
@@ -206,6 +215,7 @@ describe('SupabaseTransactionRepository', () => {
       amountCents: 500,
       note: 'Refund',
       transactionDate: '2026-06-11',
+      version: 4,
     })
 
     expect(fakeSupabase.argsOf(0, 'update')).toEqual([

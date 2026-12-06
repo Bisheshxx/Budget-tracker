@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import {
   queryOptions,
   useMutation,
@@ -129,8 +128,8 @@ export function useSkipUpcoming() {
   })
 }
 
-// Invalidate everything a reconcile/skip touches: the recently-posted list plus
-// the Cashflow totals the affected transaction feeds.
+// Invalidate everything an undo touches: the recently-posted list plus the
+// Cashflow totals the affected transaction feeds.
 function useInvalidateAfterResolve() {
   const { ledger } = useLedger()
   const householdId = ledger?.householdId ?? null
@@ -150,40 +149,6 @@ function useInvalidateAfterResolve() {
   }
 }
 
-function useReconcileDue() {
-  const { ledger, today } = useLedger()
-  const invalidate = useInvalidateAfterResolve()
-
-  return useMutation({
-    mutationFn: () => {
-      if (!ledger) throw new Error('No group loaded')
-      return recurringService.reconcileDue(ledger, today, ledger.periodStartDay)
-    },
-    onSuccess: invalidate,
-  })
-}
-
-// Fires reconcileDue once per Period (keyed like useRecentlyPosted's periodKey)
-// so it doesn't re-run on every render. Intended to be called from the
-// component that also renders the recently-posted list, so importing that
-// component is the only wiring a route needs.
-export function useAutoReconcile() {
-  const { ledger, today } = useLedger()
-  const householdId = ledger?.householdId ?? null
-  const periodKey = resolvePeriod(today, ledger?.periodStartDay ?? 1).start
-  const reconcile = useReconcileDue()
-  const mutateRef = useRef(reconcile.mutate)
-  mutateRef.current = reconcile.mutate
-
-  useEffect(() => {
-    if (!householdId) return
-    mutateRef.current()
-    // Deliberately keyed on [householdId, periodKey], not `ledger` itself or
-    // `mutate` — this should re-fire only when the Household or the Period
-    // changes.
-  }, [householdId, periodKey])
-}
-
 interface RecentlyPostedResult {
   items: RecentlyPostedItem[]
   loading: boolean
@@ -191,7 +156,7 @@ interface RecentlyPostedResult {
   error: unknown
 }
 
-// Occurrences reconcileDue auto-posted in the current Period, joined with their
+// Occurrences the server auto-posted in the current Period, joined with their
 // template and the transaction they created — the Dashboard's "Recently
 // posted" list.
 export function useRecentlyPosted(): RecentlyPostedResult {
@@ -213,14 +178,14 @@ export function useRecentlyPosted(): RecentlyPostedResult {
   }
 }
 
-// Undo an auto-posted transaction: deletes it and flips its occurrence to
-// skipped.
-export function useSkipDue() {
+// Undo an auto-posted transaction: the backend deletes it and marks its
+// occurrence skipped.
+export function useUndoOccurrence() {
   const invalidate = useInvalidateAfterResolve()
 
   return useMutation({
     mutationFn: (occurrence: RecurringOccurrence) =>
-      recurringService.skip(occurrence),
+      recurringService.undo(occurrence),
     onSuccess: invalidate,
   })
 }

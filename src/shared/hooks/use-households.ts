@@ -32,7 +32,9 @@ export function useHouseholds(): HouseholdsResult {
 
   const query = useQuery({
     queryKey: queryKeys.households.list(profileId ?? ''),
-    queryFn: () => householdService.list(profileId ?? ''),
+    // Keyed by profile so one user's list is never served to the next; the
+    // backend takes who is asking from the token.
+    queryFn: () => householdService.list(),
     enabled: !!profileId,
   })
 

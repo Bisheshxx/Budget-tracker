@@ -11,7 +11,7 @@ import type { Transaction } from '#/shared/types/transaction.type.ts'
 function tx(partial: Partial<Transaction>): Transaction {
   return {
     id: partial.id ?? 'tx',
-    userId: 'u1',
+    householdId: 'house-1',
     categoryId: partial.categoryId ?? null,
     type: partial.type ?? 'expense',
     amountCents: partial.amountCents ?? 0,
@@ -19,6 +19,10 @@ function tx(partial: Partial<Transaction>): Transaction {
     transactionDate: partial.transactionDate ?? '2026-06-01',
     createdAt: '2026-06-01T00:00:00Z',
     createdBy: null,
+    updatedBy: null,
+    updatedAt: null,
+    version: 1,
+    recurringTransactionId: null,
     recurringOwnerId: null,
   }
 }

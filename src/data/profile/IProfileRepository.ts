@@ -3,14 +3,17 @@ import type {
   UserProfile,
 } from '#/shared/types/user-profile.type'
 
-// The profile persistence port. Backed by Supabase today
-// (supabase-profile-repository.ts); swappable for an axios/REST backend later —
-// swap the impl in index.ts. Services depend on THIS, never on supabase-js
-// directly. It speaks the profile feature's domain types. See docs/adr/0001 and
-// docs/adr/0004.
+// The profile persistence port. The profile is always the signed-in user's
+// own: the backend takes who that is from the token, so nothing here names a
+// user. Services depend on THIS, never on a backend SDK. See docs/adr/0001,
+// docs/adr/0004 and docs/adr/0013.
 export interface IProfileRepository {
-  /** The current user's profile, or null if none exists yet. */
-  getByAuthUserId: (authUserId: string) => Promise<UserProfile | null>
-  /** Patch the profile and return the saved row. */
-  update: (authUserId: string, patch: ProfileUpdate) => Promise<UserProfile>
+  /** The signed-in user's profile, or null if none exists yet. */
+  getMine: () => Promise<UserProfile | null>
+  /**
+   * Save the profile and return it. A non-null `onboardingCompletedAt` asks
+   * the backend to mark Onboarding complete (it stamps the time); null never
+   * un-onboards.
+   */
+  update: (patch: ProfileUpdate) => Promise<UserProfile>
 }

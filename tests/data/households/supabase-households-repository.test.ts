@@ -6,6 +6,12 @@ vi.mock('#/lib/supabase.ts', async () => ({
     .client,
 }))
 
+// The signed-in user, as the Supabase adapters look it up (ADR 0013 shim).
+vi.mock('#/data/supabase-session.ts', () => ({
+  currentAuthUserId: async () => 'auth-1',
+  currentProfileId: async () => 'profile-1',
+}))
+
 const { SupabaseHouseholdRepository } =
   await import('#/data/households/supabase-households-repository.ts')
 
@@ -34,8 +40,8 @@ const permissions = {
 beforeEach(() => fakeSupabase.reset())
 
 describe('SupabaseHouseholdRepository', () => {
-  describe('listForProfile', () => {
-    it("reads the profile's active memberships and maps each to a Household", async () => {
+  describe('listMine', () => {
+    it("reads the signed-in profile's active memberships and maps each to a Household", async () => {
       fakeSupabase.enqueue({
         data: [
           { role: 'contributor', households: householdRow },
@@ -52,9 +58,7 @@ describe('SupabaseHouseholdRepository', () => {
         ],
       })
 
-      const result = await new SupabaseHouseholdRepository().listForProfile(
-        'profile-1',
-      )
+      const result = await new SupabaseHouseholdRepository().listMine()
 
       expect(result).toEqual([
         {
@@ -90,7 +94,7 @@ describe('SupabaseHouseholdRepository', () => {
       fakeSupabase.enqueue({ error: postgrestError('42501', 'denied') })
 
       await expect(
-        new SupabaseHouseholdRepository().listForProfile('profile-1'),
+        new SupabaseHouseholdRepository().listMine(),
       ).rejects.toMatchObject({ name: 'DataError', code: 'forbidden' })
     })
   })

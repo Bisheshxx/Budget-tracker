@@ -7,6 +7,9 @@ import type { Session } from '@supabase/supabase-js'
 const { auth } = vi.hoisted(() => ({
   auth: {
     signUp: vi.fn(),
+    resend: vi.fn(),
+    resetPasswordForEmail: vi.fn(),
+    exchangeCodeForSession: vi.fn(),
     signInWithPassword: vi.fn(),
     signInWithOAuth: vi.fn(),
     signOut: vi.fn(),
@@ -28,6 +31,11 @@ function fakeSession(
 }
 
 const creds = { email: 'a@b.com', password: 'secret123' }
+const signUpInput = { ...creds, timeZone: 'Pacific/Auckland' }
+const oauth = {
+  redirectTo: 'http://localhost:3000/auth/callback',
+  timeZone: 'Pacific/Auckland',
+}
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -54,36 +62,16 @@ describe('SupabaseAuthRepository', () => {
   })
 
   describe('signUp', () => {
-    it('maps the returned session to an AuthSession', async () => {
+    it('creates the account with the credentials only, and never signs in', async () => {
       auth.signUp.mockResolvedValue({
         data: { session: fakeSession() },
         error: null,
       })
       const repo = new SupabaseAuthRepository()
 
-      await expect(repo.signUp(creds)).resolves.toEqual({
-        user: { id: 'u1', email: 'a@b.com' },
-      })
+      await expect(repo.signUp(signUpInput)).resolves.toBeUndefined()
+      // The time zone is the API's; Supabase's signup trigger ignores it.
       expect(auth.signUp).toHaveBeenCalledWith(creds)
-    })
-
-    it('returns null when no session (email confirmation pending)', async () => {
-      auth.signUp.mockResolvedValue({ data: { session: null }, error: null })
-      const repo = new SupabaseAuthRepository()
-
-      await expect(repo.signUp(creds)).resolves.toBeNull()
-    })
-
-    it('maps a missing email to null', async () => {
-      auth.signUp.mockResolvedValue({
-        data: { session: fakeSession({ id: 'u2', email: undefined }) },
-        error: null,
-      })
-      const repo = new SupabaseAuthRepository()
-
-      await expect(repo.signUp(creds)).resolves.toEqual({
-        user: { id: 'u2', email: null },
-      })
     })
 
     it('throws the Supabase error', async () => {
@@ -93,9 +81,55 @@ describe('SupabaseAuthRepository', () => {
       })
       const repo = new SupabaseAuthRepository()
 
-      await expect(repo.signUp(creds)).rejects.toThrow(
+      await expect(repo.signUp(signUpInput)).rejects.toThrow(
         'email already registered',
       )
+    })
+  })
+
+  describe('email-token flows', () => {
+    it('resends the signup confirmation through Supabase', async () => {
+      auth.resend.mockResolvedValue({ data: {}, error: null })
+
+      await new SupabaseAuthRepository().resendConfirmation('a@b.com')
+
+      expect(auth.resend).toHaveBeenCalledWith({
+        type: 'signup',
+        email: 'a@b.com',
+      })
+    })
+
+    it('sends the reset email through Supabase', async () => {
+      auth.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null })
+
+      await new SupabaseAuthRepository().requestPasswordReset('a@b.com')
+
+      expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('a@b.com')
+    })
+
+    it("refuses the API's token flows with a DataError", async () => {
+      const repo = new SupabaseAuthRepository()
+
+      await expect(
+        repo.confirmEmail({ userId: 'u1', token: 't' }),
+      ).rejects.toMatchObject({ name: 'DataError', code: 'unknown' })
+      await expect(
+        repo.resetPassword({ userId: 'u1', token: 't', newPassword: 'x' }),
+      ).rejects.toMatchObject({ name: 'DataError', code: 'unknown' })
+    })
+  })
+
+  describe('exchangeOAuthCode', () => {
+    it('exchanges the code for a session', async () => {
+      auth.exchangeCodeForSession.mockResolvedValue({
+        data: { session: fakeSession() },
+        error: null,
+      })
+
+      await expect(
+        new SupabaseAuthRepository().exchangeOAuthCode('code-1'),
+      ).resolves.toEqual({ user: { id: 'u1', email: 'a@b.com' } })
+      expect(auth.exchangeCodeForSession).toHaveBeenCalledWith('code-1')
     })
   })
 
@@ -147,7 +181,7 @@ describe('SupabaseAuthRepository', () => {
       const repo = new SupabaseAuthRepository()
 
       await expect(
-        repo.signInWithOAuth('google', 'http://localhost:3000/auth/callback'),
+        repo.signInWithOAuth('google', oauth),
       ).resolves.toBeUndefined()
       expect(auth.signInWithOAuth).toHaveBeenCalledWith({
         provider: 'google',
@@ -162,9 +196,9 @@ describe('SupabaseAuthRepository', () => {
       })
       const repo = new SupabaseAuthRepository()
 
-      await expect(
-        repo.signInWithOAuth('google', 'http://localhost:3000/auth/callback'),
-      ).rejects.toThrow('provider not enabled')
+      await expect(repo.signInWithOAuth('google', oauth)).rejects.toThrow(
+        'provider not enabled',
+      )
     })
   })
 

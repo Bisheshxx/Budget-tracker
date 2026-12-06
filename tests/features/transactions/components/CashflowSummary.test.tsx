@@ -26,7 +26,7 @@ const { formatRangeLabel } = await import('#/shared/utils/range.util.ts')
 
 const food: Category = {
   id: 'food',
-  userId: 'profile-1',
+  householdId: 'profile-1',
   name: 'Food',
   colorHex: '#abcabc',
   icon: null,
@@ -36,7 +36,7 @@ const food: Category = {
 }
 const uncategorized: Category = {
   id: 'uncat',
-  userId: null,
+  householdId: null,
   name: 'Uncategorized',
   colorHex: '#cccccc',
   icon: null,

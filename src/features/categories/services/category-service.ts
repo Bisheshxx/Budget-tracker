@@ -13,6 +13,7 @@ import type {
 } from '#/shared/types/category.type'
 import type { LedgerScope } from '#/shared/types/household.type'
 import type { ICategoryRepository } from '#/data/categories/ICategoryRepository'
+import type { Page } from '#/shared/types/page.type'
 
 // Thin service over the category repository. Validates via the shared schema (the
 // backstop, not just the UI) and persists. Inject a fake ICategoryRepository in
@@ -27,7 +28,7 @@ export class CategoryService {
   listAvailablePage(
     householdId: string,
     request: CategoryPageRequest,
-  ): Promise<Category[]> {
+  ): Promise<Page<Category>> {
     return this.repo.listAvailablePage(householdId, request)
   }
 
@@ -39,7 +40,6 @@ export class CategoryService {
 
     return this.repo.create({
       householdId: scope.householdId,
-      userId: scope.profileId,
       name: v.name,
       colorHex: v.colorHex,
       icon: v.icon ?? null,

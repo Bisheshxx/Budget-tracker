@@ -7,9 +7,12 @@ import type {
   TransactionUpdate,
 } from '#/shared/types/transaction.type.ts'
 import type { ITransactionRepository } from '#/data/transactions/ITransactionRepository.ts'
+import type { Page } from '#/shared/types/page.type.ts'
 import type { QuickAddInput } from '#/shared/schemas/transaction.schema.ts'
 
 const scope = { householdId: 'house-1', profileId: 'profile-1' }
+// The row being edited, as it was read.
+const target = { id: 'tx-7', version: 3 }
 
 // Minimal in-memory fake — the whole point of ADR 0001's repository pattern.
 // `create` echoes the input back with DB-assigned fields so we can assert what
@@ -17,8 +20,10 @@ const scope = { householdId: 'house-1', profileId: 'profile-1' }
 function makeFakeRepo(overrides: Partial<ITransactionRepository> = {}) {
   return {
     listPage: vi.fn(
-      async (_householdId: string, _params: TransactionPageParams) =>
-        [] as Transaction[],
+      async (
+        _householdId: string,
+        _params: TransactionPageParams,
+      ): Promise<Page<Transaction>> => ({ items: [], nextCursor: null }),
     ),
     listInRange: vi.fn(
       async (_householdId: string, _start: string, _end: string) =>
@@ -29,15 +34,10 @@ function makeFakeRepo(overrides: Partial<ITransactionRepository> = {}) {
         id: 'tx-1',
         createdAt: '2026-06-12T00:00:00Z',
         createdBy: null,
-        recurringOwnerId: null,
-        ...input,
-      }),
-    ),
-    createForRecurringOccurrence: vi.fn(
-      async (input: TransactionCreate): Promise<Transaction> => ({
-        id: 'tx-1',
-        createdAt: '2026-06-12T00:00:00Z',
-        createdBy: null,
+        updatedBy: null,
+        updatedAt: null,
+        version: 1,
+        recurringTransactionId: null,
         recurringOwnerId: null,
         ...input,
       }),
@@ -45,11 +45,15 @@ function makeFakeRepo(overrides: Partial<ITransactionRepository> = {}) {
     update: vi.fn(
       async (id: string, input: TransactionUpdate): Promise<Transaction> => ({
         id,
-        userId: 'profile-1',
+        householdId: 'house-1',
         createdAt: '2026-06-12T00:00:00Z',
         createdBy: null,
+        updatedBy: null,
+        updatedAt: null,
+        recurringTransactionId: null,
         recurringOwnerId: null,
         ...input,
+        version: input.version + 1,
       }),
     ),
     delete: vi.fn(async (_id: string) => undefined),
@@ -85,7 +89,6 @@ describe('TransactionService', () => {
 
       expect(repo.create).toHaveBeenCalledWith({
         householdId: 'house-1',
-        userId: 'profile-1',
         categoryId: null,
         type: 'expense',
         amountCents: 1250,
@@ -142,7 +145,7 @@ describe('TransactionService', () => {
       const repo = makeFakeRepo()
       const service = new TransactionService(repo)
 
-      await service.update('tx-7', { ...validExpense, amount: 50.5 })
+      await service.update(target, { ...validExpense, amount: 50.5 })
 
       expect(repo.update).toHaveBeenCalledWith(
         'tx-7',
@@ -150,11 +153,11 @@ describe('TransactionService', () => {
       )
     })
 
-    it('passes the edited fields through; never writes userId/createdAt', async () => {
+    it('passes the edited fields and the read version through; never the Household or author', async () => {
       const repo = makeFakeRepo()
       const service = new TransactionService(repo)
 
-      await service.update('tx-7', { ...validExpense, categoryId: 'cat-9' })
+      await service.update(target, { ...validExpense, categoryId: 'cat-9' })
 
       expect(repo.update).toHaveBeenCalledWith('tx-7', {
         categoryId: 'cat-9',
@@ -162,6 +165,7 @@ describe('TransactionService', () => {
         amountCents: 1250,
         note: 'Lunch',
         transactionDate: '2026-06-12',
+        version: 3,
       })
     })
 
@@ -170,7 +174,7 @@ describe('TransactionService', () => {
       const service = new TransactionService(repo)
 
       await expect(
-        service.update('tx-7', {
+        service.update(target, {
           amount: 5,
           type: 'income',
           transactionDate: '2026-06-12',
@@ -185,10 +189,10 @@ describe('TransactionService', () => {
       const service = new TransactionService(repo)
 
       await expect(
-        service.update('tx-7', { ...validExpense, amount: 0 }),
+        service.update(target, { ...validExpense, amount: 0 }),
       ).rejects.toThrow('Amount must be greater than 0')
       await expect(
-        service.update('tx-7', { ...validExpense, amount: -5 }),
+        service.update(target, { ...validExpense, amount: -5 }),
       ).rejects.toThrow('Amount must be greater than 0')
       expect(repo.update).not.toHaveBeenCalled()
     })
@@ -216,7 +220,7 @@ describe('TransactionService', () => {
     ): Transaction {
       return {
         id: `tx-${Math.random()}`,
-        userId: 'profile-1',
+        householdId: 'house-1',
         categoryId,
         type,
         amountCents,
@@ -224,6 +228,10 @@ describe('TransactionService', () => {
         transactionDate: '2026-06-10',
         createdAt: '2026-06-10T00:00:00Z',
         createdBy: null,
+        updatedBy: null,
+        updatedAt: null,
+        version: 1,
+        recurringTransactionId: null,
         recurringOwnerId: null,
       }
     }
@@ -326,7 +334,7 @@ describe('TransactionService', () => {
         from: '2026-06-01',
         to: '2026-07-01',
         limit: 25,
-        cursor: { transactionDate: '2026-06-10', id: 'tx-9' },
+        cursor: 'opaque-cursor',
       }
 
       await service.listPage('house-1', params)

@@ -18,9 +18,8 @@ const { useLedger, service } = vi.hoisted(() => ({
     delete: vi.fn(),
     hasConfirmedHistory: vi.fn(),
     skipUpcoming: vi.fn(),
-    reconcileDue: vi.fn(),
     listRecentlyPosted: vi.fn(),
-    skip: vi.fn(),
+    undo: vi.fn(),
   },
 }))
 
@@ -35,9 +34,8 @@ const {
   useDeleteRecurring,
   useHasConfirmedHistory,
   useSkipUpcoming,
-  useAutoReconcile,
   useRecentlyPosted,
-  useSkipDue,
+  useUndoOccurrence,
 } = await import('#/features/recurring/use-recurring.ts')
 
 const signedIn = ledgerLoaded()
@@ -194,55 +192,20 @@ describe('useRecentlyPosted', () => {
   })
 })
 
-describe('useAutoReconcile', () => {
-  it('reconciles once per Household + Period, then refreshes everything it touched', async () => {
-    useLedger.mockReturnValue(signedIn)
-    service.reconcileDue.mockResolvedValue([])
-    const harness = createQueryHarness()
-    harness.seed(...Object.values(keys))
-
-    const { rerender } = renderHook(() => useAutoReconcile(), {
-      wrapper: harness.wrapper,
-    })
-
-    await waitFor(() => expect(harness.isStale(keys.report)).toBe(true))
-    expect(service.reconcileDue).toHaveBeenCalledWith(ledger, todayYmd(), 1)
-    expect(harness.isStale(keys.recent)).toBe(true)
-    expect(harness.isStale(keys.txList)).toBe(true)
-    expect(harness.isStale(keys.txSummary)).toBe(true)
-    // The template list itself is unaffected by posting.
-    expect(harness.isStale(keys.list)).toBe(false)
-
-    rerender()
-    rerender()
-    expect(service.reconcileDue).toHaveBeenCalledTimes(1)
-  })
-
-  it('does nothing until the Household resolves', () => {
-    useLedger.mockReturnValue(ledgerPending())
-
-    renderHook(() => useAutoReconcile(), {
-      wrapper: createQueryHarness().wrapper,
-    })
-
-    expect(service.reconcileDue).not.toHaveBeenCalled()
-  })
-})
-
-describe('useSkipDue', () => {
+describe('useUndoOccurrence', () => {
   it('undoes the post and refreshes the recent list, totals and reports', async () => {
     useLedger.mockReturnValue(signedIn)
-    service.skip.mockResolvedValue(undefined)
+    service.undo.mockResolvedValue(undefined)
     const harness = createQueryHarness()
     harness.seed(...Object.values(keys))
     const occurrence = { id: 'occ-1' } as RecurringOccurrence
 
-    const { result } = renderHook(() => useSkipDue(), {
+    const { result } = renderHook(() => useUndoOccurrence(), {
       wrapper: harness.wrapper,
     })
     await result.current.mutateAsync(occurrence)
 
-    expect(service.skip).toHaveBeenCalledWith(occurrence)
+    expect(service.undo).toHaveBeenCalledWith(occurrence)
     expect(harness.isStale(keys.recent)).toBe(true)
     expect(harness.isStale(keys.txList)).toBe(true)
     expect(harness.isStale(keys.txSummary)).toBe(true)

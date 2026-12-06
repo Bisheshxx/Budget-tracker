@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import {
-  useAutoReconcile,
   useRecentlyPosted,
-  useSkipDue,
+  useUndoOccurrence,
 } from '#/features/recurring/use-recurring'
 import { QuickAddForm } from '#/shared/components/QuickAddForm'
 import { useLedger } from '#/shared/hooks/use-ledger'
@@ -21,14 +20,12 @@ import {
 import type { RecentlyPostedItem } from '#/data/recurring/IRecurringTransactionRepository'
 import type { Transaction } from '#/shared/types/transaction.type'
 
-// Dashboard "Recently posted" card: recurring occurrences reconcileDue has
+// Dashboard "Recently posted" card: recurring occurrences the server has
 // auto-posted this Period. Nothing needs confirming — this is purely
 // informational, with a quick Edit (amount/date correction) and Undo (delete
-// the posted transaction, flip the occurrence back to skipped) per row. Also
-// owns triggering reconcileDue itself, so importing this component is the only
-// wiring the Dashboard needs. Renders nothing while nothing has posted.
+// the posted transaction, flip the occurrence back to skipped) per row.
+// Renders nothing while nothing has posted.
 export function RecentlyPosted() {
-  useAutoReconcile()
   const { items, loading } = useRecentlyPosted()
   const { ledger } = useLedger()
   const editDialog = useDialog(DIALOG.editRecentlyPosted)
@@ -137,7 +134,7 @@ function ConfirmUndoDialog({
   item: RecentlyPostedItem | null
   onClose: () => void
 }) {
-  const skip = useSkipDue()
+  const skip = useUndoOccurrence()
   const { close } = useDialog(DIALOG.confirmUndoRecurring)
   const [error, setError] = useState<string | null>(null)
 

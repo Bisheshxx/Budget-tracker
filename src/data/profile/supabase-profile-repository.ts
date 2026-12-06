@@ -5,6 +5,7 @@ import type {
   UserProfile,
 } from '#/shared/types/user-profile.type'
 import { toDataError } from '#/data/supabase-error'
+import { currentAuthUserId } from '#/data/supabase-session'
 import type { IProfileRepository } from './IProfileRepository'
 
 type ProfileRow = Database['public']['Tables']['user_profiles']['Row']
@@ -26,7 +27,8 @@ function toUserProfile(row: ProfileRow): UserProfile {
 }
 
 export class SupabaseProfileRepository implements IProfileRepository {
-  async getByAuthUserId(authUserId: string): Promise<UserProfile | null> {
+  async getMine(): Promise<UserProfile | null> {
+    const authUserId = await currentAuthUserId()
     const { data, error } = await supabase
       .from('user_profiles')
       .select('*')
@@ -36,7 +38,8 @@ export class SupabaseProfileRepository implements IProfileRepository {
     return data ? toUserProfile(data) : null
   }
 
-  async update(authUserId: string, patch: ProfileUpdate): Promise<UserProfile> {
+  async update(patch: ProfileUpdate): Promise<UserProfile> {
+    const authUserId = await currentAuthUserId()
     const dbPatch: Database['public']['Tables']['user_profiles']['Update'] = {
       display_name: patch.displayName,
       currency: patch.currency,

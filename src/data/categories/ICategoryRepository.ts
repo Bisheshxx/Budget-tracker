@@ -4,21 +4,23 @@ import type {
   CategoryPageRequest,
   CategoryUpdate,
 } from '#/shared/types/category.type'
+import type { Page } from '#/shared/types/page.type'
 
 export interface ICategoryRepository {
   /** System categories + the Household's own, name-ordered. */
   listAvailable: (householdId: string) => Promise<Category[]>
-  /** System categories + the Household's own, newest-created first. */
+  /** System categories + the Household's own, newest-created first, one page at a time. */
   listAvailablePage: (
     householdId: string,
     request: CategoryPageRequest,
-  ) => Promise<Category[]>
+  ) => Promise<Page<Category>>
   create: (input: CategoryCreate) => Promise<Category>
   update: (categoryId: string, input: CategoryUpdate) => Promise<Category>
   /**
-   * Delete a category by id. The DB nulls any transactions' `category_id`
-   * (FK `on delete set null` → they show as Uncategorized); RLS blocks
-   * deleting system rows. The service guards system rows before reaching here.
+   * Delete a category by id. Its transactions fall back to Uncategorized
+   * (`categoryId` null). System categories can't be deleted, and nor can one a
+   * Recurring Transaction still uses (`conflict`). The service guards system
+   * rows before reaching here.
    */
   delete: (categoryId: string) => Promise<void>
 }

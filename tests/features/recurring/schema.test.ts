@@ -27,7 +27,8 @@ function issueAt(input: unknown, path: string): string | undefined {
 
 const template: RecurringTransaction = {
   id: 're-1',
-  userId: 'profile-1',
+  householdId: 'house-1',
+  createdBy: 'profile-1',
   categoryId: 'cat-1',
   name: 'Rent',
   amountCents: 120050,

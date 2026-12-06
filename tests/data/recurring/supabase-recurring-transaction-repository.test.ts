@@ -6,11 +6,18 @@ vi.mock('#/lib/supabase.ts', async () => ({
     .client,
 }))
 
+// The signed-in user, as the Supabase adapters look it up (ADR 0013 shim).
+vi.mock('#/data/supabase-session.ts', () => ({
+  currentAuthUserId: async () => 'auth-1',
+  currentProfileId: async () => 'profile-1',
+}))
+
 const { SupabaseRecurringTransactionRepository } =
   await import('#/data/recurring/supabase-recurring-transaction-repository.ts')
 
 const templateRow = {
   id: 're-1',
+  household_id: 'house-1',
   user_id: 'profile-1',
   category_id: 'cat-1',
   name: 'Rent',
@@ -28,7 +35,8 @@ const templateRow = {
 
 const template = {
   id: 're-1',
-  userId: 'profile-1',
+  householdId: 'house-1',
+  createdBy: 'profile-1',
   categoryId: 'cat-1',
   name: 'Rent',
   amountCents: 120000,
@@ -61,6 +69,7 @@ const occurrence = {
 
 const transactionRow = {
   id: 'tx-1',
+  household_id: 'house-1',
   user_id: 'profile-1',
   category_id: 'cat-1',
   type: 'expense',
@@ -69,6 +78,9 @@ const transactionRow = {
   transaction_date: '2026-06-05',
   created_at: '2026-06-05T00:00:00.000Z',
   created_by: null,
+  updated_by: null,
+  updated_at: null,
+  version: 1,
   recurring_transaction_id: 're-1',
 }
 
@@ -164,18 +176,6 @@ describe('SupabaseRecurringTransactionRepository', () => {
     })
   })
 
-  it('lists only the active templates of the Household', async () => {
-    fakeSupabase.enqueue({ data: [templateRow] })
-
-    await repo().listActive('house-1')
-
-    expect(fakeSupabase.queries[0].table).toBe('recurring_transactions')
-    expect(fakeSupabase.argsOf(0, 'eq')).toEqual([
-      ['household_id', 'house-1'],
-      ['active', true],
-    ])
-  })
-
   it('lists every template of the Household, active first', async () => {
     await repo().listAll('house-1')
 
@@ -191,7 +191,6 @@ describe('SupabaseRecurringTransactionRepository', () => {
 
     const result = await repo().create({
       householdId: 'house-1',
-      userId: 'profile-1',
       categoryId: 'cat-1',
       name: 'Rent',
       amountCents: 120000,
@@ -305,84 +304,50 @@ describe('SupabaseRecurringTransactionRepository', () => {
     ])
   })
 
-  describe('listOccurrencesInRange', () => {
-    it('skips the query entirely when there are no templates', async () => {
-      await expect(
-        repo().listOccurrencesInRange([], '2026-06-01', '2026-07-01'),
-      ).resolves.toEqual([])
-      expect(fakeSupabase.queries).toHaveLength(0)
-    })
+  it('undoes a posted occurrence: deletes its transaction, then marks it skipped', async () => {
+    fakeSupabase
+      .enqueue({ data: occurrenceRow })
+      .enqueue({ data: null })
+      .enqueue({
+        data: { ...occurrenceRow, status: 'skipped', transaction_id: null },
+      })
 
-    it('fetches the half-open range for the given templates', async () => {
-      fakeSupabase.enqueue({ data: [occurrenceRow] })
+    const result = await repo().undoOccurrence('occ-1')
 
-      const result = await repo().listOccurrencesInRange(
-        ['re-1', 're-2'],
-        '2026-06-01',
-        '2026-07-01',
-      )
-
-      expect(result).toEqual([occurrence])
-      expect(fakeSupabase.queries[0].table).toBe(
-        'recurring_transaction_occurrences',
-      )
-      expect(fakeSupabase.argsOf(0, 'in')).toEqual([
-        ['recurring_transaction_id', ['re-1', 're-2']],
-      ])
-      expect(fakeSupabase.argsOf(0, 'gte')).toEqual([
-        ['occurrence_date', '2026-06-01'],
-      ])
-      expect(fakeSupabase.argsOf(0, 'lt')).toEqual([
-        ['occurrence_date', '2026-07-01'],
-      ])
+    expect(result).toMatchObject({ status: 'skipped', transactionId: null })
+    expect(fakeSupabase.queries.map((q) => q.table)).toEqual([
+      'recurring_transaction_occurrences',
+      'transactions',
+      'recurring_transaction_occurrences',
+    ])
+    expect(fakeSupabase.argsOf(0, 'eq')).toEqual([['id', 'occ-1']])
+    expect(fakeSupabase.argsOf(1, 'eq')).toEqual([['id', 'tx-1']])
+    expect(fakeSupabase.argsOf(2, 'upsert')[0][0]).toEqual({
+      recurring_transaction_id: 're-1',
+      occurrence_date: '2026-06-05',
+      status: 'skipped',
+      transaction_id: null,
     })
   })
 
-  describe('recordConfirmed', () => {
-    it('returns the row it inserted when it wins the slot', async () => {
-      fakeSupabase.enqueue({ data: [occurrenceRow] })
+  it('does not mark it skipped when deleting the transaction fails', async () => {
+    fakeSupabase
+      .enqueue({ data: occurrenceRow })
+      .enqueue({ error: postgrestError('42501', 'denied') })
 
-      const result = await repo().recordConfirmed('re-1', '2026-06-05', 'tx-1')
-
-      expect(result).toEqual(occurrence)
-      expect(fakeSupabase.queries).toHaveLength(1)
-      expect(fakeSupabase.argsOf(0, 'upsert')).toEqual([
-        [
-          {
-            recurring_transaction_id: 're-1',
-            occurrence_date: '2026-06-05',
-            status: 'confirmed',
-            transaction_id: 'tx-1',
-          },
-          {
-            onConflict: 'recurring_transaction_id,occurrence_date',
-            ignoreDuplicates: true,
-          },
-        ],
-      ])
+    await expect(repo().undoOccurrence('occ-1')).rejects.toMatchObject({
+      name: 'DataError',
+      code: 'forbidden',
     })
-
-    it('returns the winning row when it loses the race', async () => {
-      fakeSupabase
-        .enqueue({ data: [] })
-        .enqueue({ data: { ...occurrenceRow, transaction_id: 'tx-winner' } })
-
-      const result = await repo().recordConfirmed('re-1', '2026-06-05', 'tx-1')
-
-      expect(result.transactionId).toBe('tx-winner')
-      expect(fakeSupabase.argsOf(1, 'eq')).toEqual([
-        ['recurring_transaction_id', 're-1'],
-        ['occurrence_date', '2026-06-05'],
-      ])
-    })
+    expect(fakeSupabase.queries).toHaveLength(2)
   })
 
-  it('records a skip as an overwriting upsert with no transaction', async () => {
+  it('skips an upcoming date as an overwriting upsert with no transaction', async () => {
     fakeSupabase.enqueue({
       data: { ...occurrenceRow, status: 'skipped', transaction_id: null },
     })
 
-    const result = await repo().recordSkipped('re-1', '2026-06-05')
+    const result = await repo().skipUpcoming('re-1', '2026-06-05')
 
     expect(result).toMatchObject({ status: 'skipped', transactionId: null })
     expect(fakeSupabase.argsOf(0, 'upsert')).toEqual([
@@ -420,7 +385,7 @@ describe('SupabaseRecurringTransactionRepository', () => {
         recurringTransaction: template,
         transaction: {
           id: 'tx-1',
-          userId: 'profile-1',
+          householdId: 'house-1',
           categoryId: 'cat-1',
           type: 'expense',
           amountCents: 120000,
@@ -428,6 +393,10 @@ describe('SupabaseRecurringTransactionRepository', () => {
           transactionDate: '2026-06-05',
           createdAt: '2026-06-05T00:00:00.000Z',
           createdBy: null,
+          updatedBy: null,
+          updatedAt: null,
+          version: 1,
+          recurringTransactionId: 're-1',
           recurringOwnerId: null,
         },
       },
@@ -444,7 +413,7 @@ describe('SupabaseRecurringTransactionRepository', () => {
   it('translates a Supabase failure into a DataError', async () => {
     fakeSupabase.enqueue({ error: postgrestError('23503', 'no such category') })
 
-    await expect(repo().listActive('house-1')).rejects.toMatchObject({
+    await expect(repo().listAll('house-1')).rejects.toMatchObject({
       name: 'DataError',
       code: 'conflict',
       message: 'no such category',

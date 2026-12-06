@@ -3,6 +3,7 @@ import { AuthService } from '#/features/auth/services/auth-service.ts'
 import type {
   AuthSession,
   Credentials,
+  SignUpInput,
 } from '#/features/auth/types/auth.type.ts'
 import type { IAuthRepository } from '#/data/auth/IAuthRepository.ts'
 
@@ -14,9 +15,14 @@ const session: AuthSession = {
 function makeFakeRepo(overrides: Partial<IAuthRepository> = {}) {
   const unsubscribe = vi.fn()
   return {
-    signUp: vi.fn(async (_c: Credentials) => session),
+    signUp: vi.fn(async (_input: SignUpInput) => {}),
+    confirmEmail: vi.fn(async () => session),
+    resendConfirmation: vi.fn(async (_email: string) => {}),
     signIn: vi.fn(async (_c: Credentials) => session),
-    signInWithOAuth: vi.fn(async (_p: 'google', _r: string) => {}),
+    requestPasswordReset: vi.fn(async (_email: string) => {}),
+    resetPassword: vi.fn(async () => {}),
+    signInWithOAuth: vi.fn(async () => {}),
+    exchangeOAuthCode: vi.fn(async (_code: string) => session),
     signOut: vi.fn(async () => {}),
     getSession: vi.fn(async () => session),
     onAuthStateChange: vi.fn(() => unsubscribe),
@@ -25,6 +31,7 @@ function makeFakeRepo(overrides: Partial<IAuthRepository> = {}) {
 }
 
 const valid: Credentials = { email: 'a@b.com', password: 'secret123' }
+const signUpInput: SignUpInput = { ...valid, timeZone: 'Pacific/Auckland' }
 
 describe('AuthService', () => {
   describe('validation', () => {
@@ -43,7 +50,7 @@ describe('AuthService', () => {
       const service = new AuthService(repo)
 
       await expect(
-        service.signUp({ email: 'a@b.com', password: '12345' }),
+        service.signUp({ ...signUpInput, password: '12345' }),
       ).rejects.toThrow('Password must be at least 6 characters')
       expect(repo.signUp).not.toHaveBeenCalled()
     })
@@ -58,12 +65,12 @@ describe('AuthService', () => {
       expect(repo.signIn).toHaveBeenCalledWith(valid)
     })
 
-    it('signUp passes valid credentials through and returns the repo session', async () => {
+    it('signUp passes valid credentials and the time zone through; never signs in', async () => {
       const repo = makeFakeRepo()
       const service = new AuthService(repo)
 
-      await expect(service.signUp(valid)).resolves.toEqual(session)
-      expect(repo.signUp).toHaveBeenCalledWith(valid)
+      await expect(service.signUp(signUpInput)).resolves.toBeUndefined()
+      expect(repo.signUp).toHaveBeenCalledWith(signUpInput)
     })
 
     it('signOut / getSession delegate without validation', async () => {
@@ -81,14 +88,12 @@ describe('AuthService', () => {
       const repo = makeFakeRepo()
       const service = new AuthService(repo)
 
-      await service.signInWithOAuth(
-        'google',
-        'http://localhost:3000/auth/callback',
-      )
-      expect(repo.signInWithOAuth).toHaveBeenCalledWith(
-        'google',
-        'http://localhost:3000/auth/callback',
-      )
+      const options = {
+        redirectTo: 'http://localhost:3000/auth/callback',
+        timeZone: 'Pacific/Auckland',
+      }
+      await service.signInWithOAuth('google', options)
+      expect(repo.signInWithOAuth).toHaveBeenCalledWith('google', options)
     })
 
     it('onAuthStateChange returns the repo unsubscribe fn', () => {

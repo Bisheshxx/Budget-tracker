@@ -1,4 +1,4 @@
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -30,7 +30,6 @@ export const Route = createFileRoute('/signup')({
 
 function SignupPage() {
   const { signUp } = useAuth()
-  const navigate = useNavigate()
   const [notice, setNotice] = useState<string | null>(null)
   const form = useForm<CredentialsInput>({
     resolver: zodResolver(credentialsSchema),
@@ -40,15 +39,10 @@ function SignupPage() {
   async function onSubmit(values: CredentialsInput) {
     setNotice(null)
     try {
-      const session = await signUp(values)
-      if (session) {
-        // No email confirmation required — new users go straight to Onboarding
-        // (the _authed gate would bounce them there anyway).
-        await navigate({ to: '/onboarding' })
-      } else {
-        // Email confirmation enabled: session arrives after the user confirms.
-        setNotice('Check your email to confirm your account, then log in.')
-      }
+      // Email confirmation is always required: the session arrives once the
+      // user opens the emailed link. (Step 4 replaces this with its own page.)
+      await signUp(values)
+      setNotice('Check your email to confirm your account, then log in.')
     } catch (err) {
       form.setError('root', {
         message: err instanceof Error ? err.message : 'Could not sign up',

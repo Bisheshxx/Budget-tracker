@@ -32,7 +32,7 @@ const {
 function category(id: string): Category {
   return {
     id,
-    userId: 'profile-1',
+    householdId: 'profile-1',
     name: id,
     colorHex: 'teal',
     icon: null,
@@ -104,15 +104,17 @@ describe('useCategories', () => {
 })
 
 describe('useCategoriesInfinite', () => {
-  it('fetches the next page from the last row of a full page', async () => {
+  it("fetches the next page with the previous page's opaque cursor", async () => {
     useLedger.mockReturnValue(signedIn)
-    const fullPage = Array.from({ length: CATEGORY_PAGE_SIZE }, (_, i) =>
-      category(String(i + 1)),
-    )
-    const last = fullPage[fullPage.length - 1]
+    const fullPage = {
+      items: Array.from({ length: CATEGORY_PAGE_SIZE }, (_, i) =>
+        category(String(i + 1)),
+      ),
+      nextCursor: 'cursor-after-page-1',
+    }
     service.listAvailablePage
       .mockResolvedValueOnce(fullPage)
-      .mockResolvedValueOnce([category('999')])
+      .mockResolvedValueOnce({ items: [category('999')], nextCursor: null })
 
     const { result } = renderHook(() => useCategoriesInfinite(), {
       wrapper: createQueryHarness().wrapper,
@@ -131,9 +133,9 @@ describe('useCategoriesInfinite', () => {
     )
     expect(service.listAvailablePage).toHaveBeenLastCalledWith('house-1', {
       limit: CATEGORY_PAGE_SIZE,
-      cursor: { createdAt: last.createdAt, id: last.id },
+      cursor: 'cursor-after-page-1',
     })
-    // A short page is the last one.
+    // A null nextCursor means the last page.
     expect(result.current.hasNextPage).toBe(false)
   })
 })

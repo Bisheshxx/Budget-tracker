@@ -68,7 +68,7 @@ export function SettingsForm({ profile }: { profile: UserProfile }) {
     }
     setSaved(false)
     try {
-      await profileService.updateProfile(session.user.id, values)
+      await profileService.updateProfile(values)
       await refresh()
       // Re-baseline the form to the just-saved values so it reads clean again
       // (isDirty → false): the Save button disables and "Changes saved." shows.

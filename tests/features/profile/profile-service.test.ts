@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ProfileService } from '#/features/profile/profile-service.ts'
-import type { ProfileUpdate, UserProfile } from '#/shared/types/user-profile.type.ts'
+import type {
+  ProfileUpdate,
+  UserProfile,
+} from '#/shared/types/user-profile.type.ts'
 import type { IProfileRepository } from '#/data/profile/IProfileRepository.ts'
 import type { OnboardingInput } from '#/features/profile/schema.ts'
 
@@ -21,8 +24,8 @@ const blankProfile: UserProfile = {
 // the service decided to persist.
 function makeFakeRepo(overrides: Partial<IProfileRepository> = {}) {
   return {
-    getByAuthUserId: vi.fn(async (_id: string) => blankProfile),
-    update: vi.fn(async (_id: string, patch: ProfileUpdate) => ({
+    getMine: vi.fn(async () => blankProfile),
+    update: vi.fn(async (patch: ProfileUpdate) => ({
       ...blankProfile,
       ...patch,
     })),
@@ -60,9 +63,9 @@ describe('ProfileService', () => {
       const repo = makeFakeRepo()
       const service = new ProfileService(repo)
 
-      const saved = await service.completeOnboarding('auth-1', requiredOnly)
+      const saved = await service.completeOnboarding(requiredOnly)
 
-      expect(repo.update).toHaveBeenCalledWith('auth-1', {
+      expect(repo.update).toHaveBeenCalledWith({
         displayName: 'Alex',
         currency: 'USD',
         budgetPeriodStartDay: 15,
@@ -76,13 +79,12 @@ describe('ProfileService', () => {
       const repo = makeFakeRepo()
       const service = new ProfileService(repo)
 
-      await service.completeOnboarding('auth-1', {
+      await service.completeOnboarding({
         ...requiredOnly,
         monthlyBudgetTarget: 1500.5,
       })
 
       expect(repo.update).toHaveBeenCalledWith(
-        'auth-1',
         expect.objectContaining({ monthlyBudgetTargetCents: 150050 }),
       )
     })
@@ -92,7 +94,7 @@ describe('ProfileService', () => {
       const service = new ProfileService(repo)
 
       await expect(
-        service.completeOnboarding('auth-1', {
+        service.completeOnboarding({
           budgetPeriodStartDay: 1,
           displayName: 'Alex',
         } as OnboardingInput),
@@ -105,7 +107,7 @@ describe('ProfileService', () => {
       const service = new ProfileService(repo)
 
       await expect(
-        service.completeOnboarding('auth-1', {
+        service.completeOnboarding({
           ...requiredOnly,
           budgetPeriodStartDay: 31,
         }),
@@ -117,7 +119,7 @@ describe('ProfileService', () => {
       const repo = makeFakeRepo()
       const service = new ProfileService(repo)
 
-      const saved = await service.completeOnboarding('auth-1', {
+      const saved = await service.completeOnboarding({
         currency: 'USD',
         budgetPeriodStartDay: 1,
       })
@@ -125,7 +127,6 @@ describe('ProfileService', () => {
       expect(saved.displayName).toBeNull()
       expect(service.isOnboarded(saved)).toBe(true)
       expect(repo.update).toHaveBeenCalledWith(
-        'auth-1',
         expect.objectContaining({
           displayName: null,
           onboardingCompletedAt: expect.any(String),
@@ -143,8 +144,8 @@ describe('ProfileService', () => {
     }
     const onboardedRepo = () =>
       makeFakeRepo({
-        getByAuthUserId: vi.fn(async (_id: string) => onboardedProfile),
-        update: vi.fn(async (_id: string, patch: ProfileUpdate) => ({
+        getMine: vi.fn(async () => onboardedProfile),
+        update: vi.fn(async (patch: ProfileUpdate) => ({
           ...onboardedProfile,
           ...patch,
         })),
@@ -154,14 +155,14 @@ describe('ProfileService', () => {
       const repo = onboardedRepo()
       const service = new ProfileService(repo)
 
-      await service.updateProfile('auth-1', {
+      await service.updateProfile({
         currency: 'EUR',
         budgetPeriodStartDay: 5,
         displayName: 'Alexandra',
         monthlyBudgetTarget: 1500.5,
       })
 
-      expect(repo.update).toHaveBeenCalledWith('auth-1', {
+      expect(repo.update).toHaveBeenCalledWith({
         displayName: 'Alexandra',
         currency: 'EUR',
         budgetPeriodStartDay: 5,
@@ -174,7 +175,7 @@ describe('ProfileService', () => {
       const repo = onboardedRepo()
       const service = new ProfileService(repo)
 
-      const saved = await service.updateProfile('auth-1', {
+      const saved = await service.updateProfile({
         currency: 'USD',
         budgetPeriodStartDay: 1,
         displayName: 'Alex',
@@ -182,7 +183,6 @@ describe('ProfileService', () => {
 
       expect(saved.onboardingCompletedAt).toBe('2026-06-13T12:00:00.000Z')
       expect(repo.update).toHaveBeenCalledWith(
-        'auth-1',
         expect.objectContaining({
           onboardingCompletedAt: '2026-06-13T12:00:00.000Z',
         }),
@@ -194,7 +194,7 @@ describe('ProfileService', () => {
       const service = new ProfileService(repo)
 
       await expect(
-        service.updateProfile('auth-1', {
+        service.updateProfile({
           currency: 'USD',
           budgetPeriodStartDay: 31,
           displayName: 'Alex',
@@ -205,12 +205,12 @@ describe('ProfileService', () => {
 
     it('throws when no profile exists for the user', async () => {
       const repo = makeFakeRepo({
-        getByAuthUserId: vi.fn(async (_id: string) => null),
+        getMine: vi.fn(async () => null),
       })
       const service = new ProfileService(repo)
 
       await expect(
-        service.updateProfile('auth-1', {
+        service.updateProfile({
           currency: 'USD',
           budgetPeriodStartDay: 1,
           displayName: 'Alex',
@@ -225,8 +225,8 @@ describe('ProfileService', () => {
       const repo = makeFakeRepo()
       const service = new ProfileService(repo)
 
-      await expect(service.getProfile('auth-1')).resolves.toEqual(blankProfile)
-      expect(repo.getByAuthUserId).toHaveBeenCalledWith('auth-1')
+      await expect(service.getProfile()).resolves.toEqual(blankProfile)
+      expect(repo.getMine).toHaveBeenCalledWith()
     })
   })
 })

@@ -1,6 +1,6 @@
 # Recurring Transactions: auto-posting, income, and weekday rules
 
-Status: accepted
+Status: accepted — amended by [ADR 0013](./0013-first-party-dotnet-backend.md) (2026-12-06): auto-posting is now owned by the .NET API (an hourly worker that uses each Household's time zone, plus an inline reconcile when a template is created or edited). The client no longer reconciles (`reconcileDue` / `useAutoReconcile` are gone), and §6's Edge Function and daily cron are retired with Supabase. Undo and pre-emptive skip are single API calls (`undoOccurrence`, `skipUpcoming`). The template, Due and retention rules below are unchanged.
 
 Supersedes [ADR 0006](./0006-recurring-expenses-templates-and-data-retention.md)
 §1 ("Templates with prompt-to-confirm") and its "income out of scope"

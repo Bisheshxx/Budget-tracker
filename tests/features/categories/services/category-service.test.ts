@@ -6,13 +6,19 @@ import type {
   CategoryUpdate,
 } from '#/shared/types/category.type.ts'
 import type { ICategoryRepository } from '#/data/categories/ICategoryRepository.ts'
+import type { Page } from '#/shared/types/page.type.ts'
 
 const scope = { householdId: 'house-1', profileId: 'profile-1' }
 
 function makeFakeRepo(overrides: Partial<ICategoryRepository> = {}) {
   return {
     listAvailable: vi.fn(async (_householdId: string) => [] as Category[]),
-    listAvailablePage: vi.fn(async (_householdId: string) => [] as Category[]),
+    listAvailablePage: vi.fn(
+      async (_householdId: string): Promise<Page<Category>> => ({
+        items: [],
+        nextCursor: null,
+      }),
+    ),
     create: vi.fn(
       async (input: CategoryCreate): Promise<Category> => ({
         id: 'cat-1',
@@ -25,7 +31,7 @@ function makeFakeRepo(overrides: Partial<ICategoryRepository> = {}) {
     update: vi.fn(
       async (categoryId: string, input: CategoryUpdate): Promise<Category> => ({
         id: categoryId,
-        userId: 'profile-1',
+        householdId: 'house-1',
         isSystem: false,
         isDefault: false,
         createdAt: '2026-01-01T00:00:00.000Z',
@@ -40,7 +46,7 @@ function makeFakeRepo(overrides: Partial<ICategoryRepository> = {}) {
 function makeCategory(overrides: Partial<Category> = {}): Category {
   return {
     id: 'cat-1',
-    userId: 'profile-1',
+    householdId: 'house-1',
     name: 'Groceries',
     colorHex: '#639922',
     icon: 'utensils',
@@ -87,7 +93,6 @@ describe('CategoryService', () => {
 
       expect(repo.create).toHaveBeenCalledWith({
         householdId: 'house-1',
-        userId: 'profile-1',
         name: 'Groceries',
         colorHex: '#639922',
         icon: 'utensils',
@@ -171,7 +176,7 @@ describe('CategoryService', () => {
       const service = new CategoryService(repo)
 
       await expect(
-        service.update(makeCategory({ isSystem: true, userId: null }), {
+        service.update(makeCategory({ isSystem: true, householdId: null }), {
           name: 'System',
           colorHex: '#888780',
         }),
@@ -195,7 +200,7 @@ describe('CategoryService', () => {
       const service = new CategoryService(repo)
 
       await expect(
-        service.delete(makeCategory({ isSystem: true, userId: null })),
+        service.delete(makeCategory({ isSystem: true, householdId: null })),
       ).rejects.toThrow('System categories cannot be deleted')
       expect(repo.delete).not.toHaveBeenCalled()
     })

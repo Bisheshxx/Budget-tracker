@@ -6,7 +6,7 @@ import type { Transaction } from '#/shared/types/transaction.type.ts'
 function tx(overrides: Partial<Transaction>): Transaction {
   return {
     id: 'tx',
-    userId: 'profile-1',
+    householdId: 'house-1',
     categoryId: 'cat-1',
     type: 'expense',
     amountCents: 1000,
@@ -14,6 +14,10 @@ function tx(overrides: Partial<Transaction>): Transaction {
     transactionDate: '2026-06-10',
     createdAt: '2026-06-10T00:00:00.000Z',
     createdBy: null,
+    updatedBy: null,
+    updatedAt: null,
+    version: 1,
+    recurringTransactionId: null,
     recurringOwnerId: null,
     ...overrides,
   }

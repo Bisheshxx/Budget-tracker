@@ -7,9 +7,9 @@ export type TransactionType = 'income' | 'expense'
 
 export interface Transaction {
   id: string
-  /** References user_profiles.id (NOT the auth user id). */
-  userId: string
-  /** Null = Uncategorized (the category picker lands in issue 04). */
+  /** The Household (ledger) the entry is filed in. Never changes. */
+  householdId: string
+  /** Null = Uncategorized. */
   categoryId: string | null
   type: TransactionType
   /** Stored as integer cents. */
@@ -23,6 +23,17 @@ export interface Transaction {
    * client). Null for an entry auto-posted by a Recurring Transaction.
    */
   createdBy: string | null
+  /** Profile id of whoever last edited it (server-stamped); null if never edited. */
+  updatedBy: string | null
+  /** UTC moment of the last edit (server-stamped); null if never edited. */
+  updatedAt: string | null
+  /**
+   * Optimistic-concurrency version, bumped by the server on every edit. Send it
+   * back in `TransactionUpdate.version`; a stale one fails with `conflict`.
+   */
+  version: number
+  /** The Recurring Transaction that auto-posted it; null for ordinary entries. */
+  recurringTransactionId: string | null
   /**
    * For an auto-posted entry, the profile id of whoever owns the Recurring
    * Transaction that posted it. Null for ordinary entries, when that template
@@ -49,50 +60,41 @@ export interface PeriodSummary {
   byCategory: CategorySpend[]
 }
 
-// A keyset cursor: the last row of the previous page, identifying where the next
-// page resumes. Paging is by (transactionDate, id) descending, so the cursor
-// carries both — id breaks ties within a day. See ITransactionRepository.listPage.
-export interface TransactionPageCursor {
-  transactionDate: string
-  id: string
-}
-
-// Params for one keyset-paginated page of transactions. `from`/`to` are an
-// optional half-open date window [from, to) on transactionDate (same shape as
-// listInRange); omit both to page across all of the user's transactions. Omit
-// `cursor` for the first page; pass the previous page's last row to continue.
+// Params for one page of transactions. `from`/`to` are an optional half-open
+// date window [from, to) on transactionDate (same shape as listInRange); omit
+// both to page across the whole ledger. Omit `cursor` for the first page; pass
+// the previous page's opaque `nextCursor` to continue.
 export interface TransactionPageParams {
   from?: string
   to?: string
   limit: number
-  cursor?: TransactionPageCursor
+  cursor?: string
 }
 
-// The fields a create writes. Money is in cents; id/createdAt are DB-assigned.
+// The fields a create writes. Money is in cents. The id, author and timestamps
+// are server-assigned (the author comes from the token, never from here). Only
+// the server links a transaction to a Recurring Transaction (ADR 0010).
 export interface TransactionCreate {
   /** The Household (ledger) the transaction is filed in. */
   householdId: string
-  userId: string
   categoryId: string | null
   type: TransactionType
   amountCents: number
   note: string | null
   transactionDate: string
-  /**
-   * Links this transaction to the Recurring Transaction that auto-posted it
-   * (see ADR 0010); omitted/null for ordinary transactions. "Recurring" is
-   * derived from this FK.
-   */
-  recurringTransactionId?: string | null
 }
 
+/** The row an edit applies to: its id and the version it was read at. */
+export type TransactionTarget = Pick<Transaction, 'id' | 'version'>
+
 // The editable fields an update writes. The id targets the row (passed
-// separately); userId/createdAt never change so they're omitted. Money is in
-// cents, mirroring TransactionCreate.
+// separately); the Household never changes. `version` is the one the row was
+// read at — a stale version fails with `conflict` instead of overwriting.
 export interface TransactionUpdate {
   categoryId: string | null
   type: TransactionType
   amountCents: number
   note: string | null
   transactionDate: string
+  version: number
 }

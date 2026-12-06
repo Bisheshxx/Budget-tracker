@@ -1,7 +1,6 @@
-// Pure Due computation — no React, no I/O. Given the active templates, the
-// current Period range, today, and the already-resolved occurrences, derive the
-// Due items to auto-post. Nothing is pre-materialized: "Due" is computed on
-// read (see ADR 0010, which supersedes ADR 0006 §1-2). Operates on SQL date
+// Pure occurrence-date math — no React, no I/O. The server decides what is Due
+// and posts it (ADR 0010 as amended by ADR 0013); the client only needs the
+// next occurrence date, to offer skipping it ahead of time. Operates on SQL date
 // strings ('YYYY-MM-DD'), which sort lexicographically, so all range checks are
 // plain string comparisons and stay timezone-deterministic (mirrors
 // #/shared/lib/period).
@@ -14,8 +13,7 @@ import {
   parseYmd,
 } from '#/shared/lib/period'
 import { MS_PER_DAY } from '#/shared/constants/period.constant'
-import type { PeriodRange } from '#/shared/lib/period'
-import type { DueOccurrence, MonthlyRule, RecurringTransaction } from './types'
+import type { MonthlyRule, RecurringTransaction } from './types'
 
 function epochDay(date: string): number {
   const { year, month, day } = parseYmd(date)
@@ -63,100 +61,8 @@ function nextMonthlyOccurrenceOnOrAfter(
   return date
 }
 
-function monthlyOccurrenceDates(
-  firstDueDate: string,
-  rule: MonthlyRule,
-  start: string,
-  today: string,
-): string[] {
-  const dates: string[] = []
-  let date = nextMonthlyOccurrenceOnOrAfter(firstDueDate, rule, start)
-  let { year, month } = parseYmd(date)
-
-  for (
-    ;
-    date <= today;
-    [year, month] = addMonths(year, month, 1),
-      date = dateForMonthlyRule(rule, year, month)
-  ) {
-    dates.push(date)
-  }
-
-  return dates
-}
-
 /**
- * The Due occurrences to auto-post, sorted by date then template name. An
- * occurrence is Due when its date is within the requested window — on/after the
- * window start and on/before `today` — and has no resolved
- * (`confirmed`/`skipped`) occurrence on that date.
- *
- * Weekly and fortnightly templates repeat every 7/14 days from firstDueDate.
- * Monthly templates repeat per their monthlyRule (day-of-month or nth-weekday).
- * Inactive templates never surface, so a deactivated template stops posting
- * immediately while its history remains.
- */
-export function computeDue(
-  templates: RecurringTransaction[],
-  period: PeriodRange,
-  today: string,
-  resolved: ReadonlyArray<{
-    recurringTransactionId: string
-    occurrenceDate: string
-  }>,
-): DueOccurrence[] {
-  const resolvedKeys = new Set(
-    resolved.map((o) => `${o.recurringTransactionId}|${o.occurrenceDate}`),
-  )
-  const due: DueOccurrence[] = []
-
-  for (const template of templates) {
-    if (!template.active) {
-      continue
-    }
-    for (const date of occurrenceDatesForTemplate(template, period, today)) {
-      if (isResolved(resolvedKeys, template, date)) {
-        continue
-      }
-      due.push({ recurringTransaction: template, occurrenceDate: date })
-    }
-  }
-
-  return due.sort(
-    (a, b) =>
-      a.occurrenceDate.localeCompare(b.occurrenceDate) ||
-      a.recurringTransaction.name.localeCompare(b.recurringTransaction.name),
-  )
-}
-
-function occurrenceDatesForTemplate(
-  template: RecurringTransaction,
-  period: PeriodRange,
-  today: string,
-): string[] {
-  const windowStart =
-    template.firstDueDate > period.start ? template.firstDueDate : period.start
-
-  if (template.frequency === 'monthly') {
-    return monthlyOccurrenceDates(
-      template.firstDueDate,
-      monthlyRuleFor(template),
-      windowStart,
-      today,
-    )
-  }
-
-  return intervalOccurrenceDates(
-    template.firstDueDate,
-    windowStart,
-    today,
-    intervalDaysFor(template),
-  ).filter((date) => date >= period.start && date <= today)
-}
-
-/**
- * The single next occurrence date on/after `from` — not bounded by "today",
- * unlike computeDue. Used to show/skip an upcoming occurrence before it's due
+ * The single next occurrence date on/after `from`. Used to show/skip an upcoming occurrence before it's due
  * (pre-emptive skip).
  */
 export function nextOccurrenceOnOrAfter(
@@ -184,14 +90,6 @@ function intervalDaysFor(template: RecurringTransaction): number {
   return template.frequency === 'weekly' ? 7 : 14
 }
 
-function isResolved(
-  resolvedKeys: Set<string>,
-  template: RecurringTransaction,
-  date: string,
-): boolean {
-  return resolvedKeys.has(`${template.id}|${date}`)
-}
-
 function nextIntervalOccurrenceOnOrAfter(
   firstDueDate: string,
   from: string,
@@ -201,25 +99,4 @@ function nextIntervalOccurrenceOnOrAfter(
   const startOffset = Math.max(0, epochDay(from) - firstDay)
   const firstOffset = Math.ceil(startOffset / intervalDays) * intervalDays
   return addDays(firstDueDate, firstOffset)
-}
-
-function intervalOccurrenceDates(
-  firstDueDate: string,
-  start: string,
-  today: string,
-  intervalDays: number,
-): string[] {
-  const dates: string[] = []
-  for (
-    let date = nextIntervalOccurrenceOnOrAfter(
-      firstDueDate,
-      start,
-      intervalDays,
-    );
-    date <= today;
-    date = addDays(date, intervalDays)
-  ) {
-    dates.push(date)
-  }
-  return dates
 }

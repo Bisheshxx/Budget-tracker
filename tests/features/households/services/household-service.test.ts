@@ -20,11 +20,7 @@ const family = household({ id: 'family', name: 'Family' })
 
 function makeFakeRepo(overrides: Partial<IHouseholdRepository> = {}) {
   return fakeHouseholdRepo({
-    listForProfile: vi.fn(async (_profileId: string) => [
-      flat,
-      personal,
-      family,
-    ]),
+    listMine: vi.fn(async () => [flat, personal, family]),
     ...overrides,
   })
 }
@@ -41,9 +37,9 @@ describe('HouseholdService', () => {
     it('puts the Personal household first, then groups by name', async () => {
       const repo = makeFakeRepo()
 
-      const result = await new HouseholdService(repo).list('profile-1')
+      const result = await new HouseholdService(repo).list()
 
-      expect(repo.listForProfile).toHaveBeenCalledWith('profile-1')
+      expect(repo.listMine).toHaveBeenCalledOnce()
       expect(result.map((h) => h.id)).toEqual(['personal', 'family', 'flat'])
     })
   })

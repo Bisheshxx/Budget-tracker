@@ -14,7 +14,7 @@ function tx(
 ): Transaction {
   return {
     id,
-    userId: 'profile-1',
+    householdId: 'house-1',
     categoryId: null,
     type,
     amountCents,
@@ -22,6 +22,10 @@ function tx(
     transactionDate,
     createdAt: `${transactionDate}T00:00:00Z`,
     createdBy: null,
+    updatedBy: null,
+    updatedAt: null,
+    version: 1,
+    recurringTransactionId: null,
     recurringOwnerId: null,
   }
 }

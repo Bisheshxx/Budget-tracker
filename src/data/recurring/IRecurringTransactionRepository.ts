@@ -13,8 +13,6 @@ export interface RecentlyPostedItem {
 }
 
 export interface IRecurringTransactionRepository {
-  /** All of the Household's active templates (the ones that can surface as Due). */
-  listActive: (householdId: string) => Promise<RecurringTransaction[]>
   /** Every template in the Household, active or not (the Recurring management screen). */
   listAll: (householdId: string) => Promise<RecurringTransaction[]>
   create: (input: RecurringTransactionCreate) => Promise<RecurringTransaction>
@@ -29,45 +27,28 @@ export interface IRecurringTransactionRepository {
    */
   deactivate: (id: string) => Promise<RecurringTransaction>
   /**
-   * Hard delete, reserved for clearly-wrong templates. Always severs
-   * transactions.recurring_transaction_id on any linked transactions first (a
-   * no-op when there are none), so a confirmed transaction is never touched
-   * regardless of history — the cascade then safely removes the template's own
-   * occurrence rows. RLS scopes the row.
+   * Hard delete, reserved for clearly-wrong templates. One atomic operation:
+   * transactions it posted are kept (just unlinked), and its occurrence rows
+   * go with it.
    */
   delete: (id: string) => Promise<void>
   /** True if the template has at least one confirmed occurrence — drives the delete confirm-dialog copy, not delete's actual behavior. */
   hasConfirmedHistory: (id: string) => Promise<boolean>
 
   /**
-   * Resolved occurrences (confirmed/skipped) whose `occurrenceDate` falls in the
-   * half-open range [startInclusive, endExclusive) for the given templates —
-   * the set subtracted from computed Due.
+   * Undo an auto-posted occurrence: delete the transaction it posted and mark
+   * it skipped, atomically, so it never re-posts for that date. Needs the
+   * delete permission on that entry (auto-posted entries have no author, so:
+   * Admin, or the "contributors can delete others' entries" toggle).
+   * Idempotent. Posting itself is server-owned (ADR 0010, 0013).
    */
-  listOccurrencesInRange: (
-    recurringTransactionIds: string[],
-    startInclusive: string,
-    endExclusive: string,
-  ) => Promise<RecurringOccurrence[]>
+  undoOccurrence: (occurrenceId: string) => Promise<RecurringOccurrence>
   /**
-   * Record a confirmed (auto-posted) occurrence, linked to the transaction it
-   * created. Idempotent: if a row for (recurringTransactionId, occurrenceDate)
-   * already exists (a concurrent reconcile won the race), this is a no-op that
-   * returns the existing row rather than throwing — the caller compares the
-   * returned row's transactionId against its own to detect a lost race.
+   * Skip a date that hasn't posted yet, so it never posts. `occurrenceDate`
+   * must be on the template's schedule; an already-posted one fails with
+   * `conflict` (undo it instead). Idempotent.
    */
-  recordConfirmed: (
-    recurringTransactionId: string,
-    occurrenceDate: string,
-    transactionId: string,
-  ) => Promise<RecurringOccurrence>
-  /**
-   * Record a skipped occurrence — either "undo" (a confirmed row already
-   * exists for this date; flips it to skipped and clears transactionId) or
-   * "pre-emptive skip" (no row exists yet; inserts one) — both go through the
-   * same upsert.
-   */
-  recordSkipped: (
+  skipUpcoming: (
     recurringTransactionId: string,
     occurrenceDate: string,
   ) => Promise<RecurringOccurrence>

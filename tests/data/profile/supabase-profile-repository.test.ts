@@ -6,6 +6,12 @@ vi.mock('#/lib/supabase.ts', async () => ({
     .client,
 }))
 
+// The signed-in user, as the Supabase adapters look it up (ADR 0013 shim).
+vi.mock('#/data/supabase-session.ts', () => ({
+  currentAuthUserId: async () => 'auth-1',
+  currentProfileId: async () => 'profile-1',
+}))
+
 const { SupabaseProfileRepository } =
   await import('#/data/profile/supabase-profile-repository.ts')
 
@@ -36,12 +42,10 @@ const profile = {
 beforeEach(() => fakeSupabase.reset())
 
 describe('SupabaseProfileRepository', () => {
-  it('fetches by auth user id and maps the row to the domain profile', async () => {
+  it("fetches the signed-in user's profile and maps the row to the domain profile", async () => {
     fakeSupabase.enqueue({ data: row })
 
-    const result = await new SupabaseProfileRepository().getByAuthUserId(
-      'auth-1',
-    )
+    const result = await new SupabaseProfileRepository().getMine()
 
     expect(result).toEqual(profile)
     expect(fakeSupabase.queries[0].table).toBe('user_profiles')
@@ -51,15 +55,13 @@ describe('SupabaseProfileRepository', () => {
   it('returns null when the user has no profile row yet', async () => {
     fakeSupabase.enqueue({ data: null })
 
-    await expect(
-      new SupabaseProfileRepository().getByAuthUserId('auth-1'),
-    ).resolves.toBeNull()
+    await expect(new SupabaseProfileRepository().getMine()).resolves.toBeNull()
   })
 
-  it('writes the patch in column names, scoped to the auth user', async () => {
+  it('writes the patch in column names, scoped to the signed-in user', async () => {
     fakeSupabase.enqueue({ data: row })
 
-    const result = await new SupabaseProfileRepository().update('auth-1', {
+    const result = await new SupabaseProfileRepository().update({
       displayName: 'Sam',
       currency: 'NZD',
       budgetPeriodStartDay: 25,
@@ -86,7 +88,7 @@ describe('SupabaseProfileRepository', () => {
     fakeSupabase.enqueue({ error: postgrestError('PGRST116', 'no rows') })
 
     await expect(
-      new SupabaseProfileRepository().update('auth-1', {} as never),
+      new SupabaseProfileRepository().update({} as never),
     ).rejects.toMatchObject({
       name: 'DataError',
       code: 'not-found',

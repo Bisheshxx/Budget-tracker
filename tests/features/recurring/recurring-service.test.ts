@@ -8,11 +8,6 @@ import type {
   RecurringTransactionUpdate,
 } from '#/features/recurring/types.ts'
 import type { IRecurringTransactionRepository } from '#/data/recurring/IRecurringTransactionRepository.ts'
-import type { ITransactionRepository } from '#/data/transactions/ITransactionRepository.ts'
-import type {
-  Transaction,
-  TransactionCreate,
-} from '#/shared/types/transaction.type.ts'
 
 const scope = { householdId: 'house-1', profileId: 'profile-1' }
 
@@ -20,13 +15,15 @@ function makeFakeRepo(
   overrides: Partial<IRecurringTransactionRepository> = {},
 ) {
   return {
-    listActive: vi.fn(async (_householdId: string) => [] as RecurringTransaction[]),
-    listAll: vi.fn(async (_householdId: string) => [] as RecurringTransaction[]),
+    listAll: vi.fn(
+      async (_householdId: string) => [] as RecurringTransaction[],
+    ),
     create: vi.fn(
       async (
         input: RecurringTransactionCreate,
       ): Promise<RecurringTransaction> => ({
         id: 're-1',
+        createdBy: 'profile-1',
         active: true,
         createdAt: '2026-06-22T00:00:00.000Z',
         deactivatedAt: null,
@@ -39,7 +36,8 @@ function makeFakeRepo(
         input: RecurringTransactionUpdate,
       ): Promise<RecurringTransaction> => ({
         id,
-        userId: 'profile-1',
+        householdId: 'house-1',
+        createdBy: 'profile-1',
         active: true,
         createdAt: '2026-06-22T00:00:00.000Z',
         deactivatedAt: null,
@@ -49,7 +47,8 @@ function makeFakeRepo(
     deactivate: vi.fn(
       async (id: string): Promise<RecurringTransaction> => ({
         id,
-        userId: 'profile-1',
+        householdId: 'house-1',
+        createdBy: 'profile-1',
         categoryId: 'cat-1',
         name: 'Rent',
         amountCents: 120000,
@@ -64,22 +63,17 @@ function makeFakeRepo(
     ),
     delete: vi.fn(async (_id: string) => {}),
     hasConfirmedHistory: vi.fn(async (_id: string) => false),
-    listOccurrencesInRange: vi.fn(async () => [] as RecurringOccurrence[]),
-    recordConfirmed: vi.fn(
-      async (
-        recurringTransactionId: string,
-        occurrenceDate: string,
-        transactionId: string,
-      ): Promise<RecurringOccurrence> => ({
-        id: 'occ-1',
-        recurringTransactionId,
-        occurrenceDate,
-        status: 'confirmed',
-        transactionId,
+    undoOccurrence: vi.fn(
+      async (occurrenceId: string): Promise<RecurringOccurrence> => ({
+        id: occurrenceId,
+        recurringTransactionId: 're-9',
+        occurrenceDate: '2026-06-05',
+        status: 'skipped',
+        transactionId: null,
         createdAt: '2026-06-22T00:00:00.000Z',
       }),
     ),
-    recordSkipped: vi.fn(
+    skipUpcoming: vi.fn(
       async (
         recurringTransactionId: string,
         occurrenceDate: string,
@@ -97,69 +91,8 @@ function makeFakeRepo(
   } satisfies IRecurringTransactionRepository
 }
 
-function makeFakeTxRepo(overrides: Partial<ITransactionRepository> = {}) {
-  return {
-    listPage: vi.fn(async () => [] as Transaction[]),
-    listInRange: vi.fn(async () => [] as Transaction[]),
-    create: vi.fn(
-      async (input: TransactionCreate): Promise<Transaction> => ({
-        id: 'tx-1',
-        userId: input.userId,
-        categoryId: input.categoryId,
-        type: input.type,
-        amountCents: input.amountCents,
-        note: input.note,
-        transactionDate: input.transactionDate,
-        createdAt: '2026-06-22T00:00:00.000Z',
-        createdBy: null,
-        recurringOwnerId: null,
-      }),
-    ),
-    createForRecurringOccurrence: vi.fn(
-      async (input: TransactionCreate): Promise<Transaction> => ({
-        id: 'tx-1',
-        userId: input.userId,
-        categoryId: input.categoryId,
-        type: input.type,
-        amountCents: input.amountCents,
-        note: input.note,
-        transactionDate: input.transactionDate,
-        createdAt: '2026-06-22T00:00:00.000Z',
-        createdBy: null,
-        recurringOwnerId: null,
-      }),
-    ),
-    update: vi.fn(),
-    delete: vi.fn(async (_id: string) => {}),
-    ...overrides,
-  } satisfies ITransactionRepository
-}
-
-function makeTemplate(
-  overrides: Partial<RecurringTransaction> = {},
-): RecurringTransaction {
-  return {
-    id: 're-1',
-    userId: 'profile-1',
-    categoryId: 'cat-1',
-    name: 'Rent',
-    amountCents: 120000,
-    kind: 'expense',
-    frequency: 'monthly',
-    monthlyRule: { type: 'day-of-month', day: 5 },
-    firstDueDate: '2026-06-05',
-    active: true,
-    createdAt: '2026-06-01T00:00:00.000Z',
-    deactivatedAt: null,
-    ...overrides,
-  }
-}
-
-function makeService(
-  repo: ReturnType<typeof makeFakeRepo>,
-  txRepo: ReturnType<typeof makeFakeTxRepo> = makeFakeTxRepo(),
-) {
-  return new RecurringService(repo, txRepo)
+function makeService(repo: ReturnType<typeof makeFakeRepo>) {
+  return new RecurringService(repo)
 }
 
 function validInput(overrides: Partial<RecurringInput> = {}): RecurringInput {
@@ -185,7 +118,6 @@ describe('RecurringService', () => {
 
       expect(repo.create).toHaveBeenCalledWith({
         householdId: 'house-1',
-        userId: 'profile-1',
         categoryId: 'cat-1',
         name: 'Rent',
         amountCents: 120000,
@@ -211,10 +143,7 @@ describe('RecurringService', () => {
       const service = makeService(repo)
 
       await expect(
-        service.create(
-          scope,
-          validInput({ categoryId: '', kind: 'income' }),
-        ),
+        service.create(scope, validInput({ categoryId: '', kind: 'income' })),
       ).rejects.toThrow(/category/i)
       expect(repo.create).not.toHaveBeenCalled()
     })
@@ -373,155 +302,6 @@ describe('RecurringService', () => {
     })
   })
 
-  describe('listDue', () => {
-    it('computes Due from active templates minus resolved occurrences', async () => {
-      // A monthly template due on the 5th; today is the 20th and nothing is
-      // resolved yet, so it should surface once.
-      const repo = makeFakeRepo({
-        listActive: vi.fn(async () => [
-          makeTemplate({ frequency: 'monthly', firstDueDate: '2026-06-05' }),
-        ]),
-      })
-      const service = makeService(repo)
-
-      const due = await service.listDue('house-1', '2026-06-20', 1)
-
-      expect(due.map((d) => d.occurrenceDate)).toEqual(['2026-06-05'])
-      expect(repo.listOccurrencesInRange).toHaveBeenCalledWith(
-        ['re-1'],
-        '2026-06-05',
-        '2026-06-21',
-      )
-    })
-
-    it('excludes an occurrence already resolved', async () => {
-      const repo = makeFakeRepo({
-        listActive: vi.fn(async () => [
-          makeTemplate({ frequency: 'monthly', firstDueDate: '2026-06-05' }),
-        ]),
-        listOccurrencesInRange: vi.fn(async () => [
-          {
-            id: 'occ-1',
-            recurringTransactionId: 're-1',
-            occurrenceDate: '2026-06-05',
-            status: 'confirmed' as const,
-            transactionId: 'tx-1',
-            createdAt: '2026-06-05T00:00:00.000Z',
-            createdBy: null,
-            recurringOwnerId: null,
-          },
-        ]),
-      })
-      const service = makeService(repo)
-
-      const due = await service.listDue('house-1', '2026-06-20', 1)
-
-      expect(due).toEqual([])
-    })
-
-    it('returns nothing and skips the occurrence query when no active templates', async () => {
-      const repo = makeFakeRepo({ listActive: vi.fn(async () => []) })
-      const service = makeService(repo)
-
-      const due = await service.listDue('house-1', '2026-06-20', 1)
-
-      expect(due).toEqual([])
-      expect(repo.listOccurrencesInRange).not.toHaveBeenCalled()
-    })
-
-    it('does not query occurrences with an invalid First Due Date', async () => {
-      const repo = makeFakeRepo({
-        listActive: vi.fn(async () => [
-          makeTemplate({
-            firstDueDate: undefined as unknown as string,
-          }),
-        ]),
-      })
-      const service = makeService(repo)
-
-      const due = await service.listDue('house-1', '2026-06-20', 1)
-
-      expect(due).toEqual([])
-      expect(repo.listOccurrencesInRange).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('reconcileDue', () => {
-    it('auto-posts one transaction per Due occurrence, typed from kind', async () => {
-      const repo = makeFakeRepo({
-        listActive: vi.fn(async () => [
-          makeTemplate({ id: 're-9', categoryId: 'cat-9', kind: 'income' }),
-        ]),
-      })
-      const txRepo = makeFakeTxRepo()
-      const service = makeService(repo, txRepo)
-
-      const results = await service.reconcileDue(scope, '2026-06-20', 1)
-
-      expect(txRepo.createForRecurringOccurrence).toHaveBeenCalledWith({
-        householdId: 'house-1',
-        userId: 'profile-1',
-        categoryId: 'cat-9',
-        type: 'income',
-        amountCents: 120000,
-        note: 'Rent',
-        transactionDate: '2026-06-05',
-        recurringTransactionId: 're-9',
-      })
-      expect(repo.recordConfirmed).toHaveBeenCalledWith(
-        're-9',
-        '2026-06-05',
-        'tx-1',
-      )
-      expect(results).toHaveLength(1)
-      expect(results[0].status).toBe('confirmed')
-    })
-
-    it('never deletes a transaction when it loses the race to a concurrent reconcile', async () => {
-      // createForRecurringOccurrence is conflict-safe (unique constraint on
-      // recurring_transaction_id + transaction_date): a losing call gets back
-      // the winner's own transaction, not a fresh one of its own.
-      const repo = makeFakeRepo({
-        listActive: vi.fn(async () => [makeTemplate({ id: 're-9' })]),
-        recordConfirmed: vi.fn(
-          async (recurringTransactionId, occurrenceDate) => ({
-            id: 'occ-winner',
-            recurringTransactionId,
-            occurrenceDate,
-            status: 'confirmed' as const,
-            transactionId: 'tx-winner',
-            createdAt: '2026-06-05T00:00:00.000Z',
-            createdBy: null,
-            recurringOwnerId: null,
-          }),
-        ),
-      })
-      const txRepo = makeFakeTxRepo({
-        createForRecurringOccurrence: vi.fn(
-          async (): Promise<Transaction> => ({
-            id: 'tx-winner',
-            userId: 'profile-1',
-            categoryId: 'cat-1',
-            type: 'expense',
-            amountCents: 120000,
-            note: null,
-            transactionDate: '2026-06-05',
-            createdAt: '2026-06-05T00:00:00.000Z',
-            createdBy: null,
-            recurringOwnerId: null,
-          }),
-        ),
-      })
-      const service = makeService(repo, txRepo)
-
-      const results = await service.reconcileDue(scope, '2026-06-20', 1)
-
-      expect(txRepo.createForRecurringOccurrence).toHaveBeenCalledTimes(1)
-      expect(txRepo.delete).not.toHaveBeenCalled()
-      expect(results[0].transactionId).toBe('tx-winner')
-    })
-  })
-
   describe('listRecentlyPosted', () => {
     it('delegates to the repository', async () => {
       const repo = makeFakeRepo()
@@ -537,23 +317,21 @@ describe('RecurringService', () => {
   })
 
   describe('skipUpcoming', () => {
-    it('records a skipped occurrence ahead of time, without touching transactions', async () => {
+    it('records a skipped occurrence ahead of time', async () => {
       const repo = makeFakeRepo()
-      const txRepo = makeFakeTxRepo()
-      const service = makeService(repo, txRepo)
+      const service = makeService(repo)
 
       await service.skipUpcoming('re-9', '2026-07-05')
 
-      expect(repo.recordSkipped).toHaveBeenCalledWith('re-9', '2026-07-05')
-      expect(txRepo.delete).not.toHaveBeenCalled()
+      expect(repo.skipUpcoming).toHaveBeenCalledWith('re-9', '2026-07-05')
+      expect(repo.undoOccurrence).not.toHaveBeenCalled()
     })
   })
 
-  describe('skip', () => {
-    it('deletes the linked transaction and records the occurrence skipped', async () => {
+  describe('undo', () => {
+    it('undoes a posted occurrence in one backend call, by occurrence id', async () => {
       const repo = makeFakeRepo()
-      const txRepo = makeFakeTxRepo()
-      const service = makeService(repo, txRepo)
+      const service = makeService(repo)
       const occurrence: RecurringOccurrence = {
         id: 'occ-1',
         recurringTransactionId: 're-9',
@@ -563,29 +341,10 @@ describe('RecurringService', () => {
         createdAt: '2026-06-05T00:00:00.000Z',
       }
 
-      await service.skip(occurrence)
+      await service.undo(occurrence)
 
-      expect(txRepo.delete).toHaveBeenCalledWith('tx-1')
-      expect(repo.recordSkipped).toHaveBeenCalledWith('re-9', '2026-06-05')
-    })
-
-    it('does not try to delete a transaction when there is none', async () => {
-      const repo = makeFakeRepo()
-      const txRepo = makeFakeTxRepo()
-      const service = makeService(repo, txRepo)
-      const occurrence: RecurringOccurrence = {
-        id: 'occ-2',
-        recurringTransactionId: 're-9',
-        occurrenceDate: '2026-06-05',
-        status: 'skipped',
-        transactionId: null,
-        createdAt: '2026-06-05T00:00:00.000Z',
-      }
-
-      await service.skip(occurrence)
-
-      expect(txRepo.delete).not.toHaveBeenCalled()
-      expect(repo.recordSkipped).toHaveBeenCalledWith('re-9', '2026-06-05')
+      expect(repo.undoOccurrence).toHaveBeenCalledWith('occ-1')
+      expect(repo.skipUpcoming).not.toHaveBeenCalled()
     })
   })
 })

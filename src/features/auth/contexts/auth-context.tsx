@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { authService } from '#/features/auth'
+import { deviceTimeZone } from '#/shared/lib/period'
 import type { ReactNode } from 'react'
 import type { AuthSession, Credentials } from '#/features/auth/types/auth.type'
 
@@ -7,7 +8,11 @@ interface AuthContextValue {
   session: AuthSession | null
   /** True until the initial session has been resolved. */
   loading: boolean
-  signUp: (credentials: Credentials) => Promise<AuthSession | null>
+  /**
+   * Create an account (with the browser's zone for the Personal household).
+   * Never signs in: the user confirms from the emailed link first.
+   */
+  signUp: (credentials: Credentials) => Promise<void>
   signIn: (credentials: Credentials) => Promise<AuthSession>
   /** Kick off the Google OAuth redirect, returning to /auth/callback. */
   signInWithGoogle: () => Promise<void>
@@ -50,13 +55,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       loading,
-      signUp: (c) => authService.signUp(c),
+      signUp: (c) => authService.signUp({ ...c, timeZone: deviceTimeZone() }),
       signIn: (c) => authService.signIn(c),
       signInWithGoogle: () =>
-        authService.signInWithOAuth(
-          'google',
-          `${window.location.origin}/auth/callback`,
-        ),
+        authService.signInWithOAuth('google', {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          timeZone: deviceTimeZone(),
+        }),
       signOut: () => authService.signOut(),
     }),
     [session, loading],

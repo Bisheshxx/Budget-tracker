@@ -6,8 +6,15 @@ vi.mock('#/lib/supabase.ts', async () => ({
     .client,
 }))
 
+// The signed-in user, as the Supabase adapters look it up (ADR 0013 shim).
+vi.mock('#/data/supabase-session.ts', () => ({
+  currentAuthUserId: async () => 'auth-1',
+  currentProfileId: async () => 'profile-1',
+}))
+
 const { SupabaseCategoryRepository } =
   await import('#/data/categories/supabase-categories-repository.ts')
+const { encodeCursor } = await import('#/data/supabase-cursor.ts')
 
 const USER = '11111111-1111-4111-8111-111111111111'
 const HOUSE = '33333333-3333-4333-8333-333333333333'
@@ -15,6 +22,7 @@ const CAT = '22222222-2222-4222-8222-222222222222'
 
 const row = {
   id: CAT,
+  household_id: HOUSE,
   user_id: USER,
   name: 'Groceries',
   color_hex: 'teal',
@@ -26,7 +34,7 @@ const row = {
 
 const category = {
   id: CAT,
-  userId: USER,
+  householdId: HOUSE,
   name: 'Groceries',
   colorHex: 'teal',
   icon: 'cart',
@@ -63,11 +71,19 @@ describe('SupabaseCategoryRepository', () => {
   it('pages newest-first and resumes after the cursor row', async () => {
     fakeSupabase.enqueue({ data: [row] })
 
-    await new SupabaseCategoryRepository().listAvailablePage(USER, {
-      limit: 20,
-      cursor: { createdAt: '2026-05-01T00:00:00.000Z', id: CAT },
-    })
+    const page = await new SupabaseCategoryRepository().listAvailablePage(
+      HOUSE,
+      {
+        limit: 20,
+        cursor: encodeCursor({
+          createdAt: '2026-05-01T00:00:00.000Z',
+          id: CAT,
+        }),
+      },
+    )
 
+    // A short page is the last one.
+    expect(page).toEqual({ items: [category], nextCursor: null })
     expect(fakeSupabase.argsOf(0, 'limit')).toEqual([[20]])
     expect(fakeSupabase.argsOf(0, 'order')).toEqual([
       ['created_at', { ascending: false }],
@@ -79,19 +95,42 @@ describe('SupabaseCategoryRepository', () => {
   })
 
   it('adds no keyset predicate on the first page', async () => {
-    await new SupabaseCategoryRepository().listAvailablePage(USER, {
+    await new SupabaseCategoryRepository().listAvailablePage(HOUSE, {
       limit: 20,
     })
 
     expect(fakeSupabase.argsOf(0, 'or')).toHaveLength(1)
   })
 
-  it('creates a Household-owned (never system) category', async () => {
+  it('hands out the last row of a full page as an opaque next cursor', async () => {
+    fakeSupabase.enqueue({ data: [row] })
+
+    const page = await new SupabaseCategoryRepository().listAvailablePage(
+      HOUSE,
+      {
+        limit: 1,
+      },
+    )
+
+    expect(page.nextCursor).toBe(
+      encodeCursor({ createdAt: '2026-06-01T00:00:00.000Z', id: CAT }),
+    )
+  })
+
+  it('rejects a tampered cursor as invalid', async () => {
+    await expect(
+      new SupabaseCategoryRepository().listAvailablePage(HOUSE, {
+        limit: 20,
+        cursor: encodeCursor({ createdAt: 'x),id.gt.0', id: CAT }),
+      }),
+    ).rejects.toMatchObject({ name: 'DataError', code: 'invalid' })
+  })
+
+  it('creates a Household-owned (never system) category, filed under the signed-in profile', async () => {
     fakeSupabase.enqueue({ data: row })
 
     const result = await new SupabaseCategoryRepository().create({
       householdId: HOUSE,
-      userId: USER,
       name: 'Groceries',
       colorHex: 'teal',
       icon: 'cart',
@@ -102,7 +141,7 @@ describe('SupabaseCategoryRepository', () => {
       [
         {
           household_id: HOUSE,
-          user_id: USER,
+          user_id: 'profile-1',
           name: 'Groceries',
           color_hex: 'teal',
           icon: 'cart',
@@ -143,7 +182,6 @@ describe('SupabaseCategoryRepository', () => {
     await expect(
       new SupabaseCategoryRepository().create({
         householdId: HOUSE,
-        userId: USER,
         name: 'Groceries',
         colorHex: 'teal',
         icon: null,

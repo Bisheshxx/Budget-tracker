@@ -26,11 +26,13 @@ export type MonthlyRule =
 // templates, never stored here.
 export interface RecurringTransaction {
   id: string
+  /** The Household (ledger) the template posts into. */
+  householdId: string
   /**
-   * Who set it up: references user_profiles.id (NOT the auth user id). In a
-   * group this is the template's owner shown on the Recurring screen.
+   * Who set it up (a profile id, server-stamped from the token). In a group the
+   * Recurring screen shows this as the template's owner. Null if unknown.
    */
-  userId: string
+  createdBy: string | null
   /** Required — a recurring transaction always belongs to a category. */
   categoryId: string
   name: string
@@ -48,12 +50,12 @@ export interface RecurringTransaction {
   deactivatedAt: string | null
 }
 
-// The fields a create writes. Money is in cents; id/createdAt/active are
-// DB-assigned (active defaults true).
+// The fields a create writes. Money is in cents; id/createdAt/active and the
+// creator are server-assigned (active defaults true). For an nth-weekday rule
+// the server derives firstDueDate itself.
 export interface RecurringTransactionCreate {
   /** The Household (ledger) the template posts into. */
   householdId: string
-  userId: string
   categoryId: string
   name: string
   amountCents: number
@@ -64,7 +66,7 @@ export interface RecurringTransactionCreate {
 }
 
 // The editable fields an update writes. id targets the row (passed separately);
-// userId/createdAt/active never change here (deactivation is its own operation).
+// the creator/createdAt/active never change here (deactivation is its own operation).
 export interface RecurringTransactionUpdate {
   categoryId: string
   name: string
@@ -87,12 +89,4 @@ export interface RecurringOccurrence {
   /** The transaction auto-posted for this occurrence; null for skipped. */
   transactionId: string | null
   createdAt: string
-}
-
-// A computed Due item: a template that has come due on a given date in the
-// current window and has no resolved occurrence yet. Derived, never stored.
-export interface DueOccurrence {
-  recurringTransaction: RecurringTransaction
-  /** SQL date as 'YYYY-MM-DD' the template came due on. */
-  occurrenceDate: string
 }

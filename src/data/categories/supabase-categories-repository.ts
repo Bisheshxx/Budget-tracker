@@ -7,7 +7,10 @@ import type {
   CategoryPageRequest,
   CategoryUpdate,
 } from '#/shared/types/category.type'
+import type { Page } from '#/shared/types/page.type'
 import { toDataError } from '#/data/supabase-error'
+import { decodeCursor, toPage } from '#/data/supabase-cursor'
+import { currentProfileId } from '#/data/supabase-session'
 import type { ICategoryRepository } from './ICategoryRepository'
 
 type CategoryRow = Database['public']['Tables']['categories']['Row']
@@ -17,7 +20,7 @@ type CategoryRow = Database['public']['Tables']['categories']['Row']
 function toCategory(row: CategoryRow): Category {
   return {
     id: row.id,
-    userId: row.user_id,
+    householdId: row.household_id,
     name: row.name,
     colorHex: row.color_hex,
     icon: row.icon,
@@ -26,6 +29,13 @@ function toCategory(row: CategoryRow): Category {
     createdAt: row.created_at,
   }
 }
+
+// The keyset a cursor carries, validated before it is interpolated into a
+// PostgREST filter so a tampered cursor can't inject filter syntax.
+const keysetSchema = z.object({
+  createdAt: z.iso.datetime({ offset: true }),
+  id: z.uuid(),
+})
 
 export class SupabaseCategoryRepository implements ICategoryRepository {
   async listAvailable(householdId: string): Promise<Category[]> {
@@ -44,7 +54,7 @@ export class SupabaseCategoryRepository implements ICategoryRepository {
   async listAvailablePage(
     householdId: string,
     request: CategoryPageRequest,
-  ): Promise<Category[]> {
+  ): Promise<Page<Category>> {
     const safeHouseholdId = z.string().uuid().parse(householdId)
     let query = supabase
       .from('categories')
@@ -55,20 +65,25 @@ export class SupabaseCategoryRepository implements ICategoryRepository {
       .limit(request.limit)
 
     if (request.cursor) {
+      const after = decodeCursor(request.cursor, keysetSchema)
       query = query.or(
-        `created_at.lt.${request.cursor.createdAt},and(created_at.eq.${request.cursor.createdAt},id.lt.${request.cursor.id})`,
+        `created_at.lt.${after.createdAt},and(created_at.eq.${after.createdAt},id.lt.${after.id})`,
       )
     }
 
     const { data, error } = await query
     if (error) throw toDataError(error)
-    return data.map(toCategory)
+    return toPage(data.map(toCategory), request.limit, (last) => ({
+      createdAt: last.createdAt,
+      id: last.id,
+    }))
   }
 
   async create(input: CategoryCreate): Promise<Category> {
     const dbInsert: Database['public']['Tables']['categories']['Insert'] = {
       household_id: input.householdId,
-      user_id: input.userId,
+      // Supabase's expand-phase schema still needs the owner column.
+      user_id: await currentProfileId(),
       name: input.name,
       color_hex: input.colorHex,
       icon: input.icon,

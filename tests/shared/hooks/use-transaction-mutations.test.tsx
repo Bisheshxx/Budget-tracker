@@ -78,7 +78,7 @@ describe('useCreateTransaction', () => {
 })
 
 describe('useUpdateTransaction', () => {
-  it('updates by id and refreshes the list and summary', async () => {
+  it('updates the row at the version it was read and refreshes the list and summary', async () => {
     useLedger.mockReturnValue(ledgerLoaded())
     update.mockResolvedValue({ id: 'tx-1' })
     const harness = createQueryHarness()
@@ -87,9 +87,10 @@ describe('useUpdateTransaction', () => {
     const { result } = renderHook(() => useUpdateTransaction(), {
       wrapper: harness.wrapper,
     })
-    await result.current.mutateAsync({ id: 'tx-1', input })
+    const target = { id: 'tx-1', version: 2 }
+    await result.current.mutateAsync({ target, input })
 
-    expect(update).toHaveBeenCalledWith('tx-1', input)
+    expect(update).toHaveBeenCalledWith(target, input)
     expect(harness.isStale(listKey)).toBe(true)
     expect(harness.isStale(summaryKey)).toBe(true)
   })

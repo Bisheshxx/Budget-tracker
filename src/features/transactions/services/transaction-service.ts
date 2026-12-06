@@ -7,25 +7,26 @@ import type {
   PeriodSummary,
   Transaction,
   TransactionPageParams,
+  TransactionTarget,
 } from '#/shared/types/transaction.type'
 import type { PeriodRange } from '#/shared/lib/period'
 import type { LedgerScope } from '#/shared/types/household.type'
+import type { Page } from '#/shared/types/page.type'
 import type { ITransactionRepository } from '#/data/transactions/ITransactionRepository'
 
 // Thin service over the transaction repository. Holds the app-level rules for
 // adding/listing transactions (validation + cents conversion) so UI stays
-// declarative. Inject a fake ITransactionRepository in tests — no Supabase, no
-// RLS. See ADR 0001.
+// declarative. Inject a fake ITransactionRepository in tests. See ADR 0001.
 export class TransactionService {
   constructor(private readonly repo: ITransactionRepository) {}
 
-  // One keyset-paginated page for the Dashboard's infinite-scroll list. Pure
-  // passthrough — the date-window/cursor logic lives in the repository; the hook
-  // assembles pages and resolves the next cursor (see useTransactionsInfinite).
+  // One page for the Dashboard's infinite-scroll list. Pure passthrough — the
+  // date window and cursor are the repository's; the hook chains pages through
+  // each page's opaque nextCursor (see useTransactionsInfinite).
   listPage(
     householdId: string,
     params: TransactionPageParams,
-  ): Promise<Transaction[]> {
+  ): Promise<Page<Transaction>> {
     return this.repo.listPage(householdId, params)
   }
 
@@ -57,7 +58,6 @@ export class TransactionService {
 
     return this.repo.create({
       householdId: scope.householdId,
-      userId: scope.profileId,
       categoryId: v.categoryId ?? null,
       type: v.type,
       amountCents: toCents(v.amount),
@@ -68,16 +68,21 @@ export class TransactionService {
 
   // Edit an existing transaction. Re-validates through the same schema as create
   // (so a non-positive amount can never be saved) and converts to integer cents.
-  // The id targets the row; its Household, author and createdAt are immutable.
-  async update(id: string, input: QuickAddInput): Promise<Transaction> {
+  // `target` is the row as it was read; its version guards against overwriting
+  // someone else's newer edit. Its Household, author and createdAt are immutable.
+  async update(
+    target: TransactionTarget,
+    input: QuickAddInput,
+  ): Promise<Transaction> {
     const v = parseOrThrow(quickAddSchema, input)
 
-    return this.repo.update(id, {
+    return this.repo.update(target.id, {
       categoryId: v.categoryId ?? null,
       type: v.type,
       amountCents: toCents(v.amount),
       note: v.note,
       transactionDate: v.transactionDate,
+      version: target.version,
     })
   }
 

@@ -91,7 +91,7 @@ export function QuickAddForm({
         await onConfirm(values)
       } else if (transaction) {
         await updateTransaction.mutateAsync({
-          id: transaction.id,
+          target: transaction,
           input: values,
         })
       } else {

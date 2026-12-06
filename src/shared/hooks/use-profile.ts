@@ -20,7 +20,7 @@ interface ProfileResult {
 const profileQueryOptions = (authUserId: string) =>
   queryOptions({
     queryKey: queryKeys.profile.byAuthUser(authUserId),
-    queryFn: () => profileService.getProfile(authUserId),
+    queryFn: () => profileService.getProfile(),
   })
 
 // The profile is server state (a Supabase row), so it lives in the TanStack

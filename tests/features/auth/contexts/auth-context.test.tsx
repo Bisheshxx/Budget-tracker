@@ -4,6 +4,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { createElement } from 'react'
 import type { ReactNode } from 'react'
 import type { AuthSession } from '#/features/auth/types/auth.type.ts'
+import { deviceTimeZone } from '#/shared/lib/period.ts'
 
 // Mock the auth composition root so the provider is exercised against a fake
 // service — no repository, no backend.
@@ -93,17 +94,21 @@ describe('AuthProvider', () => {
   it('delegates sign up, sign in and sign out to the auth service', async () => {
     arrange(Promise.resolve(null))
     service.signIn.mockResolvedValue(session)
-    service.signUp.mockResolvedValue(null)
+    service.signUp.mockResolvedValue(undefined)
     service.signOut.mockResolvedValue(undefined)
     const { result } = renderHook(() => useAuth(), { wrapper })
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     await expect(result.current.signIn(creds)).resolves.toEqual(session)
-    await expect(result.current.signUp(creds)).resolves.toBeNull()
+    await expect(result.current.signUp(creds)).resolves.toBeUndefined()
     await result.current.signOut()
 
     expect(service.signIn).toHaveBeenCalledWith(creds)
-    expect(service.signUp).toHaveBeenCalledWith(creds)
+    // Sign-up also sends the browser's zone for the Personal household.
+    expect(service.signUp).toHaveBeenCalledWith({
+      ...creds,
+      timeZone: deviceTimeZone(),
+    })
     expect(service.signOut).toHaveBeenCalledTimes(1)
   })
 
@@ -115,10 +120,10 @@ describe('AuthProvider', () => {
 
     await result.current.signInWithGoogle()
 
-    expect(service.signInWithOAuth).toHaveBeenCalledWith(
-      'google',
-      `${window.location.origin}/auth/callback`,
-    )
+    expect(service.signInWithOAuth).toHaveBeenCalledWith('google', {
+      redirectTo: `${window.location.origin}/auth/callback`,
+      timeZone: deviceTimeZone(),
+    })
   })
 })
 

@@ -7,14 +7,13 @@ import type {
   PendingInvite,
 } from '#/features/households/types/household.type'
 
-// The Household persistence port. Backed by Supabase today
-// (supabase-households-repository.ts). The backend decides who the caller is
-// from their token and enforces every rule here (Admin-only settings, the
-// invite toggle, one Admin per Household): `profileId` arguments say whose
-// rows to read or whom to act on, never who is acting. See docs/adr/0012.
+// The Household persistence port. The backend decides who the caller is from
+// their token and enforces every rule here (Admin-only settings, the invite
+// toggle, one Admin per Household): `profileId` arguments say whom to act on,
+// never who is acting. See docs/adr/0012 and docs/adr/0013.
 export interface IHouseholdRepository {
-  /** Every Household `profileId` is an active member of, with their role. */
-  listForProfile: (profileId: string) => Promise<Household[]>
+  /** Every Household the signed-in user is an active member of, with their role. */
+  listMine: () => Promise<Household[]>
   /** Create a group with the caller as Admin; resolves to the new id. */
   create: (input: NewHousehold) => Promise<string>
   /** Admin only. */

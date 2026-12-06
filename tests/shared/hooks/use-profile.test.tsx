@@ -63,7 +63,7 @@ describe('useProfile', () => {
     })
 
     await waitFor(() => expect(result.current.profile).toEqual(profile))
-    expect(getProfile).toHaveBeenCalledWith('auth-1')
+    expect(getProfile).toHaveBeenCalledWith()
     expect(result.current.isOnboarded).toBe(true)
     expect(result.current.loading).toBe(false)
   })

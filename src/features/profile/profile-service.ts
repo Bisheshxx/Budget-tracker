@@ -7,12 +7,13 @@ import type { IProfileRepository } from '#/data/profile/IProfileRepository'
 
 // Thin service over the profile repository. Holds the app-level rules for
 // Onboarding (validation + the "onboarded" invariant) so UI stays declarative.
-// Inject a fake IProfileRepository in tests — no Supabase, no RLS. See ADR 0001.
+// Inject a fake IProfileRepository in tests. The profile is always the signed-in
+// user's own (the backend takes who from the token). See ADR 0001.
 export class ProfileService {
   constructor(private readonly repo: IProfileRepository) {}
 
-  getProfile(authUserId: string): Promise<UserProfile | null> {
-    return this.repo.getByAuthUserId(authUserId)
+  getProfile(): Promise<UserProfile | null> {
+    return this.repo.getMine()
   }
 
   /** A user is onboarded once `onboarding_completed_at` has been stamped. */
@@ -20,17 +21,15 @@ export class ProfileService {
     return profile != null && profile.onboardingCompletedAt != null
   }
 
-  // Completing Onboarding stamps `onboarding_completed_at` (the marker) plus the
+  // Completing Onboarding asks the backend to stamp `onboardingCompletedAt` (the
+  // marker: any non-null value; the server records its own time) plus the
   // required Period config and any optional fields (display name included), then
   // returns the saved profile. Display name is optional — a skipped name persists
   // as null without blocking completion.
-  async completeOnboarding(
-    authUserId: string,
-    input: OnboardingInput,
-  ): Promise<UserProfile> {
+  async completeOnboarding(input: OnboardingInput): Promise<UserProfile> {
     const v = parseOrThrow(onboardingSchema, input)
 
-    return this.repo.update(authUserId, {
+    return this.repo.update({
       displayName: v.displayName?.trim() || null,
       currency: v.currency,
       budgetPeriodStartDay: v.budgetPeriodStartDay,
@@ -45,18 +44,15 @@ export class ProfileService {
   // current row and writes back its existing onboarding_completed_at unchanged.
   // Every consumer reads these fields via useProfile, so refreshing that query
   // after this write propagates currency / Period settings app-wide.
-  async updateProfile(
-    authUserId: string,
-    input: OnboardingInput,
-  ): Promise<UserProfile> {
+  async updateProfile(input: OnboardingInput): Promise<UserProfile> {
     const v = parseOrThrow(onboardingSchema, input)
 
-    const current = await this.repo.getByAuthUserId(authUserId)
+    const current = await this.repo.getMine()
     if (!current) {
       throw new Error('No profile to update')
     }
 
-    return this.repo.update(authUserId, {
+    return this.repo.update({
       displayName: v.displayName?.trim() || null,
       currency: v.currency,
       budgetPeriodStartDay: v.budgetPeriodStartDay,

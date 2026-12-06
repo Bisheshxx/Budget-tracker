@@ -67,7 +67,7 @@ describe('useHouseholds', () => {
     const { result } = renderHouseholds()
 
     await waitFor(() => expect(result.current.active).toEqual(personal))
-    expect(list).toHaveBeenCalledWith('profile-1')
+    expect(list).toHaveBeenCalledWith()
     expect(result.current.households).toEqual([personal, flat])
     expect(result.current.loading).toBe(false)
   })

@@ -22,8 +22,8 @@ export class HouseholdService {
   constructor(private readonly repo: IHouseholdRepository) {}
 
   /** The user's Households: Personal first, then groups by name. */
-  async list(profileId: string): Promise<Household[]> {
-    const households = await this.repo.listForProfile(profileId)
+  async list(): Promise<Household[]> {
+    const households = await this.repo.listMine()
     return [...households].sort(
       (a, b) =>
         Number(b.isPersonal) - Number(a.isPersonal) ||

@@ -13,12 +13,11 @@ import {
 } from '#/shared/lib/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import { CATEGORY_PAGE_SIZE } from '#/shared/constants/categories.constant'
-import { nextPageCursor } from '#/shared/utils/pagination.util'
 import type {
   CategoryCreateInput,
   CategoryUpdateInput,
 } from '#/shared/schemas/category.schema'
-import type { Category, CategoryPageCursor } from '#/shared/types/category.type'
+import type { Category } from '#/shared/types/category.type'
 
 const categoriesQueryOptions = (householdId: string) =>
   queryOptions({
@@ -72,19 +71,15 @@ export function useCategoriesInfinite(): InfiniteCategoriesResult {
     queryFn: ({ pageParam }) =>
       categoryService.listAvailablePage(id, {
         limit: CATEGORY_PAGE_SIZE,
-        cursor: pageParam ?? undefined,
+        cursor: pageParam,
       }),
-    initialPageParam: null as CategoryPageCursor | null,
-    getNextPageParam: (lastPage) =>
-      nextPageCursor(lastPage, CATEGORY_PAGE_SIZE, (last) => ({
-        createdAt: last.createdAt,
-        id: last.id,
-      })),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: !!householdId,
   })
 
   return {
-    categories: query.data?.pages.flat() ?? [],
+    categories: query.data?.pages.flatMap((page) => page.items) ?? [],
     loading: ledgerLoading || query.isLoading,
     isError: query.isError,
     error: query.error,

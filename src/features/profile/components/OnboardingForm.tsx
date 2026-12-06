@@ -61,7 +61,7 @@ export function OnboardingForm({ onComplete }: { onComplete: () => void }) {
   async function onSubmit(values: OnboardingInput) {
     if (!session) return
     try {
-      await profileService.completeOnboarding(session.user.id, {
+      await profileService.completeOnboarding({
         ...values,
         displayName: resolveDisplayName(values.displayName, session.user.email),
       })

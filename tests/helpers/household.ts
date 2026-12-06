@@ -49,9 +49,7 @@ export function fakeHouseholdRepo(
   overrides: Partial<IHouseholdRepository> = {},
 ) {
   return {
-    listForProfile: vi.fn(
-      async (_profileId: string): Promise<Household[]> => [],
-    ),
+    listMine: vi.fn(async (): Promise<Household[]> => []),
     create: vi.fn(async () => 'new-house'),
     updateSettings: vi.fn(async () => {}),
     listPeople: vi.fn(async (): Promise<HouseholdMember[]> => []),

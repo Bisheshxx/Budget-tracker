@@ -14,6 +14,7 @@ import type {
 } from '#/features/households/types/household.type'
 import { DataError } from '#/data/data-error'
 import { toDataError } from '#/data/supabase-error'
+import { currentProfileId } from '#/data/supabase-session'
 import type { IHouseholdRepository } from './IHouseholdRepository'
 
 type HouseholdRow = Database['public']['Tables']['households']['Row']
@@ -49,7 +50,8 @@ export class SupabaseHouseholdRepository implements IHouseholdRepository {
   // Read through the membership rows so each Household comes with the caller's
   // role. RLS shows every member of a shared Household, hence the explicit
   // profile filter; ended memberships (left_at set) are excluded.
-  async listForProfile(profileId: string): Promise<Household[]> {
+  async listMine(): Promise<Household[]> {
+    const profileId = await currentProfileId()
     const { data, error } = await supabase
       .from('household_members')
       .select('role, households(*)')
