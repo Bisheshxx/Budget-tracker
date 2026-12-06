@@ -1,0 +1,109 @@
+import { unwrap, unwrapVoid } from '../api/api-error'
+import type { ApiClient } from '../api/api-client'
+import type { ApiSession } from '../api/api-session'
+import type { IAuthRepository } from './IAuthRepository'
+import type {
+  AuthSession,
+  Credentials,
+  EmailLinkToken,
+  OAuthStart,
+  PasswordReset,
+  SignUpInput,
+} from '#/features/auth/types/auth.type'
+
+// IAuthRepository against the .NET API (ADR 0013). Every call that returns
+// tokens hands them to the ApiSession, which owns storage, refresh and the
+// "signed in / signed out" events.
+export class ApiAuthRepository implements IAuthRepository {
+  constructor(
+    private readonly client: ApiClient,
+    private readonly session: ApiSession,
+    private readonly baseUrl: string,
+    // A full-page navigation; injectable because tests can't replace it.
+    private readonly navigate: (url: string) => void = (url) => {
+      window.location.assign(url)
+    },
+  ) {}
+
+  // 202 { confirmationRequired: true } and no tokens: the user confirms from
+  // the emailed link first.
+  async signUp({ email, password, timeZone }: SignUpInput): Promise<void> {
+    await unwrapVoid(
+      this.client.POST('/v1/auth/register', {
+        body: { email, password, timeZone },
+      }),
+    )
+  }
+
+  async confirmEmail(input: EmailLinkToken): Promise<AuthSession> {
+    const tokens = await unwrap(
+      this.client.POST('/v1/auth/confirm-email', { body: input }),
+    )
+    return this.session.start(tokens)
+  }
+
+  async resendConfirmation(email: string): Promise<void> {
+    await unwrapVoid(
+      this.client.POST('/v1/auth/resend-confirmation', { body: { email } }),
+    )
+  }
+
+  async signIn({ email, password }: Credentials): Promise<AuthSession> {
+    const tokens = await unwrap(
+      this.client.POST('/v1/auth/login', { body: { email, password } }),
+    )
+    return this.session.start(tokens)
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    await unwrapVoid(
+      this.client.POST('/v1/auth/forgot-password', { body: { email } }),
+    )
+  }
+
+  async resetPassword(input: PasswordReset): Promise<void> {
+    await unwrapVoid(
+      this.client.POST('/v1/auth/reset-password', { body: input }),
+    )
+  }
+
+  // A full-page navigation, not fetch: the API runs the OAuth dance with
+  // Google and redirects back to `redirectTo?code=…` (or `?error=…`).
+  async signInWithOAuth(
+    _provider: 'google',
+    { redirectTo, timeZone }: OAuthStart,
+  ): Promise<void> {
+    const url = new URL(`${this.baseUrl}/v1/auth/google/start`)
+    url.searchParams.set('redirectTo', redirectTo)
+    url.searchParams.set('timeZone', timeZone)
+    this.navigate(url.toString())
+  }
+
+  async exchangeOAuthCode(code: string): Promise<AuthSession> {
+    const tokens = await unwrap(
+      this.client.POST('/v1/auth/exchange', { body: { code } }),
+    )
+    return this.session.start(tokens)
+  }
+
+  // Local tokens go first, whether or not the API hears about it; logout is
+  // always 204 and safe to retry, so a failure is ignored.
+  async signOut(): Promise<void> {
+    const refreshToken = this.session.refreshToken
+    this.session.clear()
+    if (!refreshToken) return
+    await unwrapVoid(
+      this.client.POST('/v1/auth/logout', { body: { refreshToken } }),
+    ).catch(() => undefined)
+  }
+
+  getSession(): Promise<AuthSession | null> {
+    return this.session.restore()
+  }
+
+  onAuthStateChange(
+    callback: (session: AuthSession | null) => void,
+  ): () => void {
+    return this.session.subscribe(callback)
+  }
+}
