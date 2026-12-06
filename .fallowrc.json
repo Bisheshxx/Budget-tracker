@@ -12,7 +12,11 @@
     "radix-ui",
     "eslint-import-resolver-typescript"
   ],
-  "ignorePatterns": ["src/lib/database.types.ts", "src/components/ui/**"],
+  "ignorePatterns": [
+    "src/lib/database.types.ts",
+    "src/data/api/schema.d.ts",
+    "src/components/ui/**"
+  ],
   "ignoreExports": [
     {
       "file": "src/integrations/tanstack-query/root-provider.tsx",
