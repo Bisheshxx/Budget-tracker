@@ -2,7 +2,12 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { authService } from '#/features/auth'
 import { deviceTimeZone } from '#/shared/lib/period'
 import type { ReactNode } from 'react'
-import type { AuthSession, Credentials } from '#/features/auth/types/auth.type'
+import type {
+  AuthSession,
+  Credentials,
+  EmailLinkToken,
+  PasswordReset,
+} from '#/features/auth/types/auth.type'
 
 interface AuthContextValue {
   session: AuthSession | null
@@ -13,9 +18,17 @@ interface AuthContextValue {
    * Never signs in: the user confirms from the emailed link first.
    */
   signUp: (credentials: Credentials) => Promise<void>
+  /** Confirm from the emailed link; signs the user in. */
+  confirmEmail: (link: EmailLinkToken) => Promise<AuthSession>
+  resendConfirmation: (email: string) => Promise<void>
   signIn: (credentials: Credentials) => Promise<AuthSession>
+  /** Email a reset link (always succeeds, so accounts can't be probed). */
+  requestPasswordReset: (email: string) => Promise<void>
+  resetPassword: (input: PasswordReset) => Promise<void>
   /** Kick off the Google OAuth redirect, returning to /auth/callback. */
   signInWithGoogle: () => Promise<void>
+  /** Finish Google sign-in with the code from the redirect. */
+  exchangeOAuthCode: (code: string) => Promise<AuthSession>
   signOut: () => Promise<void>
 }
 
@@ -56,12 +69,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       loading,
       signUp: (c) => authService.signUp({ ...c, timeZone: deviceTimeZone() }),
+      confirmEmail: (link) => authService.confirmEmail(link),
+      resendConfirmation: (email) => authService.resendConfirmation(email),
       signIn: (c) => authService.signIn(c),
+      requestPasswordReset: (email) => authService.requestPasswordReset(email),
+      resetPassword: (input) => authService.resetPassword(input),
       signInWithGoogle: () =>
         authService.signInWithOAuth('google', {
           redirectTo: `${window.location.origin}/auth/callback`,
           timeZone: deviceTimeZone(),
         }),
+      exchangeOAuthCode: (code) => authService.exchangeOAuthCode(code),
       signOut: () => authService.signOut(),
     }),
     [session, loading],

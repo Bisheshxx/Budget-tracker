@@ -45,13 +45,13 @@ describe('AuthService', () => {
       expect(repo.signIn).not.toHaveBeenCalled()
     })
 
-    it('rejects a password shorter than 6 chars and never hits the repo', async () => {
+    it('rejects a password shorter than 8 chars and never hits the repo', async () => {
       const repo = makeFakeRepo()
       const service = new AuthService(repo)
 
       await expect(
-        service.signUp({ ...signUpInput, password: '12345' }),
-      ).rejects.toThrow('Password must be at least 6 characters')
+        service.signUp({ ...signUpInput, password: '1234567' }),
+      ).rejects.toThrow('Password must be at least 8 characters')
       expect(repo.signUp).not.toHaveBeenCalled()
     })
   })
@@ -104,6 +104,67 @@ describe('AuthService', () => {
       const unsubscribe = service.onAuthStateChange(cb)
       expect(repo.onAuthStateChange).toHaveBeenCalledWith(cb)
       expect(typeof unsubscribe).toBe('function')
+    })
+  })
+
+  describe('email and Google flows', () => {
+    const link = { userId: 'user-1', token: 'tok' }
+
+    it('confirms an email link and returns the new session', async () => {
+      const repo = makeFakeRepo()
+      await expect(new AuthService(repo).confirmEmail(link)).resolves.toEqual(
+        session,
+      )
+      expect(repo.confirmEmail).toHaveBeenCalledWith(link)
+    })
+
+    it('rejects an incomplete link without calling the API', async () => {
+      const repo = makeFakeRepo()
+      await expect(
+        new AuthService(repo).confirmEmail({ userId: 'user-1', token: '' }),
+      ).rejects.toThrow('This link is incomplete')
+      expect(repo.confirmEmail).not.toHaveBeenCalled()
+    })
+
+    it('validates the email for resend and forgot-password', async () => {
+      const repo = makeFakeRepo()
+      const service = new AuthService(repo)
+
+      await service.resendConfirmation('a@b.com')
+      await service.requestPasswordReset('a@b.com')
+      await expect(service.requestPasswordReset('nope')).rejects.toThrow(
+        'Enter a valid email address',
+      )
+
+      expect(repo.resendConfirmation).toHaveBeenCalledWith('a@b.com')
+      expect(repo.requestPasswordReset).toHaveBeenCalledOnce()
+    })
+
+    it('applies the password rule to a reset', async () => {
+      const repo = makeFakeRepo()
+      const service = new AuthService(repo)
+
+      await expect(
+        service.resetPassword({ ...link, newPassword: 'short' }),
+      ).rejects.toThrow('Password must be at least 8 characters')
+      await service.resetPassword({ ...link, newPassword: 'long-enough' })
+
+      expect(repo.resetPassword).toHaveBeenCalledOnce()
+      expect(repo.resetPassword).toHaveBeenCalledWith({
+        ...link,
+        newPassword: 'long-enough',
+      })
+    })
+
+    it('exchanges a Google code, refusing an empty one', async () => {
+      const repo = makeFakeRepo()
+      const service = new AuthService(repo)
+
+      await expect(service.exchangeOAuthCode('')).rejects.toThrow()
+      await expect(service.exchangeOAuthCode('code-1')).resolves.toEqual(
+        session,
+      )
+      expect(repo.exchangeOAuthCode).toHaveBeenCalledExactlyOnceWith('code-1')
     })
   })
 })
