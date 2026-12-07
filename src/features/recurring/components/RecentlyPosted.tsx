@@ -5,6 +5,8 @@ import {
 } from '#/features/recurring/use-recurring'
 import { QuickAddForm } from '#/shared/components/QuickAddForm'
 import { useLedger } from '#/shared/hooks/use-ledger'
+import { useHouseholds } from '#/shared/hooks/use-households'
+import { postedEntryPermissions } from '#/features/recurring/posted-permissions'
 import { useDialog } from '#/shared/hooks/use-dialog'
 import { DIALOG } from '#/shared/stores/ui-store'
 import { Dialog as StoreDialog } from '#/shared/components/Dialog'
@@ -23,11 +25,14 @@ import type { Transaction } from '#/shared/types/transaction.type'
 // Dashboard "Recently posted" card: recurring occurrences the server has
 // auto-posted this Period. Nothing needs confirming — this is purely
 // informational, with a quick Edit (amount/date correction) and Undo (delete
-// the posted transaction, flip the occurrence back to skipped) per row.
-// Renders nothing while nothing has posted.
+// the posted transaction, flip the occurrence back to skipped) per row, each
+// shown only to people allowed to do it (see posted-permissions). Renders
+// nothing while nothing has posted.
 export function RecentlyPosted() {
   const { items, loading } = useRecentlyPosted()
   const { ledger } = useLedger()
+  const { active } = useHouseholds()
+  const { canEdit, canUndo } = postedEntryPermissions(active)
   const editDialog = useDialog(DIALOG.editRecentlyPosted)
   const undoDialog = useDialog(DIALOG.confirmUndoRecurring)
   const [editing, setEditing] = useState<Transaction | null>(null)
@@ -45,8 +50,9 @@ export function RecentlyPosted() {
       <CardHeader>
         <CardTitle>Recently posted</CardTitle>
         <CardDescription>
-          Recurring transactions auto-posted this Period. Edit if the amount or
-          date needs a correction, or Undo to remove one.
+          {canEdit || canUndo
+            ? 'Recurring transactions auto-posted this Period. Edit if the amount or date needs a correction, or Undo to remove one.'
+            : 'Recurring transactions auto-posted this Period. Ask the Admin to correct or remove one.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="max-h-72 min-h-0 overflow-y-auto overscroll-contain pr-3 lg:max-h-none lg:flex-1">
@@ -79,26 +85,30 @@ export function RecentlyPosted() {
                   currency={currency}
                   tone={item.recurringTransaction.kind}
                 />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setEditing(item.transaction)
-                    editDialog.open()
-                  }}
-                >
-                  Edit
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setPendingUndo(item)
-                    undoDialog.open()
-                  }}
-                >
-                  Undo
-                </Button>
+                {canEdit && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(item.transaction)
+                      editDialog.open()
+                    }}
+                  >
+                    Edit
+                  </Button>
+                )}
+                {canUndo && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setPendingUndo(item)
+                      undoDialog.open()
+                    }}
+                  >
+                    Undo
+                  </Button>
+                )}
               </div>
             </li>
           ))}
