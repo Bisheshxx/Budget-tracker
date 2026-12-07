@@ -2,6 +2,7 @@ import type { IAuthRepository } from './auth/IAuthRepository'
 import type { ICategoryRepository } from './categories/ICategoryRepository'
 import type { IHouseholdRepository } from './households/IHouseholdRepository'
 import type { IProfileRepository } from './profile/IProfileRepository'
+import type { IRealtimeRepository } from './realtime/IRealtimeRepository'
 import type { IRecurringTransactionRepository } from './recurring/IRecurringTransactionRepository'
 import type { IReportRepository } from './reports/IReportRepository'
 import type { ITransactionRepository } from './transactions/ITransactionRepository'
@@ -16,6 +17,7 @@ export interface IDataSource {
   categories: ICategoryRepository
   households: IHouseholdRepository
   profile: IProfileRepository
+  realtime: IRealtimeRepository
   recurring: IRecurringTransactionRepository
   reports: IReportRepository
   transactions: ITransactionRepository

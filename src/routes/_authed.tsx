@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { useAuth } from '#/features/auth/contexts/auth-context'
 import { useProfile } from '#/shared/hooks/use-profile'
+import { useHouseholdEvents } from '#/shared/hooks/use-household-events'
 import { readPendingInvite } from '#/features/households/utils/invite.util'
 import { DashboardSkeleton } from '#/shared/components/skeleton-loaders/DashboardSkeleton'
 import { RecurringSkeleton } from '#/shared/components/skeleton-loaders/RecurringSkeleton'
@@ -36,6 +37,8 @@ function AuthedLayout() {
   const navigate = useNavigate()
   const pathname = useLocation({ select: (location) => location.pathname })
   const loading = authLoading || profileLoading
+  // Live updates from other members of the active Household.
+  useHouseholdEvents()
 
   useEffect(() => {
     if (loading) return

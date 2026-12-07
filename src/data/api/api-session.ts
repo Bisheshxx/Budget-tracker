@@ -21,6 +21,7 @@ import type { AuthSession } from '#/features/auth/types/auth.type'
 
 type AuthTokens = components['schemas']['AuthTokensResponse']
 type Listener = (session: AuthSession | null) => void
+type TokenListener = () => void
 
 const REFRESH_TOKEN_KEY = 'budget-tracker.refresh-token'
 const REFRESH_LOCK = 'budget-tracker.refresh'
@@ -61,6 +62,7 @@ export class ApiSession {
   private generation = 0
   private timer: ReturnType<typeof setTimeout> | undefined
   private readonly listeners = new Set<Listener>()
+  private readonly tokenListeners = new Set<TokenListener>()
   private readonly baseUrl: string
   private readonly send: (request: Request) => Promise<Response>
 
@@ -87,8 +89,10 @@ export class ApiSession {
     }
     storage()?.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken)
     this.schedule(num(tokens.expiresIn) * 1000 - REFRESH_EARLY_MS)
-    // Listeners hear about sign-in and sign-out, not every token rotation.
+    // Auth listeners hear about sign-in and sign-out, not every rotation;
+    // token listeners (the realtime stream) hear about every new token.
     if (previousUserId !== this.current.user.id) this.emit()
+    for (const listener of this.tokenListeners) listener()
     return this.current
   }
 
@@ -161,6 +165,17 @@ export class ApiSession {
     this.listeners.add(listener)
     return () => {
       this.listeners.delete(listener)
+    }
+  }
+
+  /**
+   * Called after every new access token (sign-in and each refresh), for
+   * connections that present the token only when they open (realtime).
+   */
+  onTokenChange(listener: TokenListener): () => void {
+    this.tokenListeners.add(listener)
+    return () => {
+      this.tokenListeners.delete(listener)
     }
   }
 

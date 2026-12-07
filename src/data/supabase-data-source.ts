@@ -17,6 +17,8 @@ export function createSupabaseDataSource(): IDataSource {
     categories: new SupabaseCategoryRepository(),
     households: new SupabaseHouseholdRepository(),
     profile: new SupabaseProfileRepository(),
+    // Never built on Supabase; refetch-on-focus covered staleness there.
+    realtime: { subscribe: () => () => undefined },
     recurring: new SupabaseRecurringTransactionRepository(),
     reports: new SupabaseReportRepository(transactions),
     transactions,

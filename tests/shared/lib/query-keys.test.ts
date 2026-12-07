@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
+import { createQueryHarness } from '../../helpers/query-client.ts'
 import {
   invalidateCategoryViews,
+  invalidateHouseholdResources,
   invalidateTransactionViews,
   queryKeys,
 } from '#/shared/lib/query-keys.ts'
@@ -122,5 +124,43 @@ describe('invalidation helpers', () => {
     )
 
     expect(stale).toEqual(mine)
+  })
+})
+
+describe('invalidateHouseholdResources', () => {
+  it('refreshes every view of the named resources, and nothing else', async () => {
+    const { client, seed, isStale } = createQueryHarness()
+    const transactionViews = [
+      queryKeys.transactions.infinite('h', { from: 'a', to: 'b' }),
+      queryKeys.transactions.periodSummary('h', { start: 'a', end: 'b' }),
+      queryKeys.reports.report('h', 'period', 'a'),
+      queryKeys.recurring.recent('h', 'a'),
+    ]
+    const untouched = [
+      queryKeys.categories.list('h'),
+      queryKeys.transactions.infinite('other'),
+      queryKeys.households.people('h'),
+    ]
+    seed(...transactionViews, ...untouched)
+
+    await invalidateHouseholdResources(client, 'h', ['transactions'])
+
+    for (const key of transactionViews) expect(isStale(key)).toBe(true)
+    for (const key of untouched) expect(isStale(key)).toBe(false)
+  })
+
+  it('refreshes the household list and profile on a settings change', async () => {
+    const { client, seed, isStale } = createQueryHarness()
+    seed(
+      queryKeys.households.list('profile-1'),
+      queryKeys.profile.byAuthUser('user-1'),
+      queryKeys.households.invites('h'),
+    )
+
+    await invalidateHouseholdResources(client, 'h', ['settings'])
+
+    expect(isStale(queryKeys.households.list('profile-1'))).toBe(true)
+    expect(isStale(queryKeys.profile.byAuthUser('user-1'))).toBe(true)
+    expect(isStale(queryKeys.households.invites('h'))).toBe(false)
   })
 })

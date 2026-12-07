@@ -2,6 +2,7 @@ import { ApiAuthRepository } from './auth/api-auth-repository'
 import { ApiCategoryRepository } from './categories/api-categories-repository'
 import { ApiHouseholdRepository } from './households/api-households-repository'
 import { ApiProfileRepository } from './profile/api-profile-repository'
+import { ApiRealtimeRepository } from './realtime/api-realtime-repository'
 import { ApiRecurringTransactionRepository } from './recurring/api-recurring-transaction-repository'
 import { ApiReportRepository } from './reports/api-reports-repository'
 import { ApiTransactionRepository } from './transactions/api-transactions-repository'
@@ -20,6 +21,7 @@ export function createApiDataSource(): IDataSource {
     categories: new ApiCategoryRepository(client),
     households: new ApiHouseholdRepository(client),
     profile: new ApiProfileRepository(client),
+    realtime: new ApiRealtimeRepository(session, API_BASE_URL),
     recurring: new ApiRecurringTransactionRepository(client),
     reports: new ApiReportRepository(client),
     transactions: new ApiTransactionRepository(client),

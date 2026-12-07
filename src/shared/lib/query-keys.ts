@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
+import type { HouseholdResource } from '#/shared/types/realtime.type'
 
 // Query Key Factory: the single definition of every TanStack Query cache key in
 // the app. Hooks build keys here instead of writing array literals, so a query
@@ -14,6 +15,8 @@ import type { QueryClient } from '@tanstack/react-query'
 // `transactions.infinite(householdId, { from, to })`.
 export const queryKeys = {
   profile: {
+    /** Prefix covering the profile cache of every signed-in user. */
+    all: () => ['profile'] as const,
     byAuthUser: (authUserId: string) => ['profile', authUserId] as const,
   },
   households: {
@@ -63,8 +66,11 @@ export const queryKeys = {
   },
   recurring: {
     list: (householdId: string) => ['recurring', householdId] as const,
-    confirmedHistory: (id: string) =>
-      ['recurring', 'confirmed-history', id] as const,
+    /** Omit the id to get the prefix covering every template. */
+    confirmedHistory: (id?: string) =>
+      id === undefined
+        ? (['recurring', 'confirmed-history'] as const)
+        : (['recurring', 'confirmed-history', id] as const),
     /** Omit the period key to get the prefix covering every Period. */
     recent: (householdId: string, periodKey?: string) =>
       periodKey === undefined
@@ -108,4 +114,49 @@ export function invalidateCategoryViews(
       queryKey: queryKeys.categories.infinite(householdId),
     }),
   ])
+}
+
+// What each kind of realtime hint refreshes (ADR 0012, 0013). A hint is never
+// data, only "this changed", so the matching queries refetch. Only queries in
+// use refetch; the rest are just marked stale.
+const RESOURCE_KEYS: Record<
+  HouseholdResource,
+  (householdId: string) => ReadonlyArray<readonly unknown[]>
+> = {
+  transactions: (id) => [
+    queryKeys.transactions.infinite(id),
+    queryKeys.transactions.periodSummary(id),
+    queryKeys.reports.all(id),
+    // Recently posted shows each posted transaction.
+    queryKeys.recurring.recent(id),
+  ],
+  categories: (id) => [
+    queryKeys.categories.list(id),
+    queryKeys.categories.infinite(id),
+  ],
+  recurring: (id) => [
+    queryKeys.recurring.list(id),
+    queryKeys.recurring.recent(id),
+    queryKeys.recurring.confirmedHistory(),
+  ],
+  members: (id) => [
+    queryKeys.households.people(id),
+    queryKeys.households.invites(id),
+  ],
+  // Name, currency, Period, zone and toggles live on the Household list; a
+  // Personal household's currency and Period also show on the profile.
+  settings: () => [queryKeys.households.all(), queryKeys.profile.all()],
+}
+
+export function invalidateHouseholdResources(
+  queryClient: QueryClient,
+  householdId: string,
+  resources: readonly HouseholdResource[],
+) {
+  const keys = resources.flatMap((resource) =>
+    RESOURCE_KEYS[resource](householdId),
+  )
+  return Promise.all(
+    keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+  )
 }
