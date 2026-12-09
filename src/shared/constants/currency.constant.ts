@@ -4,6 +4,7 @@ export const CURRENCIES = [
   'GBP',
   'CAD',
   'AUD',
+  'NZD',
   'JPY',
   'INR',
   'NPR',
