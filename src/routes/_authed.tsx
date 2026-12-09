@@ -10,6 +10,7 @@ import { useAuth } from '#/features/auth/contexts/auth-context'
 import { useProfile } from '#/shared/hooks/use-profile'
 import { useHouseholdEvents } from '#/shared/hooks/use-household-events'
 import { readPendingInvite } from '#/features/households/utils/invite.util'
+import { readPendingOAuth } from '#/features/auth/utils/pending-oauth.util'
 import { DashboardSkeleton } from '#/shared/components/skeleton-loaders/DashboardSkeleton'
 import { RecurringSkeleton } from '#/shared/components/skeleton-loaders/RecurringSkeleton'
 import { ReportsSkeleton } from '#/shared/components/skeleton-loaders/ReportsSkeleton'
@@ -47,6 +48,14 @@ function AuthedLayout() {
     } else if (!isOnboarded) {
       navigate({ to: '/onboarding', replace: true })
     } else {
+      // An app (e.g. Claude over MCP) asked for consent while signed out: go
+      // back to it. A full-page load, not the router, so the OAuth query string
+      // arrives unchanged. The consent page clears the parked request.
+      const pendingOAuth = readPendingOAuth()
+      if (pendingOAuth) {
+        window.location.replace(`/oauth/consent${pendingOAuth}`)
+        return
+      }
       // Arrived via an invite link while signed out: finish that first. The
       // join page clears the parked token, so this redirects only once.
       const token = readPendingInvite()

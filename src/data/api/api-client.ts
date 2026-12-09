@@ -15,8 +15,10 @@ export const API_BASE_URL = (
 ).replace(/\/+$/, '')
 
 // The anonymous auth endpoints: never send a bearer token to them, and never
-// treat their 401 (wrong password, used code) as an expired session.
-const ANONYMOUS_AUTH_PATH = /^\/v1\/auth\/(?!session$)/
+// treat their 401 (wrong password, used code) as an expired session. The
+// session and the OAuth consent endpoints (`/v1/auth/oauth/*`) are the
+// exceptions: they act for the signed-in user.
+const ANONYMOUS_AUTH_PATH = /^\/v1\/auth\/(?!session$|oauth\/)/
 
 function authorize(request: Request, token: string | null): Request {
   if (token) request.headers.set('Authorization', `Bearer ${token}`)

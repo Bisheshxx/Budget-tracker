@@ -77,6 +77,10 @@ export const queryKeys = {
         ? (['recurring', 'recent', householdId] as const)
         : (['recurring', 'recent', householdId, periodKey] as const),
   },
+  oauth: {
+    /** Who is asking, for the consent page: keyed by the request's query string. */
+    authorization: (search: string) => ['oauth-authorization', search] as const,
+  },
   reports: {
     all: (householdId: string) => ['reports', householdId] as const,
     report: (householdId: string, view: string, windowKey: string) =>

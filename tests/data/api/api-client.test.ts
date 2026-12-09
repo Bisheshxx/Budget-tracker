@@ -56,6 +56,24 @@ describe('API client', () => {
     await expect(api.session.restore()).resolves.not.toBeNull()
   })
 
+  it('sends the token to the OAuth consent endpoints, which act for the user', async () => {
+    api.signIn()
+    api.net.reply(200, {
+      clientId: 'client-1',
+      clientName: 'Claude',
+      redirectUri: 'https://claude.ai/api/mcp/auth_callback',
+      resource: 'https://api.example.com/mcp',
+    })
+
+    await unwrap(
+      api.client.GET('/v1/auth/oauth/authorization', {
+        params: { query: { client_id: 'client-1' } },
+      }),
+    )
+
+    expect(api.net.last.headers.get('Authorization')).toBe('Bearer access-1')
+  })
+
   it('refreshes first when the access token is about to expire', async () => {
     api.session.start(tokens(1, { expiresIn: 5 }))
     api.net.reply(200, tokens(2)).reply(200, [])

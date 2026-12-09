@@ -1108,6 +1108,336 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/auth/oauth/authorization': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: {
+      parameters: {
+        query?: {
+          response_type?: string
+          client_id?: string
+          redirect_uri?: string
+          code_challenge?: string
+          code_challenge_method?: string
+          state?: string
+          scope?: string
+          resource?: string
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'text/plain': components['schemas']['AuthorizationDetails']
+            'application/json': components['schemas']['AuthorizationDetails']
+            'text/json': components['schemas']['AuthorizationDetails']
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/auth/oauth/authorizations': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['DecisionRequest']
+          'text/json': components['schemas']['DecisionRequest']
+          'application/*+json': components['schemas']['DecisionRequest']
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'text/plain': components['schemas']['AuthorizationRedirect']
+            'application/json': components['schemas']['AuthorizationRedirect']
+            'text/json': components['schemas']['AuthorizationRedirect']
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/oauth/register': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['RegistrationRequest']
+          'text/json': components['schemas']['RegistrationRequest']
+          'application/*+json': components['schemas']['RegistrationRequest']
+        }
+      }
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'text/plain': components['schemas']['RegistrationResponse']
+            'application/json': components['schemas']['RegistrationResponse']
+            'text/json': components['schemas']['RegistrationResponse']
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/oauth/authorize': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: {
+      parameters: {
+        query?: {
+          response_type?: string
+          client_id?: string
+          redirect_uri?: string
+          code_challenge?: string
+          code_challenge_method?: string
+          state?: string
+          scope?: string
+          resource?: string
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Found */
+        302: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/oauth/token': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/x-www-form-urlencoded': {
+            grant_type?: string
+          } & {
+            client_id?: string
+          } & {
+            client_secret?: string
+          } & {
+            code?: string
+          } & {
+            redirect_uri?: string
+          } & {
+            code_verifier?: string
+          } & {
+            refresh_token?: string
+          } & {
+            resource?: string
+          }
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'text/plain': components['schemas']['TokenResponse']
+            'application/json': components['schemas']['TokenResponse']
+            'text/json': components['schemas']['TokenResponse']
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/.well-known/oauth-authorization-server': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/.well-known/oauth-protected-resource/mcp': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/.well-known/oauth-protected-resource': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/profile': {
     parameters: {
       query?: never
@@ -1820,6 +2150,15 @@ export interface components {
       /** Format: uuid */
       householdId: string
     }
+    AuthorizationDetails: {
+      clientId: string
+      clientName: null | string
+      redirectUri: string
+      resource: string
+    }
+    AuthorizationRedirect: {
+      redirectTo: string
+    }
     AuthTokensResponse: {
       accessToken: string
       /** Format: int32 */
@@ -1886,6 +2225,17 @@ export interface components {
     CredentialsRequest: {
       email: string
       password: string
+    }
+    DecisionRequest: {
+      responseType: null | string
+      clientId: null | string
+      redirectUri: null | string
+      codeChallenge: null | string
+      codeChallengeMethod: null | string
+      state: null | string
+      scope: null | string
+      resource: null | string
+      approve: boolean
     }
     Delta: {
       /** Format: int64 */
@@ -2101,6 +2451,26 @@ export interface components {
     RegisterResponse: {
       confirmationRequired: boolean
     }
+    RegistrationRequest: {
+      redirect_uris: null | string[]
+      client_name: null | string
+      token_endpoint_auth_method: null | string
+      grant_types: null | string[]
+      response_types: null | string[]
+    }
+    RegistrationResponse: {
+      client_id: string
+      client_secret: null | string
+      /** Format: int64 */
+      client_secret_expires_at: null | number | string
+      /** Format: int64 */
+      client_id_issued_at: number | string
+      client_name: null | string
+      redirect_uris: string[]
+      token_endpoint_auth_method: string
+      grant_types: string[]
+      response_types: string[]
+    }
     ResetPasswordRequest: {
       /** Format: uuid */
       userId: string
@@ -2113,6 +2483,13 @@ export interface components {
     SkipRequest: {
       /** Format: date */
       occurrenceDate: string
+    }
+    TokenResponse: {
+      access_token: string
+      token_type: string
+      /** Format: int32 */
+      expires_in: number | string
+      refresh_token: string
     }
     TransactionResponse: {
       /** Format: uuid */
