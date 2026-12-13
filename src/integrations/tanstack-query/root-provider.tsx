@@ -1,9 +1,17 @@
-import {
-  MutationCache,
-  QueryCache,
-  QueryClient,
-} from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { notifyError } from '#/lib/errors'
+
+declare module '@tanstack/react-query' {
+  interface Register {
+    mutationMeta: {
+      /**
+       * The screen shows this mutation's errors itself (a form or card
+       * message), so the global toast would only repeat them.
+       */
+      showsOwnErrors?: boolean
+    }
+  }
+}
 
 export function getContext() {
   // Cache-level onError is the global net for query/mutation failures: any
@@ -14,7 +22,10 @@ export function getContext() {
       onError: (error) => notifyError(error),
     }),
     mutationCache: new MutationCache({
-      onError: (error) => notifyError(error),
+      onError: (error, _vars, _context, mutation) => {
+        if (mutation.meta?.showsOwnErrors) return
+        notifyError(error)
+      },
     }),
   })
 
