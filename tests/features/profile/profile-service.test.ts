@@ -17,6 +17,7 @@ const blankProfile: UserProfile = {
   budgetPeriodStartDay: 1,
   monthlyBudgetTargetCents: 0,
   onboardingCompletedAt: null,
+  goalEmailsEnabled: false,
 }
 
 // Minimal in-memory fake — the whole point of ADR 0001's repository pattern.
@@ -227,6 +228,31 @@ describe('ProfileService', () => {
 
       await expect(service.getProfile()).resolves.toEqual(blankProfile)
       expect(repo.getMine).toHaveBeenCalledWith()
+    })
+  })
+
+  describe('setGoalEmails', () => {
+    it('writes the switch and keeps every other field as saved', async () => {
+      const saved: UserProfile = {
+        ...blankProfile,
+        displayName: 'Alex',
+        currency: 'NZD',
+        budgetPeriodStartDay: 20,
+        monthlyBudgetTargetCents: 5000,
+        onboardingCompletedAt: '2026-06-13T12:00:00.000Z',
+      }
+      const repo = makeFakeRepo({ getMine: vi.fn(async () => saved) })
+
+      await new ProfileService(repo).setGoalEmails(true)
+
+      expect(repo.update).toHaveBeenCalledWith({
+        displayName: 'Alex',
+        currency: 'NZD',
+        budgetPeriodStartDay: 20,
+        monthlyBudgetTargetCents: 5000,
+        onboardingCompletedAt: '2026-06-13T12:00:00.000Z',
+        goalEmailsEnabled: true,
+      })
     })
   })
 })

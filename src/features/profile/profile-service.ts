@@ -62,4 +62,22 @@ export class ProfileService {
       onboardingCompletedAt: current.onboardingCompletedAt,
     })
   }
+
+  // The Goals email switch (docs/adr/0015). The API's profile update replaces
+  // the editable fields, so the rest are written back as they are.
+  async setGoalEmails(enabled: boolean): Promise<UserProfile> {
+    const current = await this.repo.getMine()
+    if (!current) {
+      throw new Error('No profile to update')
+    }
+
+    return this.repo.update({
+      displayName: current.displayName,
+      currency: current.currency,
+      budgetPeriodStartDay: current.budgetPeriodStartDay,
+      monthlyBudgetTargetCents: current.monthlyBudgetTargetCents,
+      onboardingCompletedAt: current.onboardingCompletedAt,
+      goalEmailsEnabled: enabled,
+    })
+  }
 }

@@ -15,6 +15,7 @@ import { DashboardSkeleton } from '#/shared/components/skeleton-loaders/Dashboar
 import { RecurringSkeleton } from '#/shared/components/skeleton-loaders/RecurringSkeleton'
 import { ReportsSkeleton } from '#/shared/components/skeleton-loaders/ReportsSkeleton'
 import { SettingsSkeleton } from '#/shared/components/skeleton-loaders/SettingsSkeleton'
+import { GoalCelebration } from '#/features/goals/components/GoalCelebration'
 
 const AUTHED_ROUTE_SKELETONS: Partial<Record<string, () => ReactNode>> = {
   '/dashboard': DashboardSkeleton,
@@ -72,5 +73,11 @@ function AuthedLayout() {
 
   if (!session || !isOnboarded) return null
 
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      {/* Congratulations for goals met in windows that just ended. */}
+      <GoalCelebration />
+    </>
+  )
 }

@@ -659,6 +659,250 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/goals/current': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'text/plain': components['schemas']['CurrentGoalWindowResponse'][]
+            'application/json': components['schemas']['CurrentGoalWindowResponse'][]
+            'text/json': components['schemas']['CurrentGoalWindowResponse'][]
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/goals': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: {
+      parameters: {
+        query?: {
+          limit?: number | string
+          cursor?: string
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'text/plain': components['schemas']['PageOfGoalResponse']
+            'application/json': components['schemas']['PageOfGoalResponse']
+            'text/json': components['schemas']['PageOfGoalResponse']
+          }
+        }
+      }
+    }
+    put?: never
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['NewGoalRequest']
+          'text/json': components['schemas']['NewGoalRequest']
+          'application/*+json': components['schemas']['NewGoalRequest']
+        }
+      }
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'text/plain': components['schemas']['GoalResponse']
+            'application/json': components['schemas']['GoalResponse']
+            'text/json': components['schemas']['GoalResponse']
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/goals/{goalId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          goalId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          goalId: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['GoalTermsRequest']
+          'text/json': components['schemas']['GoalTermsRequest']
+          'application/*+json': components['schemas']['GoalTermsRequest']
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'text/plain': components['schemas']['GoalResponse']
+            'application/json': components['schemas']['GoalResponse']
+            'text/json': components['schemas']['GoalResponse']
+          }
+        }
+      }
+    }
+    trace?: never
+  }
+  '/v1/goals/pending-celebrations': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'text/plain': components['schemas']['GoalResponse'][]
+            'application/json': components['schemas']['GoalResponse'][]
+            'text/json': components['schemas']['GoalResponse'][]
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/goals/celebrations': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CelebrationsRequest']
+          'text/json': components['schemas']['CelebrationsRequest']
+          'application/*+json': components['schemas']['CelebrationsRequest']
+        }
+      }
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/households': {
     parameters: {
       query?: never
@@ -2207,6 +2451,9 @@ export interface components {
       /** Format: int64 */
       amountCents: number | string
     }
+    CelebrationsRequest: {
+      goalIds: string[]
+    }
     ConfirmedHistoryResponse: {
       hasConfirmedHistory: boolean
     }
@@ -2225,6 +2472,14 @@ export interface components {
     CredentialsRequest: {
       email: string
       password: string
+    }
+    CurrentGoalWindowResponse: {
+      cadence: components['schemas']['GoalCadence']
+      /** Format: date */
+      windowStart: string
+      /** Format: date */
+      windowEnd: string
+      goal: null | components['schemas']['GoalResponse']
     }
     DecisionRequest: {
       responseType: null | string
@@ -2252,6 +2507,41 @@ export interface components {
     }
     ExchangeRequest: {
       code: string
+    }
+    /** @enum {unknown} */
+    GoalCadence: 'monthly' | 'half-yearly' | 'yearly'
+    GoalResponse: {
+      /** Format: uuid */
+      id: string
+      cadence: components['schemas']['GoalCadence']
+      /** Format: date */
+      windowStart: string
+      /** Format: date */
+      windowEnd: string
+      /** Format: int32 */
+      limitCents: number | string
+      rewardName: string
+      /** Format: int32 */
+      rewardCents: number | string
+      currency: string
+      /** Format: int64 */
+      spentCents: number | string
+      status: components['schemas']['GoalStatus']
+      /** Format: date-time */
+      celebratedAt: null | string
+      /** Format: date-time */
+      createdAt: string
+      /** Format: date-time */
+      updatedAt: string
+    }
+    /** @enum {unknown} */
+    GoalStatus: 'active' | 'met' | 'missed'
+    GoalTermsRequest: {
+      /** Format: int32 */
+      limitCents: number | string
+      rewardName: string
+      /** Format: int32 */
+      rewardCents: number | string
     }
     HouseholdMemberResponse: {
       /** Format: uuid */
@@ -2315,6 +2605,14 @@ export interface components {
       /** Format: int32 */
       nth: number | string
     }
+    NewGoalRequest: {
+      cadence: components['schemas']['GoalCadence']
+      /** Format: int32 */
+      limitCents: number | string
+      rewardName: string
+      /** Format: int32 */
+      rewardCents: number | string
+    }
     NewHouseholdRequest: {
       name: string
       currency: string
@@ -2336,6 +2634,10 @@ export interface components {
     OccurrenceStatus: 'confirmed' | 'skipped'
     PageOfCategoryResponse: {
       items: components['schemas']['CategoryResponse'][]
+      nextCursor: null | string
+    }
+    PageOfGoalResponse: {
+      items: components['schemas']['GoalResponse'][]
       nextCursor: null | string
     }
     PageOfTransactionResponse: {
@@ -2376,6 +2678,7 @@ export interface components {
       monthlyBudgetTargetCents: number | string
       /** Format: date-time */
       onboardingCompletedAt: null | string
+      goalEmailsEnabled?: null | boolean
     }
     RecentlyPostedItem: {
       occurrence: components['schemas']['RecurringOccurrenceResponse']
@@ -2552,6 +2855,7 @@ export interface components {
       monthlyBudgetTargetCents: number | string
       /** Format: date-time */
       onboardingCompletedAt: null | string
+      goalEmailsEnabled: boolean
     }
     WeekSlice: {
       /** Format: date */

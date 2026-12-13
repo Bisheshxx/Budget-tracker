@@ -22,6 +22,7 @@ function toProfile(row: ProfileResponse): UserProfile {
     budgetPeriodStartDay: num(row.budgetPeriodStartDay),
     monthlyBudgetTargetCents: num(row.monthlyBudgetTargetCents),
     onboardingCompletedAt: row.onboardingCompletedAt,
+    goalEmailsEnabled: row.goalEmailsEnabled,
   }
 }
 

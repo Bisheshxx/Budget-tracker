@@ -36,6 +36,11 @@ const Menu: {
     label: 'Recurring',
   },
   {
+    id: 5,
+    link: '/goals',
+    label: 'Goals',
+  },
+  {
     id: 4,
     link: '/settings',
     label: 'Settings',

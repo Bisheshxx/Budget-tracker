@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useProfile } from '#/shared/hooks/use-profile'
 import { SettingsForm } from '#/features/profile/components/SettingsForm'
+import { GoalEmailSwitch } from '#/features/profile/components/GoalEmailSwitch'
 import { HouseholdPanel } from '#/features/households/components/HouseholdPanel'
 import { CategoryManager } from '#/features/categories/components/CategoryManager'
 import {
@@ -62,7 +63,18 @@ function SettingsPage() {
             </CardContent>
           </Card>
 
-          <div className="lg:col-span-7">
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            <Card>
+              <CardHeader>
+                <CardTitle>Goals</CardTitle>
+                <CardDescription>
+                  Off by default. Missed goals never get an email.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {profile && <GoalEmailSwitch profile={profile} />}
+              </CardContent>
+            </Card>
             <CategoryManager />
           </div>
         </TabsContent>

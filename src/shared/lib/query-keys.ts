@@ -77,6 +77,17 @@ export const queryKeys = {
         ? (['recurring', 'recent', householdId] as const)
         : (['recurring', 'recent', householdId, periodKey] as const),
   },
+  goals: {
+    /** Prefix covering every goal query of every signed-in user. */
+    all: () => ['goals'] as const,
+    /** The three current windows (monthly, half-yearly, yearly). */
+    current: (profileId: string) => ['goals', profileId, 'current'] as const,
+    /** Every goal, newest window first (infinite). */
+    history: (profileId: string) => ['goals', profileId, 'history'] as const,
+    /** Met goals whose congratulation dialog hasn't been dismissed. */
+    pendingCelebrations: (profileId: string) =>
+      ['goals', profileId, 'pending-celebrations'] as const,
+  },
   oauth: {
     /** Who is asking, for the consent page: keyed by the request's query string. */
     authorization: (search: string) => ['oauth-authorization', search] as const,
@@ -90,6 +101,10 @@ export const queryKeys = {
 
 // Refresh everything derived from a Household's transactions that the Dashboard
 // shows: the infinite list and the Period summary, across every cached window.
+// Goals too: their spending and met/missed status are worked out live from the
+// Personal household's expenses, and there is no realtime event for them
+// (docs/adr/0015). They refresh on a change in any Household, which is
+// simpler than checking which one is Personal and costs only a refetch.
 // Returns the promise so `mutateAsync` resolves only after the caches refresh.
 export function invalidateTransactionViews(
   queryClient: QueryClient,
@@ -102,7 +117,14 @@ export function invalidateTransactionViews(
     queryClient.invalidateQueries({
       queryKey: queryKeys.transactions.periodSummary(householdId),
     }),
+    invalidateGoalViews(queryClient),
   ])
+}
+
+// Refresh every goal query: the current windows, the history and the pending
+// congratulations.
+export function invalidateGoalViews(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({ queryKey: queryKeys.goals.all() })
 }
 
 // Refresh both category caches (the full lookup and the paged management list).
@@ -133,6 +155,9 @@ const RESOURCE_KEYS: Record<
     queryKeys.reports.all(id),
     // Recently posted shows each posted transaction.
     queryKeys.recurring.recent(id),
+    // Goals measure the Personal household's expenses, recurring auto-posts
+    // included, and have no realtime event of their own.
+    queryKeys.goals.all(),
   ],
   categories: (id) => [
     queryKeys.categories.list(id),
@@ -149,7 +174,13 @@ const RESOURCE_KEYS: Record<
   ],
   // Name, currency, Period, zone and toggles live on the Household list; a
   // Personal household's currency and Period also show on the profile.
-  settings: () => [queryKeys.households.all(), queryKeys.profile.all()],
+  // Goal windows follow the Personal household's Period, and amounts its
+  // currency.
+  settings: () => [
+    queryKeys.households.all(),
+    queryKeys.profile.all(),
+    queryKeys.goals.all(),
+  ],
 }
 
 export function invalidateHouseholdResources(

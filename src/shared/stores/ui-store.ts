@@ -19,6 +19,9 @@ export const DIALOG = {
   editRecentlyPosted: 'editRecentlyPosted',
   createHousehold: 'createHousehold',
   confirmHouseholdMemberAction: 'confirmHouseholdMemberAction',
+  goalCelebration: 'goalCelebration',
+  celebrationRewardExpense: 'celebrationRewardExpense',
+  goalRewardExpense: 'goalRewardExpense',
 } as const
 
 export type DialogName = (typeof DIALOG)[keyof typeof DIALOG]

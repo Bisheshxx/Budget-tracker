@@ -23,7 +23,7 @@ const profileQueryOptions = (authUserId: string) =>
     queryFn: () => profileService.getProfile(),
   })
 
-// The profile is server state (a Supabase row), so it lives in the TanStack
+// The profile is server state (a row the API owns), so it lives in the TanStack
 // Query cache — which dedupes by query key, so every caller shares one fetch
 // without a React Context. This hook is a thin, typed wrapper over that query.
 // Lives in shared (not the profile feature) because transactions, categories,
@@ -56,9 +56,14 @@ export function useProfile(): ProfileResult {
       // Until Household settings have their own screen, the profile's currency
       // and Period start day are mirrored onto the Personal household
       // (docs/adr/0012), so a profile save can change what useLedger reads.
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.households.all(),
-      })
+      // Goal windows and amounts follow the Personal household's Period and
+      // currency (docs/adr/0015).
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.households.all(),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.goals.all() }),
+      ])
     },
   }
 }

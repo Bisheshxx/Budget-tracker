@@ -1,5 +1,6 @@
 import { ApiAuthRepository } from './auth/api-auth-repository'
 import { ApiCategoryRepository } from './categories/api-categories-repository'
+import { ApiGoalRepository } from './goals/api-goals-repository'
 import { ApiHouseholdRepository } from './households/api-households-repository'
 import { ApiOAuthConsentRepository } from './oauth/api-oauth-consent-repository'
 import { ApiProfileRepository } from './profile/api-profile-repository'
@@ -20,6 +21,7 @@ export function createApiDataSource(): IDataSource {
   return {
     auth: new ApiAuthRepository(client, session, API_BASE_URL),
     categories: new ApiCategoryRepository(client),
+    goals: new ApiGoalRepository(client),
     households: new ApiHouseholdRepository(client),
     oauthConsent: new ApiOAuthConsentRepository(client),
     profile: new ApiProfileRepository(client),

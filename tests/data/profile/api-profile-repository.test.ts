@@ -12,6 +12,7 @@ const row = {
   budgetPeriodStartDay: 15,
   monthlyBudgetTargetCents: 250000,
   onboardingCompletedAt: '2026-12-01T00:00:00Z',
+  goalEmailsEnabled: true,
 }
 
 let api: ReturnType<typeof createTestApi>
@@ -67,5 +68,25 @@ describe('ApiProfileRepository', () => {
       path: '/v1/profile',
       body: patch,
     })
+  })
+
+  it('sends the Goals email switch only when it is given', async () => {
+    const patch = {
+      displayName: 'Sam',
+      currency: 'AUD',
+      budgetPeriodStartDay: 15,
+      monthlyBudgetTargetCents: 250000,
+      onboardingCompletedAt: '2026-12-01T00:00:00Z',
+    }
+    api.net.reply(200, row)
+    api.net.reply(200, { ...row, goalEmailsEnabled: false })
+
+    await repo.update(patch)
+    expect(api.net.last.body).not.toHaveProperty('goalEmailsEnabled')
+
+    await expect(
+      repo.update({ ...patch, goalEmailsEnabled: false }),
+    ).resolves.toMatchObject({ goalEmailsEnabled: false })
+    expect(api.net.last.body).toMatchObject({ goalEmailsEnabled: false })
   })
 })

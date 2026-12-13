@@ -1,5 +1,6 @@
 import type { IAuthRepository } from './auth/IAuthRepository'
 import type { ICategoryRepository } from './categories/ICategoryRepository'
+import type { IGoalRepository } from './goals/IGoalRepository'
 import type { IHouseholdRepository } from './households/IHouseholdRepository'
 import type { IOAuthConsentRepository } from './oauth/IOAuthConsentRepository'
 import type { IProfileRepository } from './profile/IProfileRepository'
@@ -15,6 +16,7 @@ import type { ITransactionRepository } from './transactions/ITransactionReposito
 export interface IDataSource {
   auth: IAuthRepository
   categories: ICategoryRepository
+  goals: IGoalRepository
   households: IHouseholdRepository
   oauthConsent: IOAuthConsentRepository
   profile: IProfileRepository
