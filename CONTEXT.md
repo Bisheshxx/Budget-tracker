@@ -25,8 +25,20 @@ A _computed_ state (never stored): an active Recurring Transaction with an occur
 _Avoid_: Pending, scheduled (no future rows are pre-generated)
 
 **Budget Target**:
-A deprecated V1 field retained in storage for future target work, but hidden from active onboarding, settings, dashboard, and reports. The headline outcome signal is Remaining from income, not target adherence.
+A deprecated V1 field retained in storage for future target work (not reused by Goal), but hidden from active onboarding, settings, dashboard, and reports. The headline outcome signal is Remaining from income, not target adherence.
 _Avoid_: Budget limit, spending cap (it does not enforce anything), weekly budget
+
+**Goal**:
+A user's promise to keep their own spending under a limit for one Goal Window, with a Reward to buy if they manage it. It belongs to the user, not to a group, and measures every expense in their Personal household (auto-posted recurring ones included, income ignored), in that household's currency. A Goal covers a single Goal Window and doesn't roll forward. A user has at most one Goal per cadence (monthly, half-yearly, yearly) in each window. There are no weekly Goals. The server never checks whether a user's Goals fit together; working out sensible limits is up to the user. Whether it is met is always worked out from the current entries, never frozen: an expense added later with a date in a closed window can turn a met Goal into a missed one. The app trusts what the user enters and doesn't try to catch late entries. For the same reason a Goal's limit, Reward and name can be changed, and the Goal deleted, at any time; sticking to it is up to the user's own discipline.
+_Avoid_: Budget Target (the deprecated field), budget, savings goal (Savings is a derived outcome)
+
+**Reward**:
+The thing a Goal promises (a name and an amount, e.g. "Beer, $20"). A Goal is met when spending in its window is at most the limit minus the Reward amount. Buying it is an ordinary expense with no special handling. It counts in whatever month, half-year and year it falls in, which is how one Goal's Reward eats into the larger Goals.
+_Avoid_: Prize, treat
+
+**Goal Window**:
+The span a Goal covers, set by the server and never chosen freely. Monthly is the Period. Half-yearly is the six Periods starting with the one that contains 1 January or 1 July. Yearly is the twelve Periods starting with the one that contains 1 January. So every window fits exactly inside the larger ones. All are read in the Personal household's time zone. A Goal always covers the current window in full, including spending from before it was created.
+_Avoid_: Range, Calendar Week, Calendar Month (those are reporting views)
 
 **Calendar Month**:
 A reporting view from the first day of a calendar month to the first day of the next month. It summarizes real dated transactions and is separate from the user's Period.

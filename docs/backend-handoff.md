@@ -83,9 +83,24 @@ The server owns auto-posting (ADR 0010 as amended by 0013): an hourly worker per
 
 `GET /v1/households/{householdId}/events` is Server-Sent Events, read with `fetch` streaming (`@microsoft/fetch-event-source`) and the bearer token, because `EventSource` can't send headers and there are no cookies. Events are `ready`, `heartbeat` (after 25 s of quiet) and `household.changed { householdId, resources }`, where `resources` is a subset of `transactions`, `categories`, `recurring`, `members` and `settings`. The payload is only a hint: the client invalidates the matching queries through `#/shared/lib/query-keys` and refetches. Reconnect when the access token is refreshed and when the active household changes.
 
-## 7. Decisions log
+## 7. Goals (API built 2026-12-12; frontend built 2026-12-13)
+
+The contract is [`endpoints.md` §16](../../Budget-tracker-api/docs/endpoints.md); the reasons are in [ADR 0015](./adr/0015-goals.md); the words (Goal, Goal Window, Reward) are in `CONTEXT.md`. Goals belong to the **user**, not the active household. They always measure the Personal household, so goal screens ignore the household picker. Plain UI for now; the visual design comes later. The full build brief, with request and response examples, is [`frontend-goals.md`](./frontend-goals.md) (a copy of the API repo's).
+
+- **Port:** `IGoalRepository` in `src/data/goals/` (`listCurrent`, `listPage`, `create`, `update`, `remove`, `listPendingCelebrations`, `markCelebrated`), a feature module `src/features/goals/`. Amounts show in the goal's `currency`.
+- **Goals screen:** the three current windows from `listCurrent` (monthly, half-yearly, yearly). Each shows its goal (limit, spent, Reward, what's left before the Reward is out of reach) or a "Set a goal" form. Past goals come from `listPage` with their status (`met` / `missed`). Edit and delete are always allowed.
+- **Repeat last goal:** when a window has no goal, offer to prefill the form from the most recent goal of the same cadence. Client-side only.
+- **Fit warning (client-side, never blocks):** before saving, compare the limits against the other current goals: monthly × 6 > half-yearly, half-yearly × 2 > yearly, monthly × 12 > yearly. If any is true, show a warning ("Your monthly goals add up to more than your yearly one") with **Save anyway** and **Change**. The server doesn't check this, on purpose.
+- **Congratulation dialog:** on app load (in the `_authed` layout, once the user is onboarded), call `listPendingCelebrations`. If it returns goals, show **one** dialog listing all of them (the monthly, half-yearly and yearly windows can end together), e.g. "You met your goal 🎉 You kept spending under $600 with $20 to spare for Beer." Closing it calls `markCelebrated(ids)`, so it never shows again on any device. The dialog creates nothing by itself.
+- **Add reward expense:** a button in the dialog, and on every `met` goal in the goals screen. It opens the normal add-transaction form prefilled with the Personal household, today, `rewardCents` and `rewardName` as the note, and the category left for the user to pick. The user saves it. It's an ordinary expense, not linked to the goal, and nothing tracks whether it was used.
+- **Missed goals:** no dialog and no message, only the `missed` status in the list.
+- **Settings:** a "Email me when I meet a goal" switch bound to `goalEmailsEnabled` on the profile (off by default; send it as the optional field on `PATCH /v1/profile`).
+- **Refresh:** there is no realtime event for goals. Invalidate the goals queries whenever transactions in the Personal household change.
+
+## 8. Decisions log
 
 - 2026-11-17: backend in .NET in a sibling repo; auth with ASP.NET Core Identity; no cookies; recurring auto-posting server-owned.
 - 2026-12-06: API finished and approved (`endpoints.md` status). Supabase is dropped completely. The API uses a **new Postgres and no data is migrated**: everyone starts fresh. See ADR 0013.
 - 2026-12-09: Claude connects over MCP through the API's own OAuth 2.1 server; the consent page is in the frontend. See ADR 0014.
+- 2026-12-12: Goals (monthly, half-yearly, yearly spending limits with a Reward), user-owned, measured on the Personal household, judged live and trusted to the user; congratulation dialog and opt-in email. See ADR 0015. API built; frontend built 2026-12-13.
 - Deferred: dual entry (an additive `POST /v1/transactions` with `householdIds[]`; nothing in v1 changes for it), private entries, an audit log.
