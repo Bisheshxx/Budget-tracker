@@ -15,7 +15,8 @@ import type { Category } from '#/shared/types/category.type'
 const UNCATEGORIZED = '__uncategorized__'
 
 // RHF-friendly category picker. `value` is a category id, or '' for Uncategorized.
-// "＋ New category" delegates to `onCreateNew` (the parent runs the dialog swap).
+// "＋ New category" delegates to `onCreateNew` (the parent runs the dialog swap);
+// without it the button isn't shown.
 export function CategoryPicker({
   value,
   onChange,
@@ -23,7 +24,7 @@ export function CategoryPicker({
 }: {
   value: string
   onChange: (id: string) => void
-  onCreateNew: () => void
+  onCreateNew?: () => void
 }) {
   const { categories } = useCategories()
   // The seeded Uncategorized row is represented by the sentinel item, not listed.
@@ -57,15 +58,17 @@ export function CategoryPicker({
         </SelectMenuContent>
       </SelectMenu>
 
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        onClick={onCreateNew}
-        aria-label="New category"
-      >
-        <Plus />
-      </Button>
+      {onCreateNew && (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={onCreateNew}
+          aria-label="New category"
+        >
+          <Plus />
+        </Button>
+      )}
     </div>
   )
 }

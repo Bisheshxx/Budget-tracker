@@ -140,7 +140,11 @@ export function QuickAddForm({
                 <CategoryPicker
                   value={(field.value as string | undefined) ?? ''}
                   onChange={field.onChange}
-                  onCreateNew={() => onCreateCategory?.(getValues())}
+                  onCreateNew={
+                    onCreateCategory
+                      ? () => onCreateCategory(getValues())
+                      : undefined
+                  }
                 />
               </FormControl>
             </FormItem>
