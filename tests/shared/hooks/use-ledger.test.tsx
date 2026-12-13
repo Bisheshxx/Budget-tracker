@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { household } from '../../helpers/household.ts'
 
 const { useProfile, useHouseholds } = vi.hoisted(() => ({
@@ -11,7 +12,7 @@ const { useProfile, useHouseholds } = vi.hoisted(() => ({
 vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
 vi.mock('#/shared/hooks/use-households', () => ({ useHouseholds }))
 
-const { useLedger } = await import('#/shared/hooks/use-ledger.ts')
+const { PinLedger, useLedger } = await import('#/shared/hooks/use-ledger.ts')
 
 const flat = household({
   id: 'flat',
@@ -91,5 +92,60 @@ describe('useLedger', () => {
     rerender()
 
     expect(result.current.ledger).toBe(first)
+  })
+
+  describe('PinLedger', () => {
+    const personal = household({
+      id: 'personal',
+      isPersonal: true,
+      currency: 'NZD',
+      timeZone: 'Pacific/Auckland',
+    })
+
+    function pinnedTo(householdId: string) {
+      return function Pinned({ children }: { children: ReactNode }) {
+        return <PinLedger householdId={householdId}>{children}</PinLedger>
+      }
+    }
+
+    it('scopes to the pinned Household instead of the active one', () => {
+      useProfile.mockReturnValue({
+        profile: { id: 'profile-1' },
+        loading: false,
+      })
+      useHouseholds.mockReturnValue({
+        households: [personal, flat],
+        active: flat,
+        loading: false,
+      })
+
+      const { result } = renderHook(() => useLedger(), {
+        wrapper: pinnedTo('personal'),
+      })
+
+      expect(result.current.ledger).toMatchObject({
+        householdId: 'personal',
+        currency: 'NZD',
+        timeZone: 'Pacific/Auckland',
+      })
+    })
+
+    it("has no ledger when the pinned Household is not one of the user's", () => {
+      useProfile.mockReturnValue({
+        profile: { id: 'profile-1' },
+        loading: false,
+      })
+      useHouseholds.mockReturnValue({
+        households: [flat],
+        active: flat,
+        loading: false,
+      })
+
+      const { result } = renderHook(() => useLedger(), {
+        wrapper: pinnedTo('personal'),
+      })
+
+      expect(result.current.ledger).toBeNull()
+    })
   })
 })
