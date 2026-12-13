@@ -7,8 +7,7 @@ import type { PeriodReport } from '#/features/reports/types'
 // deliberate — when the data source is swapped for the .NET API
 // (see docs/adr/0001), that endpoint does the computation and returns this exact
 // shape, so the swap stays a one-file change and nothing above the repository
-// moves. The API computes it server-side (a port of report-compute.util); the
-// Supabase implementation computes it client-side.
+// moves. The API computes it server-side.
 export interface IReportRepository {
   getPeriodReport: (
     householdId: string,

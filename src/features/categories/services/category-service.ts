@@ -17,7 +17,7 @@ import type { Page } from '#/shared/types/page.type'
 
 // Thin service over the category repository. Validates via the shared schema (the
 // backstop, not just the UI) and persists. Inject a fake ICategoryRepository in
-// tests — no Supabase, no RLS. See ADR 0001.
+// tests — no network. See ADR 0001.
 export class CategoryService {
   constructor(private readonly repo: ICategoryRepository) {}
 

@@ -6,7 +6,7 @@ import type { Category } from '#/shared/types/category.type.ts'
 import { ledgerLoaded, ledgerPending } from '../../../helpers/ledger.ts'
 
 // Mock the three hooks the component reads so it renders in isolation — no
-// QueryClient, no Supabase. vi.hoisted keeps the spies reachable in the
+// QueryClient, no network. vi.hoisted keeps the spies reachable in the
 // factories.
 const { usePeriodSummary } = vi.hoisted(() => ({ usePeriodSummary: vi.fn() }))
 const { useLedger } = vi.hoisted(() => ({ useLedger: vi.fn() }))

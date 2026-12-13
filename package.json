@@ -8,7 +8,6 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "generate-routes": "tsr generate",
-    "generate-types": "supabase gen types typescript --local > src/lib/database.types.ts",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -20,7 +19,6 @@
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
     "@microsoft/fetch-event-source": "^2.0.1",
-    "@supabase/supabase-js": "^2.108.1",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "latest",
     "@tanstack/react-query": "latest",

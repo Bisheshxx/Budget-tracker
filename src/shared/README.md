@@ -6,8 +6,8 @@ carries **domain meaning** — so it doesn't belong in `src/lib/` (pure infra) o
 
 ## What goes where
 
-- **`src/lib/`** — framework/infra plumbing, no domain meaning (Supabase client,
-  generated `database.types.ts`, `cn`, money conversion).
+- **`src/lib/`** — framework/infra plumbing, no domain meaning (`cn`, money
+  conversion, error toasts).
 - **`src/components/`** — app chrome (`Header`, `Footer`, `ThemeToggle`) + shadcn
   `ui/` primitives.
 - **`src/shared/`** — cross-feature hooks, services, and domain-specific

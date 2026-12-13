@@ -11,8 +11,7 @@ import type { ITransactionRepository } from './transactions/ITransactionReposito
 // The whole backend, as the app sees it: one repository per data domain. A
 // backend is "supported" when it has a factory that returns this (an Abstract
 // Factory — see docs/adr/0011). `createApiDataSource` (the .NET API) is the
-// active one; `createSupabaseDataSource` remains until Supabase is removed.
-// `#/data` picks between them.
+// only one; `#/data` is where the active one is picked.
 export interface IDataSource {
   auth: IAuthRepository
   categories: ICategoryRepository

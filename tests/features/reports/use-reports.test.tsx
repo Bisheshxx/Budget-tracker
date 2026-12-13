@@ -8,7 +8,7 @@ import type { PeriodReport } from '#/features/reports/types.ts'
 import { ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
 
 // Mock the ledger hook and the service singleton so the hook is exercised
-// without Supabase. vi.hoisted keeps the spies reachable in the factories.
+// without the network. vi.hoisted keeps the spies reachable in the factories.
 const { useLedger } = vi.hoisted(() => ({ useLedger: vi.fn() }))
 const { getReport } = vi.hoisted(() => ({ getReport: vi.fn() }))
 

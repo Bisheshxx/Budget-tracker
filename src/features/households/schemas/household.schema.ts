@@ -9,8 +9,7 @@ import { isKnownTimeZone } from '#/features/households/utils/time-zone.util'
 const PERIOD_DAY_MESSAGE = `Day must be between ${MIN_START_DAY} and ${MAX_START_DAY}`
 
 // Single source of truth for creating a group: bound by CreateHouseholdForm and
-// re-checked by HouseholdService. The database enforces the same bounds (see
-// supabase/migrations/20261112000100_households.sql).
+// re-checked by HouseholdService. The API enforces the same bounds.
 export const createHouseholdSchema = z.object({
   name: z
     .string({ message: 'Give the group a name' })

@@ -18,7 +18,7 @@ function toDelta(delta: DeltaResponse): Delta {
 }
 
 // IReportRepository against the .NET API (ADR 0013). The API computes the
-// report server-side with the same rules as report-compute.util.
+// report server-side.
 export class ApiReportRepository implements IReportRepository {
   constructor(private readonly client: ApiClient) {}
 
