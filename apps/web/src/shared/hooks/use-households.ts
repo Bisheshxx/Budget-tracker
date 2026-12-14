@@ -8,7 +8,7 @@ import {
   subscribeActiveHousehold,
   writeActiveHouseholdId,
 } from '#/shared/lib/active-household-storage'
-import type { Household } from '#/shared/types/household.type'
+import type { Household } from '@budget/domain/types/household.type'
 
 const NO_HOUSEHOLDS: readonly Household[] = []
 

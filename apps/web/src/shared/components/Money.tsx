@@ -1,4 +1,4 @@
-import { formatMoney } from '#/lib/money'
+import { formatMoney } from '@budget/domain/lib/money'
 import { cn } from '#/lib/utils'
 
 type Tone = 'income' | 'expense' | 'neutral'

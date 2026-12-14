@@ -14,7 +14,7 @@ import type {
   RecurringTransaction,
   RecurringTransactionCreate,
   RecurringTransactionUpdate,
-} from '#/features/recurring/types'
+} from '@budget/domain/types/recurring.type'
 
 type RecurringResponse = components['schemas']['RecurringTransactionResponse']
 type OccurrenceResponse = components['schemas']['RecurringOccurrenceResponse']

@@ -18,7 +18,7 @@ import {
 } from '#/components/ui/dialog'
 import { Skeleton } from '#/components/ui/skeleton'
 import { useInfiniteScrollSentinel } from '#/shared/hooks/use-infinite-scroll-sentinel'
-import type { Category } from '#/shared/types/category.type'
+import type { Category } from '@budget/domain/types/category.type'
 
 // Manage categories from the Settings page's Categories card. The list is
 // newest-created first and paged; system categories are read-only, while the

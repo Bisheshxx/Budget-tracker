@@ -10,7 +10,7 @@ import {
   MAX_START_DAY,
   MIN_START_DAY,
   MS_PER_DAY,
-} from '#/shared/constants/period.constant'
+} from '../constants/period.constant'
 
 /** A half-open Period range: `start` inclusive, `end` exclusive (the next Period's start). */
 export interface PeriodRange {

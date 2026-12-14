@@ -5,12 +5,12 @@ import {
   resolvePeriod,
   todayYmd,
   ymdToDate,
-} from '#/shared/lib/period'
+} from '@budget/domain/lib/period'
 import {
   MAX_START_DAY,
   MIN_START_DAY,
-} from '#/shared/constants/period.constant'
-import { ordinal } from '#/shared/utils/ordinal.util'
+} from '@budget/domain/constants/period.constant'
+import { ordinal } from '@budget/domain/utils/ordinal.util'
 import { DatePicker } from '#/shared/components/DatePicker'
 import { Button } from '#/components/ui/button'
 import {

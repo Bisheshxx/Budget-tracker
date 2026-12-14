@@ -6,8 +6,11 @@ carries **domain meaning** — so it doesn't belong in `src/lib/` (pure infra) o
 
 ## What goes where
 
-- **`src/lib/`** — framework/infra plumbing, no domain meaning (`cn`, money
-  conversion, error toasts).
+- **`@budget/domain`** (`packages/domain`) — domain types, zod schemas, constants,
+  money and Period helpers shared with the mobile app (see ADR 0016). Pure TS:
+  anything React- or DOM-free that both apps need goes there, not here.
+- **`src/lib/`** — web framework/infra plumbing, no domain meaning (`cn`, error
+  toasts).
 - **`src/components/`** — app chrome (`Header`, `Footer`, `ThemeToggle`) + shadcn
   `ui/` primitives.
 - **`src/shared/`** — cross-feature hooks, services, and domain-specific
@@ -23,8 +26,8 @@ carries **domain meaning** — so it doesn't belong in `src/lib/` (pure infra) o
   clear).
   `stores/` holds zustand stores for **ephemeral client UI state only** (e.g. which dialog is
   open) — never per-user data, which would leak across requests during SSR (see ADR 0007).
-- Shared constants live in `constants/<area>.constant.ts`, e.g.
-  `constants/period.constant.ts`. Feature-owned constants use the same pattern
+- Cross-app constants live in `@budget/domain/constants/<area>.constant.ts`, e.g.
+  `@budget/domain/constants/period.constant`. Feature-owned constants use the same pattern
   inside the feature, e.g. `src/features/recurring/constants/recurring.constant.ts`.
 - Files inside `utils/` use `<area>.util.ts` naming, e.g.
   `string.util.ts` or `array.util.ts`. Use `lib/` instead for larger named

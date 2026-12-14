@@ -10,10 +10,10 @@ import { CashflowSummary } from '#/features/transactions/components/CashflowSumm
 import { RecentTransactions } from '#/features/transactions/components/RecentTransactions'
 import { RecentlyPosted } from '#/features/recurring/components/RecentlyPosted'
 import { CategoryCreateForm } from '#/features/categories/components/CategoryCreateForm'
-import { rangeSearchSchema } from '#/shared/schemas/transaction.schema'
-import { formatRangeLabel, searchToRange } from '#/shared/utils/range.util'
-import type { QuickAddFormValues } from '#/shared/schemas/transaction.schema'
-import type { Transaction } from '#/shared/types/transaction.type'
+import { rangeSearchSchema } from '@budget/domain/schemas/transaction.schema'
+import { formatRangeLabel, searchToRange } from '@budget/domain/utils/range.util'
+import type { QuickAddFormValues } from '@budget/domain/schemas/transaction.schema'
+import type { Transaction } from '@budget/domain/types/transaction.type'
 
 // Protected shell: the Cashflow summary (issue 05) plus quick-add + recent list
 // (issue 03). `?from=&to=` re-scopes the summary card and the list to a Range

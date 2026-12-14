@@ -4,9 +4,9 @@ import type {
   Category,
   CategoryCreate,
   CategoryUpdate,
-} from '#/shared/types/category.type.ts'
+} from '@budget/domain/types/category.type'
 import type { ICategoryRepository } from '#/data/categories/ICategoryRepository.ts'
-import type { Page } from '#/shared/types/page.type.ts'
+import type { Page } from '@budget/domain/types/page.type'
 
 const scope = { householdId: 'house-1', profileId: 'profile-1' }
 

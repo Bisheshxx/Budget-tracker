@@ -4,7 +4,7 @@ import type {
   AuthSession,
   Credentials,
   SignUpInput,
-} from '#/features/auth/types/auth.type.ts'
+} from '@budget/domain/types/auth.type'
 import type { IAuthRepository } from '#/data/auth/IAuthRepository.ts'
 
 const session: AuthSession = {

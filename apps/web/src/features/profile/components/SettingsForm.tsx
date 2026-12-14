@@ -6,12 +6,12 @@ import { useProfile } from '#/shared/hooks/use-profile'
 import { profileService } from '#/features/profile'
 import { CURRENCIES, onboardingSchema } from '#/features/profile/schema'
 import { PeriodStartField } from '#/shared/components/PeriodStartField'
-import { fromCents } from '#/lib/money'
+import { fromCents } from '@budget/domain/lib/money'
 import type {
   OnboardingFormValues,
   OnboardingInput,
 } from '#/features/profile/schema'
-import type { UserProfile } from '#/shared/types/user-profile.type'
+import type { UserProfile } from '@budget/domain/types/user-profile.type'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'

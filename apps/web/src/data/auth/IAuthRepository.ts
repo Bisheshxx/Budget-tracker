@@ -5,7 +5,7 @@ import type {
   OAuthStart,
   PasswordReset,
   SignUpInput,
-} from '#/features/auth/types/auth.type'
+} from '@budget/domain/types/auth.type'
 
 // The auth persistence port. Services depend on THIS, never on a backend SDK.
 // The implementation owns the session's tokens (the app never sees them) and

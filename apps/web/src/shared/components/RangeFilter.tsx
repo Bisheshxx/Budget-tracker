@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { CalendarIcon } from 'lucide-react'
-import { rangeSchema } from '#/shared/schemas/transaction.schema'
-import { formatRangeLabel } from '#/shared/utils/range.util'
-import type { Range } from '#/shared/utils/range.util'
-import { dateToYmd, ymdToDate } from '#/shared/lib/period'
+import { rangeSchema } from '@budget/domain/schemas/transaction.schema'
+import { formatRangeLabel } from '@budget/domain/utils/range.util'
+import type { Range } from '@budget/domain/utils/range.util'
+import { dateToYmd, ymdToDate } from '@budget/domain/lib/period'
 import { Button } from '#/components/ui/button'
 import { Calendar } from '#/components/ui/calendar'
 import {

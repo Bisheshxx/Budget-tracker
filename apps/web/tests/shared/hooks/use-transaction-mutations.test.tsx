@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { queryKeys } from '#/shared/lib/query-keys.ts'
 import { createQueryHarness } from '../../helpers/query-client.ts'
-import type { QuickAddInput } from '#/shared/schemas/transaction.schema.ts'
+import type { QuickAddInput } from '@budget/domain/schemas/transaction.schema'
 import { ledger, ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
 
 const { useLedger, create, update } = vi.hoisted(() => ({

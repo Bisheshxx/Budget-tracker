@@ -1,19 +1,19 @@
-import { parseOrThrow } from '#/shared/utils/validation.util'
+import { parseOrThrow } from '@budget/domain/utils/validation.util'
 import {
   createCategorySchema,
   updateCategorySchema,
-} from '#/shared/schemas/category.schema'
+} from '@budget/domain/schemas/category.schema'
 import type {
   CategoryCreateInput,
   CategoryUpdateInput,
-} from '#/shared/schemas/category.schema'
+} from '@budget/domain/schemas/category.schema'
 import type {
   Category,
   CategoryPageRequest,
-} from '#/shared/types/category.type'
-import type { LedgerScope } from '#/shared/types/household.type'
+} from '@budget/domain/types/category.type'
+import type { LedgerScope } from '@budget/domain/types/household.type'
 import type { ICategoryRepository } from '#/data/categories/ICategoryRepository'
-import type { Page } from '#/shared/types/page.type'
+import type { Page } from '@budget/domain/types/page.type'
 
 // Thin service over the category repository. Validates via the shared schema (the
 // backstop, not just the UI) and persists. Inject a fake ICategoryRepository in

@@ -9,7 +9,7 @@ import type {
   OAuthStart,
   PasswordReset,
   SignUpInput,
-} from '#/features/auth/types/auth.type'
+} from '@budget/domain/types/auth.type'
 
 // IAuthRepository against the .NET API (ADR 0013). Every call that returns
 // tokens hands them to the ApiSession, which owns storage, refresh and the

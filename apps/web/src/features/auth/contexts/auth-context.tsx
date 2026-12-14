@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { authService } from '#/features/auth'
-import { deviceTimeZone } from '#/shared/lib/period'
+import { deviceTimeZone } from '@budget/domain/lib/period'
 import type { ReactNode } from 'react'
 import type {
   AuthSession,
   Credentials,
   EmailLinkToken,
   PasswordReset,
-} from '#/features/auth/types/auth.type'
+} from '@budget/domain/types/auth.type'
 
 interface AuthContextValue {
   session: AuthSession | null

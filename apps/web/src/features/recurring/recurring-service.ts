@@ -1,24 +1,24 @@
-import { parseOrThrow } from '#/shared/utils/validation.util'
+import { parseOrThrow } from '@budget/domain/utils/validation.util'
 import { recurringSchema } from './schema'
-import { toCents } from '#/lib/money'
+import { toCents } from '@budget/domain/lib/money'
 import {
   addMonths,
   nthWeekdayOfMonth,
   parseYmd,
   todayYmd,
-} from '#/shared/lib/period'
+} from '@budget/domain/lib/period'
 import type { RecurringInput } from './schema'
 import type {
   MonthlyNth,
   MonthlyRule,
   RecurringOccurrence,
   RecurringTransaction,
-} from '#/features/recurring/types'
+} from '@budget/domain/types/recurring.type'
 import type {
   IRecurringTransactionRepository,
   RecentlyPostedItem,
 } from '#/data/recurring/IRecurringTransactionRepository'
-import type { LedgerScope } from '#/shared/types/household.type'
+import type { LedgerScope } from '@budget/domain/types/household.type'
 
 // This month's (or, if it's already passed, next month's) date for an
 // nth-weekday rule — the anchor a freshly created/edited template starts from.

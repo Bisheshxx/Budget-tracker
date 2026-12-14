@@ -1,7 +1,4 @@
-import type {
-  HouseholdPermissions,
-  HouseholdRole,
-} from '#/shared/types/household.type'
+import type { HouseholdPermissions, HouseholdRole } from './household.type'
 
 // Domain types owned by the households feature (members, invites, settings).
 // The Household itself is shared — see #/shared/types/household.type.

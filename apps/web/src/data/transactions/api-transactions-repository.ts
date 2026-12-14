@@ -8,8 +8,8 @@ import type {
   TransactionCreate,
   TransactionPageParams,
   TransactionUpdate,
-} from '#/shared/types/transaction.type'
-import type { Page } from '#/shared/types/page.type'
+} from '@budget/domain/types/transaction.type'
+import type { Page } from '@budget/domain/types/page.type'
 
 type TransactionResponse = components['schemas']['TransactionResponse']
 

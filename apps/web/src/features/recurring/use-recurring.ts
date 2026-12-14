@@ -7,13 +7,13 @@ import {
 import { recurringService } from '#/features/recurring'
 import { invalidateTransactionViews, queryKeys } from '#/shared/lib/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
-import { resolvePeriod } from '#/shared/lib/period'
+import { resolvePeriod } from '@budget/domain/lib/period'
 import type { RecentlyPostedItem } from '#/data/recurring/IRecurringTransactionRepository'
 import type { RecurringInput } from './schema'
 import type {
   RecurringOccurrence,
   RecurringTransaction,
-} from '#/features/recurring/types'
+} from '@budget/domain/types/recurring.type'
 
 const recurringQueryOptions = (householdId: string) =>
   queryOptions({

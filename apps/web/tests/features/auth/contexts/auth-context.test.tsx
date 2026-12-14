@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { createElement } from 'react'
 import type { ReactNode } from 'react'
-import type { AuthSession } from '#/features/auth/types/auth.type.ts'
-import { deviceTimeZone } from '#/shared/lib/period.ts'
+import type { AuthSession } from '@budget/domain/types/auth.type'
+import { deviceTimeZone } from '@budget/domain/lib/period'
 
 // Mock the auth composition root so the provider is exercised against a fake
 // service — no repository, no backend.

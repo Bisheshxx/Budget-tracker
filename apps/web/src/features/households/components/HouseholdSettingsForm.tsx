@@ -12,10 +12,10 @@ import {
   listTimeZones,
   timeZoneLabel,
 } from '#/features/households/utils/time-zone.util'
-import { CURRENCIES } from '#/shared/constants/currency.constant'
-import { deviceTimeZone } from '#/shared/lib/period'
+import { CURRENCIES } from '@budget/domain/constants/currency.constant'
+import { deviceTimeZone } from '@budget/domain/lib/period'
 import { getErrorMessage } from '#/lib/errors'
-import type { Household } from '#/shared/types/household.type'
+import type { Household } from '@budget/domain/types/household.type'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'
 import { PeriodStartField } from '#/shared/components/PeriodStartField'
 import { Button } from '#/components/ui/button'

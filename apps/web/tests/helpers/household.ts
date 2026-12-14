@@ -3,8 +3,8 @@ import type { IHouseholdRepository } from '#/data/households/IHouseholdRepositor
 import type {
   Household,
   HouseholdPermissions,
-} from '#/shared/types/household.type.ts'
-import type { HouseholdMember } from '#/features/households/types/household.type.ts'
+} from '@budget/domain/types/household.type'
+import type { HouseholdMember } from '@budget/domain/types/household-member.type'
 
 // Fixtures for Household tests. The permissions match the database defaults.
 export const defaultPermissions: HouseholdPermissions = {

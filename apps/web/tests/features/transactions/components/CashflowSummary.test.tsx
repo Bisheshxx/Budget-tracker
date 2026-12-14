@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import type { PeriodSummary } from '#/shared/types/transaction.type.ts'
-import type { Category } from '#/shared/types/category.type.ts'
+import type { PeriodSummary } from '@budget/domain/types/transaction.type'
+import type { Category } from '@budget/domain/types/category.type'
 import { ledgerLoaded, ledgerPending } from '../../../helpers/ledger.ts'
 
 // Mock the three hooks the component reads so it renders in isolation — no
@@ -22,7 +22,7 @@ vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }))
 
 const { CashflowSummary } =
   await import('#/features/transactions/components/CashflowSummary.tsx')
-const { formatRangeLabel } = await import('#/shared/utils/range.util.ts')
+const { formatRangeLabel } = await import('@budget/domain/utils/range.util')
 
 const food: Category = {
   id: 'food',

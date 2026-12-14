@@ -1,7 +1,7 @@
 import { num } from './api-wire'
 import { networkError, problemToDataError } from './api-error'
 import type { components } from './schema'
-import type { AuthSession } from '#/features/auth/types/auth.type'
+import type { AuthSession } from '@budget/domain/types/auth.type'
 
 // The browser's API session (ADR 0013): the access token lives in memory only,
 // the refresh token in localStorage so a reload keeps the session. No cookies.

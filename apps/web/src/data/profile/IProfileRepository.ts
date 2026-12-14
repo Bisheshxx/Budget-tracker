@@ -1,7 +1,7 @@
 import type {
   ProfileUpdate,
   UserProfile,
-} from '#/shared/types/user-profile.type'
+} from '@budget/domain/types/user-profile.type'
 
 // The profile persistence port. The profile is always the signed-in user's
 // own: the backend takes who that is from the token, so nothing here names a

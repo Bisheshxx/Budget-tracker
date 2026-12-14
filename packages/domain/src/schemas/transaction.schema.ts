@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { fromCents } from '#/lib/money'
-import { TRANSACTION_TYPES } from '#/shared/constants/transactions.constant'
-import type { Transaction } from '#/shared/types/transaction.type'
+import { fromCents } from '../lib/money'
+import { TRANSACTION_TYPES } from '../constants/transactions.constant'
+import type { Transaction } from '../types/transaction.type'
 
 // Single source of truth for the quick-add form. Used by the form (via
 // @hookform/resolvers' zodResolver) AND by TransactionService as a backstop, so

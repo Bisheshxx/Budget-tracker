@@ -1,8 +1,8 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { useCategoryLookup } from '#/shared/hooks/use-category-lookup'
-import { formatMoney } from '#/lib/money'
+import { formatMoney } from '@budget/domain/lib/money'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
-import type { CategorySpend } from '#/shared/types/transaction.type'
+import type { CategorySpend } from '@budget/domain/types/transaction.type'
 
 // Spend-by-category for the current Period as a donut. Each slice is colored by
 // the category's own stored colorHex (runtime data from the DB, not a source

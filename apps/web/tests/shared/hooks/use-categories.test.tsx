@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { CATEGORY_PAGE_SIZE } from '#/shared/constants/categories.constant.ts'
+import { CATEGORY_PAGE_SIZE } from '@budget/domain/constants/categories.constant'
 import { queryKeys } from '#/shared/lib/query-keys.ts'
 import { createQueryHarness } from '../../helpers/query-client.ts'
-import type { Category } from '#/shared/types/category.type.ts'
+import type { Category } from '@budget/domain/types/category.type'
 import { ledger, ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
 
 const { useLedger, service } = vi.hoisted(() => ({

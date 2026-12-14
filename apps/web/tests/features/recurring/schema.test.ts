@@ -4,7 +4,7 @@ import {
   recurringSchema,
   recurringToFormValues,
 } from '#/features/recurring/schema.ts'
-import type { RecurringTransaction } from '#/features/recurring/types.ts'
+import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 
 const valid = {
   name: 'Rent',

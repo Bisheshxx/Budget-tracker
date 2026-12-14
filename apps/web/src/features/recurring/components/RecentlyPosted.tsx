@@ -20,7 +20,7 @@ import {
   CardTitle,
 } from '#/components/ui/card'
 import type { RecentlyPostedItem } from '#/data/recurring/IRecurringTransactionRepository'
-import type { Transaction } from '#/shared/types/transaction.type'
+import type { Transaction } from '@budget/domain/types/transaction.type'
 
 // Dashboard "Recently posted" card: recurring occurrences the server has
 // auto-posted this Period. Nothing needs confirming — this is purely

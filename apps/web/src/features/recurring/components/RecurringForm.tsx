@@ -16,7 +16,7 @@ import type {
   RecurringFormValues,
   RecurringInput,
 } from '#/features/recurring/schema'
-import type { RecurringTransaction } from '#/features/recurring/types'
+import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 import { useCategories } from '#/shared/hooks/use-categories'
 import { CategoryIcon } from '#/shared/components/CategoryIcon'
 import { MoneyAmountField } from '#/shared/components/MoneyAmountField'

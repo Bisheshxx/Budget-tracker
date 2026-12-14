@@ -51,7 +51,7 @@ A second problem is service wiring. Today each feature's `index.ts` builds a mod
   - Store builds are manual or tag-triggered (`mobile-vX.Y.Z`). The apps are versioned independently.
 - **Phases.** Each is its own commit or PR, with web green at the end of each: 0. This ADR.
   1. Workspace shell: `git mv` the app into `apps/web`, add root scripts through Turborepo, fix config paths. Zero import changes. **Done.**
-  2. `config` + `domain`: codemod about 40% of the roughly 440 changed import lines.
+  2. `config` + `domain`: codemod about 40% of the roughly 440 changed import lines. **Done.** Feature type modules moved too (the `api` ports depend on them); `CATEGORY_ICON_NAMES` moved from the web `CategoryIcon` into `domain`, with the registry typed against it.
   3. `api` + `Platform`, plus `apps/web/src/platform/web-platform.ts`: about 14%.
   4. `ledger` + `ServicesProvider`, one feature per commit, smallest (categories) first: about 46%.
   5. `tokens`.

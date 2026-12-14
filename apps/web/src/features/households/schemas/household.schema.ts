@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { CURRENCIES } from '#/shared/constants/currency.constant'
+import { CURRENCIES } from '@budget/domain/constants/currency.constant'
 import {
   MAX_START_DAY,
   MIN_START_DAY,
-} from '#/shared/constants/period.constant'
+} from '@budget/domain/constants/period.constant'
 import { isKnownTimeZone } from '#/features/households/utils/time-zone.util'
 
 const PERIOD_DAY_MESSAGE = `Day must be between ${MIN_START_DAY} and ${MAX_START_DAY}`

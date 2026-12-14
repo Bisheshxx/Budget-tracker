@@ -2,8 +2,8 @@ import { createContext, createElement, useContext, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { useHouseholds } from '#/shared/hooks/use-households'
 import { useProfile } from '#/shared/hooks/use-profile'
-import { deviceTimeZone, todayInZone } from '#/shared/lib/period'
-import type { Ledger } from '#/shared/types/household.type'
+import { deviceTimeZone, todayInZone } from '@budget/domain/lib/period'
+import type { Ledger } from '@budget/domain/types/household.type'
 
 interface LedgerResult {
   /** The active Household's scope and settings, or null until it has loaded. */

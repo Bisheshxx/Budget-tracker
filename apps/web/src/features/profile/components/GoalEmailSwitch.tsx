@@ -3,7 +3,7 @@ import { profileService } from '#/features/profile'
 import { useProfile } from '#/shared/hooks/use-profile'
 import { Label } from '#/components/ui/label'
 import { Switch } from '#/components/ui/switch'
-import type { UserProfile } from '#/shared/types/user-profile.type'
+import type { UserProfile } from '@budget/domain/types/user-profile.type'
 
 // The opt-in Goals email (docs/adr/0015): when on, the server emails once per
 // met goal, about an hour after its window ends. Saved as soon as it is

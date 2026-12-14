@@ -1,13 +1,13 @@
 import { z } from 'zod'
-import { fromCents } from '#/lib/money'
-import { ordinal } from '#/shared/utils/ordinal.util'
+import { fromCents } from '@budget/domain/lib/money'
+import { ordinal } from '@budget/domain/utils/ordinal.util'
 import {
   MONTHLY_NTH_VALUES,
   MONTHLY_RULE_TYPES,
   RECURRING_FREQUENCIES,
   RECURRING_KINDS,
 } from './constants/recurring.constant'
-import type { MonthlyNth, RecurringTransaction } from './types'
+import type { MonthlyNth, RecurringTransaction } from '@budget/domain/types/recurring.type'
 
 // Single source of truth for the Recurring Transaction form. Used by the form
 // (via @hookform/resolvers' zodResolver) AND by RecurringService as a backstop,

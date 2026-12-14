@@ -1,0 +1,57 @@
+export const CATEGORY_PAGE_SIZE = 20
+
+// Curated swatch palette offered when creating a category. These are category
+// data values persisted to `categories.color_hex` (chosen per category), not UI
+// theme tokens, so the apps' no-raw-hex design-token rule does not apply.
+export const CATEGORY_COLORS = [
+  '#888780',
+  '#378ADD',
+  '#639922',
+  '#BA7517',
+  '#D4537E',
+  '#7F77DD',
+  '#2BB3A3',
+  '#E0533D',
+  '#C9A227',
+  '#5A6ACF',
+] as const
+
+export const DEFAULT_CATEGORY_COLOR = CATEGORY_COLORS[0]
+
+// The icons a category may use, stored on it by key (e.g. 'home'). Each app
+// maps the key to its own icon component (web: CategoryIcon's lucide
+// registry, typed against this list so the two can't drift). The first entry
+// is the default for a new category.
+export const CATEGORY_ICON_NAMES = [
+  'home',
+  'utensils',
+  'shopping-cart',
+  'coffee',
+  'car',
+  'bus',
+  'plane',
+  'cat',
+  'heart',
+  'stethoscope',
+  'dumbbell',
+  'tv',
+  'music',
+  'book-open',
+  'gift',
+  'briefcase',
+  'banknote',
+  'piggy-bank',
+  'wallet',
+  'zap',
+  'wifi',
+  'smartphone',
+  'wrench',
+  'tag',
+] as const
+
+export type CategoryIconName = (typeof CATEGORY_ICON_NAMES)[number]
+
+export const isCategoryIconName = (
+  name: string | null | undefined,
+): name is CategoryIconName =>
+  name != null && (CATEGORY_ICON_NAMES as readonly string[]).includes(name)

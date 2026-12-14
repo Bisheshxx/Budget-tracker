@@ -2,8 +2,8 @@
 // day dividers on the Dashboard. No React, no I/O. Kept separate from the
 // component so the grouping logic is unit-testable on its own.
 
-import { addDays, parseYmd } from '#/shared/lib/period'
-import type { Transaction } from '#/shared/types/transaction.type'
+import { addDays, parseYmd } from '@budget/domain/lib/period'
+import type { Transaction } from '@budget/domain/types/transaction.type'
 
 // One calendar day's worth of transactions, with that day's net (income −
 // expenses) precomputed for the divider header.

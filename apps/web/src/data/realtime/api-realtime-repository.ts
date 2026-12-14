@@ -5,7 +5,7 @@ import type { IRealtimeRepository } from './IRealtimeRepository'
 import type {
   HouseholdChange,
   HouseholdResource,
-} from '#/shared/types/realtime.type'
+} from '@budget/domain/types/realtime.type'
 
 // IRealtimeRepository over the API's Server-Sent Events stream
 // (`GET /v1/households/{id}/events`, ADR 0013). The browser's EventSource

@@ -1,5 +1,5 @@
 import type { IOAuthConsentRepository } from '#/data/oauth/IOAuthConsentRepository'
-import type { OAuthAuthorizationDetails } from '#/features/auth/types/oauth-consent.type'
+import type { OAuthAuthorizationDetails } from '@budget/domain/types/oauth-consent.type'
 
 // The consent step of the API's OAuth server, for a client such as Claude
 // connecting over MCP. Deliberately thin: the authorization request's query

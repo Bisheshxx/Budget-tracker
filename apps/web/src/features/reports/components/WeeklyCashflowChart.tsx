@@ -8,9 +8,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { formatMoney, formatMoneyCompact } from '#/lib/money'
+import { formatMoney, formatMoneyCompact } from '@budget/domain/lib/money'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
-import type { WeekSlice } from '#/features/reports/types'
+import type { WeekSlice } from '@budget/domain/types/report.type'
 
 // Income vs. expenses for the current Period, sliced into its weeks (covers both
 // the "income vs expenses" chart and the "weekly spend" breakdown). Recharts

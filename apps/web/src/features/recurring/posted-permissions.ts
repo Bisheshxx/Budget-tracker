@@ -1,4 +1,4 @@
-import type { Household } from '#/shared/types/household.type'
+import type { Household } from '@budget/domain/types/household.type'
 
 // What the viewer may do with an auto-posted entry. The server posts them with
 // no author (`createdBy` null), so the "your own entry" rule never applies:

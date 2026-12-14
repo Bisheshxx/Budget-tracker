@@ -17,7 +17,7 @@ import {
   FormMessage,
 } from '#/components/ui/form'
 import type { NewPasswordInput } from '#/features/auth/schemas/auth.schema'
-import type { EmailLinkToken } from '#/features/auth/types/auth.type'
+import type { EmailLinkToken } from '@budget/domain/types/auth.type'
 
 const PASSWORD_FIELDS = [
   { name: 'newPassword', label: 'New password' },

@@ -8,8 +8,8 @@ import type {
   Goal,
   GoalCadence,
   GoalTerms,
-} from '#/features/goals/types'
-import type { Page } from '#/shared/types/page.type'
+} from '@budget/domain/types/goal.type'
+import type { Page } from '@budget/domain/types/page.type'
 
 type GoalResponse = components['schemas']['GoalResponse']
 

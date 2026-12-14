@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ordinal } from '#/shared/utils/ordinal.util.ts'
+import { ordinal } from '#/utils/ordinal.util.ts'
 
 describe('ordinal', () => {
   it.each([

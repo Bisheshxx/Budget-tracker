@@ -8,7 +8,7 @@ import {
   SelectMenuItem,
   SelectMenuTrigger,
 } from '#/components/ui/select-menu'
-import type { Category } from '#/shared/types/category.type'
+import type { Category } from '@budget/domain/types/category.type'
 
 // Radix Select disallows an empty-string item value, so Uncategorized uses a
 // sentinel internally and maps back to '' (→ null transaction.category_id).

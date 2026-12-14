@@ -8,9 +8,9 @@ import { CategorySpendChart } from '#/features/reports/components/CategorySpendC
 import { Button } from '#/components/ui/button'
 import { RangeFilter } from '#/shared/components/RangeFilter'
 import { ReportsContentSkeleton } from '#/shared/components/skeleton-loaders/ReportsSkeleton'
-import { rangeSearchSchema } from '#/shared/schemas/transaction.schema'
-import { searchToRange } from '#/shared/utils/range.util'
-import type { ReportView } from '#/features/reports/types'
+import { rangeSearchSchema } from '@budget/domain/schemas/transaction.schema'
+import { searchToRange } from '@budget/domain/utils/range.util'
+import type { ReportView } from '@budget/domain/types/report.type'
 
 // Reports surface (issue 07): Period Comparison (this Period vs. last, % and
 // amount, overall + per category), income-vs-expenses / category-spend charts,

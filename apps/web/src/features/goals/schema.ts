@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { toCents } from '#/lib/money'
+import { toCents } from '@budget/domain/lib/money'
 import { GOAL_REWARD_NAME_MAX } from '#/features/goals/constants/goals.constant'
 
 // Single source of truth for a Goal's terms: the goal form's resolver and

@@ -1,5 +1,5 @@
-import { todayYmd } from '#/shared/lib/period.ts'
-import type { Ledger } from '#/shared/types/household.type.ts'
+import { todayYmd } from '@budget/domain/lib/period'
+import type { Ledger } from '@budget/domain/types/household.type'
 
 // Stand-ins for what `useLedger` returns, for hook and component tests that
 // mock it. The Household id and the profile id are deliberately different so a

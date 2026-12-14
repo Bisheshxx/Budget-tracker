@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createElement } from 'react'
-import { resolvePeriod, todayYmd } from '#/shared/lib/period.ts'
+import { resolvePeriod, todayYmd } from '@budget/domain/lib/period'
 import type { ReactNode } from 'react'
-import type { Transaction } from '#/shared/types/transaction.type.ts'
+import type { Transaction } from '@budget/domain/types/transaction.type'
 import { ledgerLoaded, ledgerPending } from '../../../helpers/ledger.ts'
 
 // Mock the ledger hook and the service singleton so the hook is exercised

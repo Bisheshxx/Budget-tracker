@@ -12,7 +12,7 @@ import { useDialog } from '#/shared/hooks/use-dialog'
 import { DIALOG } from '#/shared/stores/ui-store'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import { Skeleton } from '#/components/ui/skeleton'
-import type { Goal } from '#/features/goals/types'
+import type { Goal } from '@budget/domain/types/goal.type'
 
 // Goals (docs/adr/0015): the three current windows and every past goal. Goals
 // are the user's own and always measure the Personal household, so this page

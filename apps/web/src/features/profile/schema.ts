@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CURRENCIES } from '#/shared/constants/currency.constant'
+import { CURRENCIES } from '@budget/domain/constants/currency.constant'
 
 // Single source of truth for Onboarding input. Used by the onboarding form (via
 // @hookform/resolvers' zodResolver) AND by ProfileService as a backstop, so the

@@ -5,15 +5,15 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { transactionService } from '#/features/transactions'
-import { TRANSACTION_PAGE_SIZE } from '#/shared/constants/transactions.constant'
+import { TRANSACTION_PAGE_SIZE } from '@budget/domain/constants/transactions.constant'
 import { invalidateTransactionViews, queryKeys } from '#/shared/lib/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
-import { daysIntoPeriod, resolvePeriod } from '#/shared/lib/period'
-import type { PeriodRange } from '#/shared/lib/period'
+import { daysIntoPeriod, resolvePeriod } from '@budget/domain/lib/period'
+import type { PeriodRange } from '@budget/domain/lib/period'
 import type {
   PeriodSummary,
   Transaction,
-} from '#/shared/types/transaction.type'
+} from '@budget/domain/types/transaction.type'
 
 interface InfiniteTransactionsResult {
   transactions: Transaction[]

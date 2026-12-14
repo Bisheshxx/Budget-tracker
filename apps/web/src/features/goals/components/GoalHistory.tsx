@@ -5,7 +5,7 @@ import { useInfiniteScrollSentinel } from '#/shared/hooks/use-infinite-scroll-se
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Skeleton } from '#/components/ui/skeleton'
-import type { Goal, GoalStatus } from '#/features/goals/types'
+import type { Goal, GoalStatus } from '@budget/domain/types/goal.type'
 
 const STATUS: Record<
   GoalStatus,

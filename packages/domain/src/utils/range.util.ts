@@ -4,8 +4,8 @@
 // Shared across the transactions (Dashboard Cashflow/Recent list) and reports
 // features — promoted here per ADR 0003 once reports became a second consumer.
 
-import { addDays, parseYmd } from '#/shared/lib/period'
-import type { PeriodRange } from '#/shared/lib/period'
+import { addDays, parseYmd } from '../lib/period'
+import type { PeriodRange } from '../lib/period'
 
 // An inclusive from/to span as the UI and URL carry it.
 export interface Range {

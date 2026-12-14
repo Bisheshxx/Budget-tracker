@@ -1,4 +1,4 @@
-import type { GoalCadence } from '#/features/goals/types'
+import type { GoalCadence } from '@budget/domain/types/goal.type'
 
 export const GOAL_CADENCE_LABELS: Record<GoalCadence, string> = {
   monthly: 'Monthly',

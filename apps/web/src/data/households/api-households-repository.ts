@@ -7,14 +7,14 @@ import type {
   Household,
   HouseholdRole,
   NewHousehold,
-} from '#/shared/types/household.type'
+} from '@budget/domain/types/household.type'
 import type {
   CreatedInvite,
   HouseholdMember,
   HouseholdSettings,
   InvitePreview,
   PendingInvite,
-} from '#/features/households/types/household.type'
+} from '@budget/domain/types/household-member.type'
 
 type HouseholdResponse = components['schemas']['HouseholdResponse']
 type MemberResponse = components['schemas']['HouseholdMemberResponse']

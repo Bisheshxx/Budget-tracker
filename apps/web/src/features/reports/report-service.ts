@@ -5,10 +5,10 @@ import {
   resolveCalendarMonth,
   resolveCalendarWeek,
   resolvePeriod,
-} from '#/shared/lib/period'
-import type { PeriodRange } from '#/shared/lib/period'
+} from '@budget/domain/lib/period'
+import type { PeriodRange } from '@budget/domain/lib/period'
 import type { IReportRepository } from '#/data/reports/IReportRepository'
-import type { PeriodReport, ReportView } from './types'
+import type { PeriodReport, ReportView } from '@budget/domain/types/report.type'
 
 // Thin service over the report repository. Its only job is to turn the user's
 // "today + Period start day" into the two Period ranges the comparison needs

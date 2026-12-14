@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { HouseholdResource } from '#/shared/types/realtime.type'
+import type { HouseholdResource } from '@budget/domain/types/realtime.type'
 
 // Query Key Factory: the single definition of every TanStack Query cache key in
 // the app. Hooks build keys here instead of writing array literals, so a query

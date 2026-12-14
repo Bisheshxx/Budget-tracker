@@ -1,0 +1,12 @@
+{
+  "name": "@budget/config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./eslint": "./eslint.base.js"
+  },
+  "peerDependencies": {
+    "@tanstack/eslint-config": "*"
+  }
+}

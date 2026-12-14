@@ -1,5 +1,5 @@
-import { parseOrThrow } from '#/shared/utils/validation.util'
-import { toCents } from '#/lib/money'
+import { parseOrThrow } from '@budget/domain/utils/validation.util'
+import { toCents } from '@budget/domain/lib/money'
 import { goalTermsSchema } from '#/features/goals/schema'
 import { GOAL_CELEBRATION_BATCH } from '#/features/goals/constants/goals.constant'
 import type { GoalTermsInput } from '#/features/goals/schema'
@@ -8,8 +8,8 @@ import type {
   Goal,
   GoalCadence,
   GoalTerms,
-} from '#/features/goals/types'
-import type { Page } from '#/shared/types/page.type'
+} from '@budget/domain/types/goal.type'
+import type { Page } from '@budget/domain/types/page.type'
 import type { IGoalRepository } from '#/data/goals/IGoalRepository'
 
 function toTerms(input: GoalTermsInput): GoalTerms {

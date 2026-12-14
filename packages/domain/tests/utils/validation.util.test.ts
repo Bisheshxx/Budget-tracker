@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { parseOrThrow } from '#/shared/utils/validation.util.ts'
+import { parseOrThrow } from '#/utils/validation.util.ts'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Name is required'),

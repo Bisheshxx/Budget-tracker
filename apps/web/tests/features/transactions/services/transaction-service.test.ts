@@ -5,10 +5,10 @@ import type {
   TransactionCreate,
   TransactionPageParams,
   TransactionUpdate,
-} from '#/shared/types/transaction.type.ts'
+} from '@budget/domain/types/transaction.type'
 import type { ITransactionRepository } from '#/data/transactions/ITransactionRepository.ts'
-import type { Page } from '#/shared/types/page.type.ts'
-import type { QuickAddInput } from '#/shared/schemas/transaction.schema.ts'
+import type { Page } from '@budget/domain/types/page.type'
+import type { QuickAddInput } from '@budget/domain/schemas/transaction.schema'
 
 const scope = { householdId: 'house-1', profileId: 'profile-1' }
 // The row being edited, as it was read.

@@ -3,8 +3,8 @@ import type {
   Goal,
   GoalCadence,
   GoalTerms,
-} from '#/features/goals/types'
-import type { Page } from '#/shared/types/page.type'
+} from '@budget/domain/types/goal.type'
+import type { Page } from '@budget/domain/types/page.type'
 
 // The Goals persistence port. Goals are the signed-in user's own (the backend
 // takes who from the token) and never name a Household: they always measure

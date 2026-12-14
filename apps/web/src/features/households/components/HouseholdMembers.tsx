@@ -5,8 +5,8 @@ import {
   useHouseholdMembers,
   useMembershipMutations,
 } from '#/features/households/hooks/use-household-members'
-import type { HouseholdMember } from '#/features/households/types/household.type'
-import type { Household } from '#/shared/types/household.type'
+import type { HouseholdMember } from '@budget/domain/types/household-member.type'
+import type { Household } from '@budget/domain/types/household.type'
 import { notifyError } from '#/lib/errors'
 import { Dialog } from '#/shared/components/Dialog'
 import { UserAvatar } from '#/shared/components/UserAvatar'

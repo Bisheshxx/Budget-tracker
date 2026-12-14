@@ -7,10 +7,10 @@ import {
   getPeriodKey,
   resolveCalendarMonth,
   resolveCalendarWeek,
-} from '#/shared/lib/period'
-import { rangeToBounds } from '#/shared/utils/range.util'
-import type { Range } from '#/shared/utils/range.util'
-import type { PeriodReport, ReportView } from './types'
+} from '@budget/domain/lib/period'
+import { rangeToBounds } from '@budget/domain/utils/range.util'
+import type { Range } from '@budget/domain/utils/range.util'
+import type { PeriodReport, ReportView } from '@budget/domain/types/report.type'
 
 interface ReportsResult {
   report: PeriodReport | null

@@ -7,7 +7,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
-import type * as Period from '#/shared/lib/period.ts'
+import type * as Period from '@budget/domain/lib/period'
 
 const { useProfile, mutateAsync } = vi.hoisted(() => ({
   useProfile: vi.fn(),
@@ -19,7 +19,7 @@ vi.mock('#/features/households/hooks/use-create-household', () => ({
   useCreateHousehold: () => ({ mutateAsync }),
 }))
 // Pin the device zone so the default does not depend on the test machine.
-vi.mock('#/shared/lib/period', async (importOriginal) => ({
+vi.mock('@budget/domain/lib/period', async (importOriginal) => ({
   ...(await importOriginal<typeof Period>()),
   deviceTimeZone: () => 'Pacific/Auckland',
 }))

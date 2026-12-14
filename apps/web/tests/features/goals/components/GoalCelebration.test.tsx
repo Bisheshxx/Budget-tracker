@@ -10,7 +10,7 @@ import {
 import { createQueryHarness } from '../../../helpers/query-client.ts'
 import { goal } from '../../../helpers/goal.ts'
 import { useUiStore } from '#/shared/stores/ui-store.ts'
-import type { Goal } from '#/features/goals/types.ts'
+import type { Goal } from '@budget/domain/types/goal.type'
 
 const { listPendingCelebrations, markCelebrated } = vi.hoisted(() => ({
   listPendingCelebrations: vi.fn(),

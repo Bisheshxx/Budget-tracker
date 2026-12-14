@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { RangeFilter } from '#/shared/components/RangeFilter.tsx'
-import { formatRangeLabel } from '#/shared/utils/range.util.ts'
+import { formatRangeLabel } from '@budget/domain/utils/range.util'
 
 // Radix's popover positioning (floating-ui) needs ResizeObserver, which jsdom
 // doesn't provide.

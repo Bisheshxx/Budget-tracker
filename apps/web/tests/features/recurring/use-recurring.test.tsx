@@ -2,10 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { queryKeys } from '#/shared/lib/query-keys.ts'
-import { resolvePeriod, todayYmd } from '#/shared/lib/period.ts'
+import { resolvePeriod, todayYmd } from '@budget/domain/lib/period'
 import { createQueryHarness } from '../../helpers/query-client.ts'
 import type { RecurringInput } from '#/features/recurring/schema.ts'
-import type { RecurringOccurrence } from '#/features/recurring/types.ts'
+import type { RecurringOccurrence } from '@budget/domain/types/recurring.type'
 import { ledger, ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
 
 const { useLedger, service } = vi.hoisted(() => ({

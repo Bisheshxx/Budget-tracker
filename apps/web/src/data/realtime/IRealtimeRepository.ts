@@ -1,4 +1,4 @@
-import type { HouseholdChange } from '#/shared/types/realtime.type'
+import type { HouseholdChange } from '@budget/domain/types/realtime.type'
 
 export interface IRealtimeRepository {
   /**

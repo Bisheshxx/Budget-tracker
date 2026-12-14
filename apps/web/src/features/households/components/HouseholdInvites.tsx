@@ -6,7 +6,7 @@ import {
   formatMomentDate,
   inviteUrl,
 } from '#/features/households/utils/invite.util'
-import type { CreatedInvite } from '#/features/households/types/household.type'
+import type { CreatedInvite } from '@budget/domain/types/household-member.type'
 import { notifyError } from '#/lib/errors'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { API, createTestApi, tokens } from '../../helpers/api.ts'
 import { ApiRealtimeRepository } from '#/data/realtime/api-realtime-repository.ts'
-import type { HouseholdChange } from '#/shared/types/realtime.type.ts'
+import type { HouseholdChange } from '@budget/domain/types/realtime.type'
 
 const encoder = new TextEncoder()
 

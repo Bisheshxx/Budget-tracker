@@ -1,20 +1,10 @@
 //  @ts-check
 
-import { tanstackConfig } from '@tanstack/eslint-config'
+import { baseConfig } from '@budget/config/eslint'
 import boundaries from 'eslint-plugin-boundaries'
 
 export default [
-  ...tanstackConfig,
-  {
-    rules: {
-      'import/no-cycle': 'off',
-      'import/order': 'off',
-      'sort-imports': 'off',
-      '@typescript-eslint/array-type': 'off',
-      '@typescript-eslint/require-await': 'off',
-      'pnpm/json-enforce-catalog': 'off',
-    },
-  },
+  ...baseConfig,
   {
     // Design system guard: components must take color from the semantic theme
     // tokens in src/styles.css (e.g. bg-primary, text-muted-foreground,
@@ -55,17 +45,13 @@ export default [
     // (`app`) may import anything. Two carve-outs (checked before the catch-all
     // `feature` pattern) model the app's existing "this is the public surface"
     // conventions rather than inventing a new one: `feature-public` is a
-    // feature's index.ts barrel (its composition root, ADR-0002) plus its domain
-    // type leaf module (ADR-0004 — every data/<feature> port already imports
-    // these); `auth-context` is auth's context specifically, the one
-    // non-type, non-barrel module CLAUDE.md's own example already treats as
+    // feature's index.ts barrel (its composition root, ADR-0002; domain types
+    // now live in @budget/domain, ADR-0016); `auth-context` is auth's context
+    // specifically, the one non-barrel module CLAUDE.md's own example treats as
     // consumable app-wide. This is what forced the categories/profile/
     // transactions promotions to src/shared/ — see docs/adr/0009.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: [
-      'src/routeTree.gen.ts',
-      'src/vite-env.d.ts',
-    ],
+    ignores: ['src/routeTree.gen.ts', 'src/vite-env.d.ts'],
     plugins: { boundaries },
     settings: {
       'import/resolver': { typescript: { project: './tsconfig.json' } },
@@ -75,11 +61,7 @@ export default [
           type: 'feature-public',
           mode: 'full',
           capture: ['featureName'],
-          pattern: [
-            'src/features/*/index.ts',
-            'src/features/*/types.ts',
-            'src/features/*/types/**/*',
-          ],
+          pattern: ['src/features/*/index.ts'],
         },
         {
           type: 'auth-context',

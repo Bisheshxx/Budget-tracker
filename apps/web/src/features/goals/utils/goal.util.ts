@@ -1,11 +1,11 @@
-import { addDays } from '#/shared/lib/period'
-import { formatRangeLabel } from '#/shared/utils/range.util'
-import { fromCents } from '#/lib/money'
+import { addDays } from '@budget/domain/lib/period'
+import { formatRangeLabel } from '@budget/domain/utils/range.util'
+import { fromCents } from '@budget/domain/lib/money'
 import type {
   CurrentGoalWindow,
   Goal,
   GoalCadence,
-} from '#/features/goals/types'
+} from '@budget/domain/types/goal.type'
 import type { GoalTermsFormValues } from '#/features/goals/schema'
 
 // Pure helpers for Goals (docs/adr/0015): no React, no I/O.

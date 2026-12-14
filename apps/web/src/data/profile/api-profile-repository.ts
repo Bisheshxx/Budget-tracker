@@ -7,7 +7,7 @@ import type { IProfileRepository } from './IProfileRepository'
 import type {
   ProfileUpdate,
   UserProfile,
-} from '#/shared/types/user-profile.type'
+} from '@budget/domain/types/user-profile.type'
 
 type ProfileResponse = components['schemas']['UserProfileResponse']
 

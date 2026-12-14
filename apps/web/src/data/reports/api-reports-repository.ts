@@ -3,8 +3,8 @@ import { unwrap } from '../api/api-error'
 import type { ApiClient } from '../api/api-client'
 import type { components } from '../api/schema'
 import type { IReportRepository } from './IReportRepository'
-import type { PeriodRange } from '#/shared/lib/period'
-import type { Delta, PeriodReport } from '#/features/reports/types'
+import type { PeriodRange } from '@budget/domain/lib/period'
+import type { Delta, PeriodReport } from '@budget/domain/types/report.type'
 
 type DeltaResponse = components['schemas']['Delta']
 

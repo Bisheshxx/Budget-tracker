@@ -3,7 +3,7 @@ import { CategoryChip } from '#/shared/components/CategoryChip'
 import { Money } from '#/shared/components/Money'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import { DeltaDisplay } from './DeltaDisplay'
-import type { CategoryDelta, PeriodComparison } from '#/features/reports/types'
+import type { CategoryDelta, PeriodComparison } from '@budget/domain/types/report.type'
 
 // Comparison for the selected reporting window vs. the previous matching
 // window. Overall income, expenses, and remaining from income are shown as both an amount and a percentage change, then a

@@ -1,5 +1,5 @@
-import type { PeriodRange } from '#/shared/lib/period'
-import type { PeriodReport } from '#/features/reports/types'
+import type { PeriodRange } from '@budget/domain/lib/period'
+import type { PeriodReport } from '@budget/domain/types/report.type'
 
 // The Reports data port. Unlike the other repositories it returns a *computed*
 // result, not raw rows: `getPeriodReport` answers with the full Period Comparison,

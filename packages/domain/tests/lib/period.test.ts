@@ -14,7 +14,7 @@ import {
   todayInZone,
   todayYmd,
   ymdToDate,
-} from '#/shared/lib/period.ts'
+} from '#/lib/period.ts'
 
 describe('period', () => {
   describe('resolvePeriod', () => {

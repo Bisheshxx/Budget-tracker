@@ -14,7 +14,7 @@ import type {
   CurrentGoalWindow,
   Goal,
   GoalCadence,
-} from '#/features/goals/types'
+} from '@budget/domain/types/goal.type'
 
 // Goals are the user's own, not the active Household's (docs/adr/0015), so
 // their keys are scoped by profile and nothing here reads useLedger: switching

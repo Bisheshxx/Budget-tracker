@@ -8,8 +8,8 @@ import {
   groupByDay,
   formatDayLabel,
 } from '#/features/transactions/utils/group-by-day.util'
-import { rangeToHookBounds } from '#/shared/utils/range.util'
-import type { Range } from '#/shared/utils/range.util'
+import { rangeToHookBounds } from '@budget/domain/utils/range.util'
+import type { Range } from '@budget/domain/utils/range.util'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import { useCategoryLookup } from '#/shared/hooks/use-category-lookup'
 import { useEntryAuthors } from '#/shared/hooks/use-entry-authors'
@@ -23,8 +23,8 @@ import { Button } from '#/components/ui/button'
 import { Badge } from '#/components/ui/badge'
 import { SimpleTooltip } from '#/components/ui/tooltip'
 import { TransactionsListSkeleton } from '#/shared/components/skeleton-loaders/DashboardSkeleton'
-import type { Transaction } from '#/shared/types/transaction.type'
-import type { Category } from '#/shared/types/category.type'
+import type { Transaction } from '@budget/domain/types/transaction.type'
+import type { Category } from '@budget/domain/types/category.type'
 
 // The Dashboard transaction list: keyset-paginated infinite scroll, segmented
 // into per-day groups with a divider per calendar day (date label + that day's

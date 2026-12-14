@@ -11,8 +11,8 @@ import {
   listTimeZones,
   timeZoneLabel,
 } from '#/features/households/utils/time-zone.util'
-import { CURRENCIES } from '#/shared/constants/currency.constant'
-import { deviceTimeZone } from '#/shared/lib/period'
+import { CURRENCIES } from '@budget/domain/constants/currency.constant'
+import { deviceTimeZone } from '@budget/domain/lib/period'
 import { useProfile } from '#/shared/hooks/use-profile'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'
 import { PeriodStartField } from '#/shared/components/PeriodStartField'

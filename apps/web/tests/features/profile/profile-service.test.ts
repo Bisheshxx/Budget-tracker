@@ -3,7 +3,7 @@ import { ProfileService } from '#/features/profile/profile-service.ts'
 import type {
   ProfileUpdate,
   UserProfile,
-} from '#/shared/types/user-profile.type.ts'
+} from '@budget/domain/types/user-profile.type'
 import type { IProfileRepository } from '#/data/profile/IProfileRepository.ts'
 import type { OnboardingInput } from '#/features/profile/schema.ts'
 

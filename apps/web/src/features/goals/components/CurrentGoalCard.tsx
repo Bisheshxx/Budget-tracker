@@ -25,7 +25,7 @@ import {
   CardTitle,
 } from '#/components/ui/card'
 import type { GoalTermsFormValues } from '#/features/goals/schema'
-import type { CurrentGoalWindow, Goal } from '#/features/goals/types'
+import type { CurrentGoalWindow, Goal } from '@budget/domain/types/goal.type'
 
 // One of the three current windows: its goal, with Edit and Delete, or a
 // "Set a goal" form with "Repeat last goal" when there is an earlier one of the

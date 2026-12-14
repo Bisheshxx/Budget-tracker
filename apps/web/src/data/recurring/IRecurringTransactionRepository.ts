@@ -3,8 +3,8 @@ import type {
   RecurringTransaction,
   RecurringTransactionCreate,
   RecurringTransactionUpdate,
-} from '#/features/recurring/types'
-import type { Transaction } from '#/shared/types/transaction.type'
+} from '@budget/domain/types/recurring.type'
+import type { Transaction } from '@budget/domain/types/transaction.type'
 
 export interface RecentlyPostedItem {
   occurrence: RecurringOccurrence

@@ -7,7 +7,7 @@ import {
   removeQueryFromUrl,
 } from '#/features/auth/utils/auth.util'
 import { AuthCard } from '#/features/auth/components/AuthCard'
-import type { EmailLinkToken } from '#/features/auth/types/auth.type'
+import type { EmailLinkToken } from '@budget/domain/types/auth.type'
 
 // The page the confirmation email links to. It POSTs the link's userId and
 // token back once; success signs the user in and goes on to the app (which

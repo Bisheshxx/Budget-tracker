@@ -12,12 +12,12 @@ import {
   queryKeys,
 } from '#/shared/lib/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
-import { CATEGORY_PAGE_SIZE } from '#/shared/constants/categories.constant'
+import { CATEGORY_PAGE_SIZE } from '@budget/domain/constants/categories.constant'
 import type {
   CategoryCreateInput,
   CategoryUpdateInput,
-} from '#/shared/schemas/category.schema'
-import type { Category } from '#/shared/types/category.type'
+} from '@budget/domain/schemas/category.schema'
+import type { Category } from '@budget/domain/types/category.type'
 
 const categoriesQueryOptions = (householdId: string) =>
   queryOptions({

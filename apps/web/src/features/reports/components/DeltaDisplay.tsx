@@ -1,6 +1,6 @@
 import { Money } from '#/shared/components/Money'
 import { cn } from '#/lib/utils'
-import type { Delta } from '#/features/reports/types'
+import type { Delta } from '@budget/domain/types/report.type'
 
 // Renders a single comparison delta as both an absolute amount and a percentage
 // — e.g. "+$120 (+18%)" or "+$500 (new)". `tone` decides whether an *increase*

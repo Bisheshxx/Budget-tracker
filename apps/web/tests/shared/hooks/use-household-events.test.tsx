@@ -4,7 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { createQueryHarness } from '../../helpers/query-client.ts'
 import { ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
 import { queryKeys } from '#/shared/lib/query-keys.ts'
-import type { HouseholdChange } from '#/shared/types/realtime.type.ts'
+import type { HouseholdChange } from '@budget/domain/types/realtime.type'
 
 const { subscribe, useLedger } = vi.hoisted(() => ({
   subscribe: vi.fn(),

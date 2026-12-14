@@ -9,16 +9,17 @@ import {
   CATEGORY_COLORS,
   DEFAULT_CATEGORY_COLOR,
   categorySchema,
-} from '#/shared/schemas/category.schema'
+} from '@budget/domain/schemas/category.schema'
+import { CategoryIcon } from '#/shared/components/CategoryIcon'
 import {
   CATEGORY_ICON_NAMES,
-  CategoryIcon,
-} from '#/shared/components/CategoryIcon'
+  isCategoryIconName,
+} from '@budget/domain/constants/categories.constant'
 import type {
   CategoryCreateInput,
   CategoryFormValues,
-} from '#/shared/schemas/category.schema'
-import type { Category } from '#/shared/types/category.type'
+} from '@budget/domain/schemas/category.schema'
+import type { Category } from '@budget/domain/types/category.type'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { cn } from '#/lib/utils'
@@ -44,7 +45,11 @@ function defaultValuesFor(category?: Category): CategoryFormValues {
     // Stored as a plain string on the domain type, but always one of
     // CATEGORY_COLORS in practice — the create/update schema is the only writer.
     colorHex: category.colorHex as CategoryFormValues['colorHex'],
-    icon: category.icon ?? CATEGORY_ICON_NAMES[0],
+    // An icon this app doesn't know (e.g. removed from the list) falls back to
+    // the default rather than failing validation on a field the user can't see.
+    icon: isCategoryIconName(category.icon)
+      ? category.icon
+      : CATEGORY_ICON_NAMES[0],
   }
 }
 

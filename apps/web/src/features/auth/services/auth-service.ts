@@ -1,4 +1,4 @@
-import { parseOrThrow } from '#/shared/utils/validation.util'
+import { parseOrThrow } from '@budget/domain/utils/validation.util'
 import {
   credentialsSchema,
   emailLinkSchema,
@@ -12,7 +12,7 @@ import type {
   OAuthStart,
   PasswordReset,
   SignUpInput,
-} from '#/features/auth/types/auth.type'
+} from '@budget/domain/types/auth.type'
 import type { IAuthRepository } from '#/data/auth/IAuthRepository'
 
 // Thin service over the auth repository. Holds app-level auth rules (input

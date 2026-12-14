@@ -3,8 +3,8 @@ import type {
   CategoryCreate,
   CategoryPageRequest,
   CategoryUpdate,
-} from '#/shared/types/category.type'
-import type { Page } from '#/shared/types/page.type'
+} from '@budget/domain/types/category.type'
+import type { Page } from '@budget/domain/types/page.type'
 
 export interface ICategoryRepository {
   /** System categories + the Household's own, name-ordered. */

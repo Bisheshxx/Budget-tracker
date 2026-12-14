@@ -1,4 +1,4 @@
-import type { CurrentGoalWindow, Goal } from '#/features/goals/types.ts'
+import type { CurrentGoalWindow, Goal } from '@budget/domain/types/goal.type'
 
 // Goal fixtures for the goals tests: a met monthly goal by default.
 export function goal(overrides: Partial<Goal> = {}): Goal {

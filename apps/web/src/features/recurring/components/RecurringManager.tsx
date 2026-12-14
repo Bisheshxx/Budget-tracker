@@ -25,8 +25,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog'
-import type { RecurringTransaction } from '#/features/recurring/types'
-import type { Category } from '#/shared/types/category.type'
+import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
+import type { Category } from '@budget/domain/types/category.type'
 
 // The Recurring screen body: lists the user's templates and drives create, edit,
 // deactivate, and (for already-deactivated templates) hard delete. The form lives

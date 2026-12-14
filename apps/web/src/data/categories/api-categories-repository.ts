@@ -8,8 +8,8 @@ import type {
   CategoryCreate,
   CategoryPageRequest,
   CategoryUpdate,
-} from '#/shared/types/category.type'
-import type { Page } from '#/shared/types/page.type'
+} from '@budget/domain/types/category.type'
+import type { Page } from '@budget/domain/types/page.type'
 
 type CategoryResponse = components['schemas']['CategoryResponse']
 

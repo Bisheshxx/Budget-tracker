@@ -1,8 +1,8 @@
-import { parseOrThrow } from '#/shared/utils/validation.util'
+import { parseOrThrow } from '@budget/domain/utils/validation.util'
 import { onboardingSchema } from './schema'
-import { toCents } from '#/lib/money'
+import { toCents } from '@budget/domain/lib/money'
 import type { OnboardingInput } from './schema'
-import type { UserProfile } from '#/shared/types/user-profile.type'
+import type { UserProfile } from '@budget/domain/types/user-profile.type'
 import type { IProfileRepository } from '#/data/profile/IProfileRepository'
 
 // Thin service over the profile repository. Holds the app-level rules for

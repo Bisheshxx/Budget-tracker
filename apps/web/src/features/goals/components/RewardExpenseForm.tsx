@@ -1,8 +1,8 @@
-import { fromCents } from '#/lib/money'
+import { fromCents } from '@budget/domain/lib/money'
 import { QuickAddForm } from '#/shared/components/QuickAddForm'
 import { useHouseholds } from '#/shared/hooks/use-households'
 import { PinLedger, useLedger } from '#/shared/hooks/use-ledger'
-import type { Goal } from '#/features/goals/types'
+import type { Goal } from '@budget/domain/types/goal.type'
 
 // "Add reward expense": the ordinary add-transaction form, prefilled with the
 // Reward. It always writes to the Personal household, even while a group is

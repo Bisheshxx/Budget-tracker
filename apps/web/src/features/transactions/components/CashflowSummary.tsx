@@ -4,17 +4,17 @@ import { useLedger } from '#/shared/hooks/use-ledger'
 import { useCategoryLookup } from '#/shared/hooks/use-category-lookup'
 import { CategoryChip } from '#/shared/components/CategoryChip'
 import { RangeFilter } from '#/shared/components/RangeFilter'
-import { formatRangeLabel, rangeToBounds } from '#/shared/utils/range.util'
-import type { Range } from '#/shared/utils/range.util'
+import { formatRangeLabel, rangeToBounds } from '@budget/domain/utils/range.util'
+import type { Range } from '@budget/domain/utils/range.util'
 import { Money } from '#/shared/components/Money'
 import { MoneyBadge } from '#/shared/components/MoneyBadge'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import { Skeleton } from '#/components/ui/skeleton'
-import { parseYmd } from '#/shared/lib/period'
+import { parseYmd } from '@budget/domain/lib/period'
 import type {
   CategorySpend,
   PeriodSummary,
-} from '#/shared/types/transaction.type'
+} from '@budget/domain/types/transaction.type'
 
 const MONTH_NAMES = [
   'January',

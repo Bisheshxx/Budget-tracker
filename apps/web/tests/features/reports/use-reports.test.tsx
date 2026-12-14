@@ -4,7 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createElement } from 'react'
 import type { ReactNode } from 'react'
-import type { PeriodReport } from '#/features/reports/types.ts'
+import type { PeriodReport } from '@budget/domain/types/report.type'
 import { ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
 
 // Mock the ledger hook and the service singleton so the hook is exercised

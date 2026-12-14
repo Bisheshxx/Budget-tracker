@@ -10,7 +10,7 @@ import { Money } from '#/shared/components/Money'
 import { useDialog } from '#/shared/hooks/use-dialog'
 import { DIALOG, useUiStore } from '#/shared/stores/ui-store'
 import { Button } from '#/components/ui/button'
-import type { Goal } from '#/features/goals/types'
+import type { Goal } from '@budget/domain/types/goal.type'
 
 // The congratulation for goals met in windows that have just ended (ADR 0015).
 // Mounted once in the signed-in layout. One dialog lists every pending goal,

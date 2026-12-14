@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { nextOccurrenceOnOrAfter } from '#/features/recurring/due.ts'
-import type { RecurringTransaction } from '#/features/recurring/types.ts'
+import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 
 // June 2026 starts on a Monday (getUTCDay === 1), so Mondays fall on the 1st,
 // 8th, 15th, 22nd, and 29th — used by the weekly cases below. Fridays fall on

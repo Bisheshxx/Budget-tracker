@@ -4,7 +4,7 @@ import { householdService } from '#/features/households'
 import { queryKeys } from '#/shared/lib/query-keys'
 import { useHouseholds } from '#/shared/hooks/use-households'
 import { useProfile } from '#/shared/hooks/use-profile'
-import type { HouseholdMember } from '#/features/households/types/household.type'
+import type { HouseholdMember } from '@budget/domain/types/household-member.type'
 
 interface EntryAuthorship {
   createdBy: string | null

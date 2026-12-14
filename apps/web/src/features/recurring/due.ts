@@ -11,9 +11,9 @@ import {
   formatYmd,
   nthWeekdayOfMonth,
   parseYmd,
-} from '#/shared/lib/period'
-import { MS_PER_DAY } from '#/shared/constants/period.constant'
-import type { MonthlyRule, RecurringTransaction } from './types'
+} from '@budget/domain/lib/period'
+import { MS_PER_DAY } from '@budget/domain/constants/period.constant'
+import type { MonthlyRule, RecurringTransaction } from '@budget/domain/types/recurring.type'
 
 function epochDay(date: string): number {
   const { year, month, day } = parseYmd(date)

@@ -1,11 +1,11 @@
-import type { Household, NewHousehold } from '#/shared/types/household.type'
+import type { Household, NewHousehold } from '@budget/domain/types/household.type'
 import type {
   CreatedInvite,
   HouseholdMember,
   HouseholdSettings,
   InvitePreview,
   PendingInvite,
-} from '#/features/households/types/household.type'
+} from '@budget/domain/types/household-member.type'
 
 // The Household persistence port. The backend decides who the caller is from
 // their token and enforces every rule here (Admin-only settings, the invite

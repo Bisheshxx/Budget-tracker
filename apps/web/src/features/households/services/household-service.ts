@@ -1,4 +1,4 @@
-import { parseOrThrow } from '#/shared/utils/validation.util'
+import { parseOrThrow } from '@budget/domain/utils/validation.util'
 import {
   createHouseholdSchema,
   householdSettingsSchema,
@@ -7,13 +7,13 @@ import type {
   CreateHouseholdInput,
   HouseholdSettingsInput,
 } from '#/features/households/schemas/household.schema'
-import type { Household } from '#/shared/types/household.type'
+import type { Household } from '@budget/domain/types/household.type'
 import type {
   CreatedInvite,
   HouseholdMember,
   InvitePreview,
   PendingInvite,
-} from '#/features/households/types/household.type'
+} from '@budget/domain/types/household-member.type'
 import type { IHouseholdRepository } from '#/data/households/IHouseholdRepository'
 
 // App-level rules for Households (see CONTEXT.md, docs/adr/0012). Inject a fake

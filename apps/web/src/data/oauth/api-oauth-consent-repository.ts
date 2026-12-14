@@ -1,7 +1,7 @@
 import { unwrap } from '../api/api-error'
 import type { ApiClient } from '../api/api-client'
 import type { IOAuthConsentRepository } from './IOAuthConsentRepository'
-import type { OAuthAuthorizationDetails } from '#/features/auth/types/oauth-consent.type'
+import type { OAuthAuthorizationDetails } from '@budget/domain/types/oauth-consent.type'
 
 // IOAuthConsentRepository against the .NET API's consent endpoints (API
 // endpoints.md §14–15). Both need the app's own bearer token, which the client

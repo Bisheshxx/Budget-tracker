@@ -9,12 +9,12 @@ import {
   quickAddSchema,
   today,
   transactionToFormValues,
-} from '#/shared/schemas/transaction.schema'
+} from '@budget/domain/schemas/transaction.schema'
 import type {
   QuickAddFormValues,
   QuickAddInput,
-} from '#/shared/schemas/transaction.schema'
-import type { Transaction } from '#/shared/types/transaction.type'
+} from '@budget/domain/schemas/transaction.schema'
+import type { Transaction } from '@budget/domain/types/transaction.type'
 import { CategoryPicker } from '#/shared/components/CategoryPicker'
 import { MoneyAmountField } from '#/shared/components/MoneyAmountField'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'
