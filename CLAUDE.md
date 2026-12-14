@@ -14,6 +14,8 @@ This repo is a **pnpm workspace** run through **Turborepo** (see `docs/adr/0016`
 - `pnpm api:types` — regenerate `src/data/api/schema.d.ts` from the running API's OpenAPI contract.
 - Add a dependency to the web app with `pnpm --filter web add <pkg>`; repo-wide tools (turbo, prettier, fallow) are root dev dependencies (`pnpm add -Dw <pkg>`).
 
+**Docker:** `docker compose up --build` builds and serves the web app's production image (`apps/web/Dockerfile`, built from the repo root) on port 3000 (`WEB_PORT` overrides; `VITE_API_URL` is a build arg because it is compiled into the browser bundle). `pnpm --filter web start` runs the same production server (srvx) on a local build. The API and its Postgres run from `../Budget-tracker-api`; the mobile app ships through EAS, not Docker.
+
 Add shadcn/ui components from `apps/web` with `pnpm dlx shadcn@latest add <component>` (style: new-york, base color: zinc, icons: lucide). They land in `src/components/ui`.
 
 ## Architecture

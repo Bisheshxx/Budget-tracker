@@ -1,0 +1,25 @@
+# Keep the build context small and free of local state and secrets.
+**/node_modules
+**/dist
+**/.output
+**/.tanstack
+**/.turbo
+**/.vite
+**/coverage
+**/.env
+**/.env.*
+**/*.local
+**/.DS_Store
+**/._*
+
+.git
+.github
+.claude
+.codex
+.scratch
+.playwright-mcp
+.fallow
+.vscode
+.mcp.json
+docs
+shared-skills
