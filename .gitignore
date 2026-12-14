@@ -19,3 +19,7 @@ coverage/
 # Local agent tooling (Playwright MCP server config and its logs/snapshots)
 .mcp.json
 .playwright-mcp/
+
+# Turborepo cache
+.turbo/
+.vite/

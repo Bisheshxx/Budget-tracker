@@ -4,16 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-This project uses **pnpm**.
+This repo is a **pnpm workspace** run through **Turborepo** (see `docs/adr/0016`). The web app lives in `apps/web`; **every `src/…` and `tests/…` path in this file is relative to `apps/web`.** Run commands from the repo root unless noted.
 
-- `pnpm dev` — start the dev server on port 3000 (Vite + TanStack Start).
-- `pnpm build` / `pnpm preview` — production build / preview the build.
-- `pnpm test` — run the Vitest suite once. Run a single test with `pnpm vitest run <path>` or watch a file with `pnpm vitest <path>`.
-- `pnpm lint` — ESLint (config from `@tanstack/eslint-config`).
-- `pnpm format` — Prettier write + `eslint --fix`. `pnpm check` — Prettier check only.
+- `pnpm dev` — start the web dev server on port 3000 (Vite + TanStack Start).
+- `pnpm build` / `pnpm test` / `pnpm lint` — build, run the Vitest suite once, and run ESLint (config from `@tanstack/eslint-config`) for every workspace package, through `turbo`. Target one with `pnpm --filter web <script>`.
+- Run a single test with `pnpm --filter web exec vitest run <path>` (path relative to `apps/web`), or watch a file with `pnpm --filter web exec vitest <path>`. `pnpm --filter web preview` previews a build.
+- `pnpm format` — Prettier write (repo-wide) + `eslint --fix`. `pnpm check` — Prettier check only.
 - `pnpm generate-routes` — regenerate `src/routeTree.gen.ts` via the TanStack Router CLI (`tsr generate`).
+- `pnpm api:types` — regenerate `src/data/api/schema.d.ts` from the running API's OpenAPI contract.
+- Add a dependency to the web app with `pnpm --filter web add <pkg>`; repo-wide tools (turbo, prettier, fallow) are root dev dependencies (`pnpm add -Dw <pkg>`).
 
-Add shadcn/ui components with `pnpm dlx shadcn@latest add <component>` (style: new-york, base color: zinc, icons: lucide). They land in `src/components/ui`.
+Add shadcn/ui components from `apps/web` with `pnpm dlx shadcn@latest add <component>` (style: new-york, base color: zinc, icons: lucide). They land in `src/components/ui`.
 
 ## Architecture
 

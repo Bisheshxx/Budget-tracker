@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": [
-    "src/index.{ts,tsx,js,jsx}",
-    "src/main.{ts,tsx,js,jsx}",
-    "src/lib/utils.ts"
+    "apps/web/src/index.{ts,tsx,js,jsx}",
+    "apps/web/src/main.{ts,tsx,js,jsx}",
+    "apps/web/src/lib/utils.ts"
   ],
   "ignoreDependencies": [
     "fallow",
@@ -13,13 +13,13 @@
     "eslint-import-resolver-typescript"
   ],
   "ignorePatterns": [
-    "src/lib/database.types.ts",
-    "src/data/api/schema.d.ts",
-    "src/components/ui/**"
+    "apps/web/src/lib/database.types.ts",
+    "apps/web/src/data/api/schema.d.ts",
+    "apps/web/src/components/ui/**"
   ],
   "ignoreExports": [
     {
-      "file": "src/integrations/tanstack-query/root-provider.tsx",
+      "file": "apps/web/src/integrations/tanstack-query/root-provider.tsx",
       "exports": ["default"]
     }
   ],
@@ -28,7 +28,10 @@
   },
   "health": {
     "maxCrap": 60,
-    "ignore": ["src/components/Header.tsx", "src/routes/index.tsx"]
+    "ignore": [
+      "apps/web/src/components/Header.tsx",
+      "apps/web/src/routes/index.tsx"
+    ]
   },
   "rules": {
     "unused-dependencies": "warn",

@@ -1,2 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+
 allowBuilds:
+  esbuild: true
+  lightningcss: true
   unrs-resolver: true
+
+# @hookform/resolvers imports zod (and other validators) without declaring
+# them as peers. Declare zod so pnpm links the app's own copy into it.
+packageExtensions:
+  '@hookform/resolvers':
+    peerDependencies:
+      zod: '*'
+    peerDependenciesMeta:
+      zod:
+        optional: true

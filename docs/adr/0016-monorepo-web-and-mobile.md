@@ -21,7 +21,7 @@ A second problem is service wiring. Today each feature's `index.ts` builds a mod
 
 ## Decision
 
-- **One pnpm workspace with Turborepo.** `apps/web` is today's app, moved as-is. `apps/mobile` is Expo with Expo Router, NativeWind and React Native Reusables. `.npmrc` sets `node-linker=hoisted` for Metro. A pnpm catalog pins one React version, chosen by the Expo SDK.
+- **One pnpm workspace with Turborepo.** `apps/web` is today's app, moved as-is. `apps/mobile` is Expo with Expo Router, NativeWind and React Native Reusables. The workspace switches to `nodeLinker: hoisted` (in `pnpm-workspace.yaml`) for Metro when `apps/mobile` is added in phase 6. A pnpm catalog pins one React version, chosen by the Expo SDK.
 - **Five packages, layered `domain` ← `api` ← `ledger` ← apps:**
   - `packages/domain`: types, zod schemas, constants, `money`, `period`, utils. Pure TS, with no React.
   - `packages/api`: the ports, the API adapters, `ApiSession`, the `openapi-fetch` client, `schema.d.ts` (and `pnpm api:types`), `DataError`, `IDataSource`, `createApiDataSource`. No React, no DOM.
@@ -50,7 +50,7 @@ A second problem is service wiring. Today each feature's `index.ts` builds a mod
   - CI runs one workflow per app, filtered by path: `apps/<app>/**`, `packages/**` and `pnpm-lock.yaml`.
   - Store builds are manual or tag-triggered (`mobile-vX.Y.Z`). The apps are versioned independently.
 - **Phases.** Each is its own commit or PR, with web green at the end of each: 0. This ADR.
-  1. Workspace shell: `git mv` the app into `apps/web`, add root scripts through Turborepo, fix config paths. Zero import changes.
+  1. Workspace shell: `git mv` the app into `apps/web`, add root scripts through Turborepo, fix config paths. Zero import changes. **Done.**
   2. `config` + `domain`: codemod about 40% of the roughly 440 changed import lines.
   3. `api` + `Platform`, plus `apps/web/src/platform/web-platform.ts`: about 14%.
   4. `ledger` + `ServicesProvider`, one feature per commit, smallest (categories) first: about 46%.
