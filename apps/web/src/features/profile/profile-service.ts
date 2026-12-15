@@ -3,7 +3,7 @@ import { onboardingSchema } from './schema'
 import { toCents } from '@budget/domain/lib/money'
 import type { OnboardingInput } from './schema'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'
-import type { IProfileRepository } from '#/data/profile/IProfileRepository'
+import type { IProfileRepository } from '@budget/api/profile/IProfileRepository'
 
 // Thin service over the profile repository. Holds the app-level rules for
 // Onboarding (validation + the "onboarded" invariant) so UI stays declarative.

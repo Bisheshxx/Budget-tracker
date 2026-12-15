@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { goalService } from '#/features/goals'
-import { isDataError } from '#/data/data-error'
+import { isDataError } from '@budget/api/data-error'
 import { invalidateGoalViews, queryKeys } from '#/shared/lib/query-keys'
 import { useProfile } from '#/shared/hooks/use-profile'
 import type { GoalTermsInput } from '#/features/goals/schema'

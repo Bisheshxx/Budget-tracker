@@ -12,7 +12,7 @@ import type {
   CategoryPageRequest,
 } from '@budget/domain/types/category.type'
 import type { LedgerScope } from '@budget/domain/types/household.type'
-import type { ICategoryRepository } from '#/data/categories/ICategoryRepository'
+import type { ICategoryRepository } from '@budget/api/categories/ICategoryRepository'
 import type { Page } from '@budget/domain/types/page.type'
 
 // Thin service over the category repository. Validates via the shared schema (the

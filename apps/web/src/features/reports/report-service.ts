@@ -7,7 +7,7 @@ import {
   resolvePeriod,
 } from '@budget/domain/lib/period'
 import type { PeriodRange } from '@budget/domain/lib/period'
-import type { IReportRepository } from '#/data/reports/IReportRepository'
+import type { IReportRepository } from '@budget/api/reports/IReportRepository'
 import type { PeriodReport, ReportView } from '@budget/domain/types/report.type'
 
 // Thin service over the report repository. Its only job is to turn the user's

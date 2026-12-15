@@ -13,7 +13,7 @@ import type {
   PasswordReset,
   SignUpInput,
 } from '@budget/domain/types/auth.type'
-import type { IAuthRepository } from '#/data/auth/IAuthRepository'
+import type { IAuthRepository } from '@budget/api/auth/IAuthRepository'
 
 // Thin service over the auth repository. Holds app-level auth rules (input
 // validation) so UI components stay declarative. Inject a fake IAuthRepository

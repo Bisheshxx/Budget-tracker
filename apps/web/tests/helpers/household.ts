@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import type { IHouseholdRepository } from '#/data/households/IHouseholdRepository.ts'
+import type { IHouseholdRepository } from '@budget/api/households/IHouseholdRepository'
 import type {
   Household,
   HouseholdPermissions,

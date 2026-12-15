@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react'
 import { createQueryHarness } from '../../../helpers/query-client.ts'
 import { currentWindow, goal } from '../../../helpers/goal.ts'
-import { DataError } from '#/data/data-error.ts'
+import { DataError } from '@budget/api/data-error'
 
 const { create, update } = vi.hoisted(() => ({
   create: vi.fn(),

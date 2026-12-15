@@ -1,0 +1,11 @@
+{
+  "extends": "@budget/config/tsconfig.base.json",
+  "include": ["src", "tests", "eslint.config.js"],
+  "compilerOptions": {
+    // fetch, Request, Response, Headers and AbortSignal exist on the web and in
+    // React Native alike; the DOM lib types them. Browser-only globals
+    // (window, localStorage, ...) are banned by ESLint instead.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": { "#/*": ["./src/*"] }
+  }
+}

@@ -8,7 +8,7 @@ import { recurringService } from '#/features/recurring'
 import { invalidateTransactionViews, queryKeys } from '#/shared/lib/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import { resolvePeriod } from '@budget/domain/lib/period'
-import type { RecentlyPostedItem } from '#/data/recurring/IRecurringTransactionRepository'
+import type { RecentlyPostedItem } from '@budget/api/recurring/IRecurringTransactionRepository'
 import type { RecurringInput } from './schema'
 import type {
   RecurringOccurrence,

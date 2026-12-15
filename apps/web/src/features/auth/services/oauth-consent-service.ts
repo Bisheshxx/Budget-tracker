@@ -1,4 +1,4 @@
-import type { IOAuthConsentRepository } from '#/data/oauth/IOAuthConsentRepository'
+import type { IOAuthConsentRepository } from '@budget/api/oauth/IOAuthConsentRepository'
 import type { OAuthAuthorizationDetails } from '@budget/domain/types/oauth-consent.type'
 
 // The consent step of the API's OAuth server, for a client such as Claude

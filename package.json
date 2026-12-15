@@ -8,10 +8,11 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
     "format": "prettier --write . && turbo run lint -- --fix",
     "check": "prettier --check .",
     "generate-routes": "pnpm --filter web generate-routes",
-    "api:types": "pnpm --filter web api:types"
+    "api:types": "pnpm --filter @budget/api api:types"
   },
   "devDependencies": {
     "fallow": "^2.92.1",

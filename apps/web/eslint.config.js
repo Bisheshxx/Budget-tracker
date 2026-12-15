@@ -83,6 +83,7 @@ export default [
             'src/lib/**/*',
             'src/components/**/*',
             'src/integrations/**/*',
+            'src/platform/**/*',
           ],
         },
         {

@@ -7,7 +7,7 @@ import type {
   RecurringTransactionCreate,
   RecurringTransactionUpdate,
 } from '@budget/domain/types/recurring.type'
-import type { IRecurringTransactionRepository } from '#/data/recurring/IRecurringTransactionRepository.ts'
+import type { IRecurringTransactionRepository } from '@budget/api/recurring/IRecurringTransactionRepository'
 
 const scope = { householdId: 'house-1', profileId: 'profile-1' }
 

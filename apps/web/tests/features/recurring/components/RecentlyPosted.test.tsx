@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react'
 import { ledgerLoaded } from '../../../helpers/ledger.ts'
 import { defaultPermissions, household } from '../../../helpers/household.ts'
-import type { RecentlyPostedItem } from '#/data/recurring/IRecurringTransactionRepository.ts'
+import type { RecentlyPostedItem } from '@budget/api/recurring/IRecurringTransactionRepository'
 import type { ReactNode } from 'react'
 
 const { useRecentlyPosted, undo, useHouseholds } = vi.hoisted(() => ({

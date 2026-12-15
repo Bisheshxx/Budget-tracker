@@ -14,7 +14,7 @@ import type {
   InvitePreview,
   PendingInvite,
 } from '@budget/domain/types/household-member.type'
-import type { IHouseholdRepository } from '#/data/households/IHouseholdRepository'
+import type { IHouseholdRepository } from '@budget/api/households/IHouseholdRepository'
 
 // App-level rules for Households (see CONTEXT.md, docs/adr/0012). Inject a fake
 // IHouseholdRepository in tests.

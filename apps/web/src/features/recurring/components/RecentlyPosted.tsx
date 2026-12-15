@@ -19,7 +19,7 @@ import {
   CardHeader,
   CardTitle,
 } from '#/components/ui/card'
-import type { RecentlyPostedItem } from '#/data/recurring/IRecurringTransactionRepository'
+import type { RecentlyPostedItem } from '@budget/api/recurring/IRecurringTransactionRepository'
 import type { Transaction } from '@budget/domain/types/transaction.type'
 
 // Dashboard "Recently posted" card: recurring occurrences the server has

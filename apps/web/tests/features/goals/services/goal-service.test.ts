@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { GoalService } from '#/features/goals/services/goal-service.ts'
-import type { IGoalRepository } from '#/data/goals/IGoalRepository.ts'
+import type { IGoalRepository } from '@budget/api/goals/IGoalRepository'
 
 function makeFakeRepo() {
   return {

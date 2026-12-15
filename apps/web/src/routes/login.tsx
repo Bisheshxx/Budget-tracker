@@ -10,7 +10,7 @@ import { AuthCard } from '#/features/auth/components/AuthCard'
 import { EmailField } from '#/features/auth/components/EmailField'
 import { CheckEmailNotice } from '#/features/auth/components/CheckEmailNotice'
 import { errorMessage } from '#/features/auth/utils/auth.util'
-import { isDataError } from '#/data/data-error'
+import { isDataError } from '@budget/api/data-error'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import {

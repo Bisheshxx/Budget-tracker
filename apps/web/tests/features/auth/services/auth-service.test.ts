@@ -5,7 +5,7 @@ import type {
   Credentials,
   SignUpInput,
 } from '@budget/domain/types/auth.type'
-import type { IAuthRepository } from '#/data/auth/IAuthRepository.ts'
+import type { IAuthRepository } from '@budget/api/auth/IAuthRepository'
 
 const session: AuthSession = {
   user: { id: 'user-1', email: 'a@b.com' },

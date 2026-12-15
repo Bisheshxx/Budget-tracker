@@ -6,7 +6,7 @@ import type {
   TransactionPageParams,
   TransactionUpdate,
 } from '@budget/domain/types/transaction.type'
-import type { ITransactionRepository } from '#/data/transactions/ITransactionRepository.ts'
+import type { ITransactionRepository } from '@budget/api/transactions/ITransactionRepository'
 import type { Page } from '@budget/domain/types/page.type'
 import type { QuickAddInput } from '@budget/domain/schemas/transaction.schema'
 

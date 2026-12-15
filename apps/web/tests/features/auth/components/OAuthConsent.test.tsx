@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react'
 import { createQueryHarness } from '../../../helpers/query-client.ts'
 import { navigate } from '../../../helpers/router.tsx'
-import { DataError } from '#/data/data-error.ts'
+import { DataError } from '@budget/api/data-error'
 import {
   readPendingOAuth,
   writePendingOAuth,

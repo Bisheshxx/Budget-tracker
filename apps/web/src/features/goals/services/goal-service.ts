@@ -10,7 +10,7 @@ import type {
   GoalTerms,
 } from '@budget/domain/types/goal.type'
 import type { Page } from '@budget/domain/types/page.type'
-import type { IGoalRepository } from '#/data/goals/IGoalRepository'
+import type { IGoalRepository } from '@budget/api/goals/IGoalRepository'
 
 function toTerms(input: GoalTermsInput): GoalTerms {
   const v = parseOrThrow(goalTermsSchema, input)

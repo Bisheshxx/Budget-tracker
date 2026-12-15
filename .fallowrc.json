@@ -14,7 +14,7 @@
   ],
   "ignorePatterns": [
     "apps/web/src/lib/database.types.ts",
-    "apps/web/src/data/api/schema.d.ts",
+    "packages/api/src/api/schema.d.ts",
     "apps/web/src/components/ui/**"
   ],
   "ignoreExports": [

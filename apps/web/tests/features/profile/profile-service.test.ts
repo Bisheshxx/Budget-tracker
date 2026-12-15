@@ -4,7 +4,7 @@ import type {
   ProfileUpdate,
   UserProfile,
 } from '@budget/domain/types/user-profile.type'
-import type { IProfileRepository } from '#/data/profile/IProfileRepository.ts'
+import type { IProfileRepository } from '@budget/api/profile/IProfileRepository'
 import type { OnboardingInput } from '#/features/profile/schema.ts'
 
 const blankProfile: UserProfile = {

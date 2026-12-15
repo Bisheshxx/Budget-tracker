@@ -17,7 +17,7 @@ import type {
 import type {
   IRecurringTransactionRepository,
   RecentlyPostedItem,
-} from '#/data/recurring/IRecurringTransactionRepository'
+} from '@budget/api/recurring/IRecurringTransactionRepository'
 import type { LedgerScope } from '@budget/domain/types/household.type'
 
 // This month's (or, if it's already passed, next month's) date for an

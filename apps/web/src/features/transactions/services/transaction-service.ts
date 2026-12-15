@@ -12,7 +12,7 @@ import type {
 import type { PeriodRange } from '@budget/domain/lib/period'
 import type { LedgerScope } from '@budget/domain/types/household.type'
 import type { Page } from '@budget/domain/types/page.type'
-import type { ITransactionRepository } from '#/data/transactions/ITransactionRepository'
+import type { ITransactionRepository } from '@budget/api/transactions/ITransactionRepository'
 
 // Thin service over the transaction repository. Holds the app-level rules for
 // adding/listing transactions (validation + cents conversion) so UI stays

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { HouseholdService } from '#/features/households/services/household-service.ts'
-import type { IHouseholdRepository } from '#/data/households/IHouseholdRepository.ts'
+import type { IHouseholdRepository } from '@budget/api/households/IHouseholdRepository'
 import {
   defaultPermissions,
   fakeHouseholdRepo,
