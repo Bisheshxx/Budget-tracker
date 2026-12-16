@@ -1,6 +1,6 @@
+import { useServices } from '@budget/ledger/services-context'
 import { useCallback, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { householdService } from '#/features/households'
 import { queryKeys } from '@budget/ledger/query-keys'
 import { useProfile } from '#/shared/hooks/use-profile'
 import {
@@ -27,6 +27,7 @@ interface HouseholdsResult {
 // is server state in the TanStack Query cache; the active id is a per-device
 // preference (see #/shared/lib/active-household-storage).
 export function useHouseholds(): HouseholdsResult {
+  const { households: householdService } = useServices()
   const { profile, loading: profileLoading } = useProfile()
   const profileId = profile?.id ?? null
 

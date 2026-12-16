@@ -1,17 +1,17 @@
+import { useServices } from '@budget/ledger/services-context'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '#/features/auth/contexts/auth-context'
 import { useProfile } from '#/shared/hooks/use-profile'
-import { profileService } from '#/features/profile'
 import {
   CURRENCIES,
   onboardingSchema,
   resolveDisplayName,
-} from '#/features/profile/schema'
+} from '@budget/ledger/profile/profile.schema'
 import type {
   OnboardingFormValues,
   OnboardingInput,
-} from '#/features/profile/schema'
+} from '@budget/ledger/profile/profile.schema'
 import { PeriodStartField } from '#/shared/components/PeriodStartField'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'
 import { Button } from '#/components/ui/button'
@@ -37,6 +37,7 @@ const CURRENCY_OPTIONS = CURRENCIES.map((c) => ({ value: c, label: c }))
  * @returns The onboarding form React element
  */
 export function OnboardingForm({ onComplete }: { onComplete: () => void }) {
+  const { profile: profileService } = useServices()
   const { session } = useAuth()
   const { refresh } = useProfile()
 

@@ -2,11 +2,11 @@ import { parseOrThrow } from '@budget/domain/utils/validation.util'
 import {
   createHouseholdSchema,
   householdSettingsSchema,
-} from '#/features/households/schemas/household.schema'
+} from './household.schema'
 import type {
   CreateHouseholdInput,
   HouseholdSettingsInput,
-} from '#/features/households/schemas/household.schema'
+} from './household.schema'
 import type { Household } from '@budget/domain/types/household.type'
 import type {
   CreatedInvite,

@@ -7,7 +7,7 @@ import { PeriodStartField } from '#/shared/components/PeriodStartField.tsx'
 import type {
   OnboardingFormValues,
   OnboardingInput,
-} from '#/features/profile/schema.ts'
+} from '@budget/ledger/profile/profile.schema'
 
 // jsdom has no layout or matchMedia; the Calendar/Popover only need these stubs.
 beforeEach(() => {

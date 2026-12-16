@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PASSWORD_MIN_LENGTH } from '#/features/auth/constants/auth.constant'
+import { PASSWORD_MIN_LENGTH } from './auth.constant'
 
 // Single source of truth for auth input validation. Used by the auth forms
 // (via @hookform/resolvers' zodResolver) AND by AuthService as a backstop, so

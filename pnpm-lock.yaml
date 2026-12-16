@@ -292,6 +292,9 @@ importers:
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.7(@types/react@19.2.17)(react@19.2.7)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
     devDependencies:
       '@budget/config':
         specifier: workspace:*

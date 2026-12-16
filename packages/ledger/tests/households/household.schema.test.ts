@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createHouseholdSchema } from '#/features/households/schemas/household.schema.ts'
+import { createHouseholdSchema } from '#/households/household.schema.ts'
 
 const valid = {
   name: 'Flat',

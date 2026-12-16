@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { createQueryHarness } from '../../helpers/query-client.ts'
-import { household } from '../../helpers/household.ts'
+import { HouseholdService } from '@budget/ledger/households/household-service'
+import { fakeHouseholdRepo, household } from '../../helpers/household.ts'
 
 const { useProfile, list } = vi.hoisted(() => ({
   useProfile: vi.fn(),
@@ -11,15 +12,8 @@ const { useProfile, list } = vi.hoisted(() => ({
 
 vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
 // Fake the data call, keep the real "which one is active" rule.
-vi.mock('#/features/households', async () => {
-  const { HouseholdService } =
-    await import('#/features/households/services/household-service.ts')
-  const { fakeHouseholdRepo } = await import('../../helpers/household.ts')
-  const real = new HouseholdService(fakeHouseholdRepo())
-  return {
-    householdService: { list, resolveActive: real.resolveActive.bind(real) },
-  }
-})
+const real = new HouseholdService(fakeHouseholdRepo())
+const households = { list, resolveActive: real.resolveActive.bind(real) }
 
 const { useHouseholds } = await import('#/shared/hooks/use-households.ts')
 
@@ -38,7 +32,7 @@ afterEach(() => {
 
 function renderHouseholds() {
   return renderHook(() => useHouseholds(), {
-    wrapper: createQueryHarness().wrapper,
+    wrapper: createQueryHarness({ households }).wrapper,
   })
 }
 

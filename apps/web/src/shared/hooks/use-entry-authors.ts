@@ -1,6 +1,6 @@
+import { useServices } from '@budget/ledger/services-context'
 import { useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { householdService } from '#/features/households'
 import { queryKeys } from '@budget/ledger/query-keys'
 import { useHouseholds } from '#/shared/hooks/use-households'
 import { useProfile } from '#/shared/hooks/use-profile'
@@ -19,6 +19,7 @@ const NO_PEOPLE: readonly HouseholdMember[] = []
 export function useEntryAuthors(): {
   authorOf: (entry: EntryAuthorship) => string | null
 } {
+  const { households: householdService } = useServices()
   const { active } = useHouseholds()
   const { profile } = useProfile()
   const householdId = active && !active.isPersonal ? active.id : null

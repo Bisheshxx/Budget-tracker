@@ -4,7 +4,7 @@ import {
   MAX_START_DAY,
   MIN_START_DAY,
 } from '@budget/domain/constants/period.constant'
-import { isKnownTimeZone } from '#/features/households/utils/time-zone.util'
+import { isKnownTimeZone } from './time-zone.util'
 
 const PERIOD_DAY_MESSAGE = `Day must be between ${MIN_START_DAY} and ${MAX_START_DAY}`
 

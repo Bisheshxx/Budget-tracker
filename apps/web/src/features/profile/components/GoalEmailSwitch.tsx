@@ -1,5 +1,5 @@
+import { useServices } from '@budget/ledger/services-context'
 import { useState } from 'react'
-import { profileService } from '#/features/profile'
 import { useProfile } from '#/shared/hooks/use-profile'
 import { Label } from '#/components/ui/label'
 import { Switch } from '#/components/ui/switch'
@@ -9,6 +9,7 @@ import type { UserProfile } from '@budget/domain/types/user-profile.type'
 // met goal, about an hour after its window ends. Saved as soon as it is
 // flipped; off by default.
 export function GoalEmailSwitch({ profile }: { profile: UserProfile }) {
+  const { profile: profileService } = useServices()
   const { refresh } = useProfile()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)

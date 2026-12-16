@@ -1,4 +1,4 @@
-import { householdService } from '#/features/households'
+import { useServices } from '@budget/ledger/services-context'
 import { HouseholdInvites } from '#/features/households/components/HouseholdInvites'
 import { HouseholdMembers } from '#/features/households/components/HouseholdMembers'
 import { HouseholdSettingsForm } from '#/features/households/components/HouseholdSettingsForm'
@@ -19,6 +19,7 @@ import {
 // (Admin only), members and invite links; the Personal household — a ledger of
 // one — shows how to start a group instead.
 export function HouseholdPanel() {
+  const { households: householdService } = useServices()
   const { active } = useHouseholds()
   const { profile } = useProfile()
   const { open: openCreate } = useDialog(DIALOG.createHousehold)

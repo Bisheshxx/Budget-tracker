@@ -1,13 +1,14 @@
+import { useServices } from '@budget/ledger/services-context'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { householdService } from '#/features/households'
 import { queryKeys } from '@budget/ledger/query-keys'
 import { useProfile } from '#/shared/hooks/use-profile'
 import { writeActiveHouseholdId } from '#/shared/lib/active-household-storage'
-import type { CreateHouseholdInput } from '#/features/households/schemas/household.schema'
+import type { CreateHouseholdInput } from '@budget/ledger/households/household.schema'
 
 // Create a group, refresh the user's Household list, then switch to the new
 // group — in that order, so the switch lands on a Household the list contains.
 export function useCreateHousehold() {
+  const { households: householdService } = useServices()
   const { profile } = useProfile()
   const profileId = profile?.id ?? null
   const queryClient = useQueryClient()

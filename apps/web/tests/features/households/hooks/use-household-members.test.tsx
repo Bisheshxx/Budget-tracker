@@ -15,8 +15,6 @@ const { householdService } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('#/features/households', () => ({ householdService }))
-
 const { useHouseholdMembers, useMembershipMutations } =
   await import('#/features/households/hooks/use-household-members.ts')
 
@@ -25,7 +23,7 @@ const otherPeopleKey = queryKeys.households.people('house-2')
 const listKey = queryKeys.households.list('profile-1')
 
 function setup() {
-  const harness = createQueryHarness()
+  const harness = createQueryHarness({ households: householdService })
   harness.seed(peopleKey, otherPeopleKey, listKey)
   const { result } = renderHook(() => useMembershipMutations('house-1'), {
     wrapper: harness.wrapper,
@@ -40,7 +38,7 @@ describe('useHouseholdMembers', () => {
     const gone = member({ profileId: 'gone', leftAt: '2026-11-05T00:00:00Z' })
     householdService.listPeople.mockResolvedValue([member(), gone])
     householdService.activeMembers.mockReturnValue([member()])
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: householdService })
 
     const { result } = renderHook(() => useHouseholdMembers('house-1'), {
       wrapper: harness.wrapper,

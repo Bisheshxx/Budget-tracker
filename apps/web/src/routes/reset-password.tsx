@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { emailLinkSearchSchema } from '#/features/auth/schemas/auth.schema'
+import { emailLinkSearchSchema } from '@budget/ledger/auth/auth.schema'
 import { ResetPasswordForm } from '#/features/auth/components/ResetPasswordForm'
 
 // Landing page for the reset email's link

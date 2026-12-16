@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ProfileService } from '#/features/profile/profile-service.ts'
+import { ProfileService } from '#/profile/profile-service.ts'
 import type {
   ProfileUpdate,
   UserProfile,
 } from '@budget/domain/types/user-profile.type'
 import type { IProfileRepository } from '@budget/api/profile/IProfileRepository'
-import type { OnboardingInput } from '#/features/profile/schema.ts'
+import type { OnboardingInput } from '#/profile/profile.schema.ts'
 
 const blankProfile: UserProfile = {
   id: 'profile-1',

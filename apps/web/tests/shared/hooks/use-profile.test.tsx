@@ -10,13 +10,11 @@ const { useAuth, getProfile } = vi.hoisted(() => ({
 }))
 
 vi.mock('#/features/auth/contexts/auth-context', () => ({ useAuth }))
-vi.mock('#/features/profile', () => ({
-  profileService: {
-    getProfile,
-    isOnboarded: (p: { onboardingCompletedAt: string | null } | null) =>
-      p != null && p.onboardingCompletedAt != null,
-  },
-}))
+const profileService = {
+  getProfile,
+  isOnboarded: (p: { onboardingCompletedAt: string | null } | null) =>
+    p != null && p.onboardingCompletedAt != null,
+}
 
 const { useProfile } = await import('#/shared/hooks/use-profile.ts')
 
@@ -29,7 +27,7 @@ describe('useProfile', () => {
     useAuth.mockReturnValue({ session: null, loading: true })
 
     const { result } = renderHook(() => useProfile(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ profile: profileService }).wrapper,
     })
 
     expect(result.current.loading).toBe(true)
@@ -40,7 +38,7 @@ describe('useProfile', () => {
     useAuth.mockReturnValue({ session: null, loading: false })
 
     const { result } = renderHook(() => useProfile(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ profile: profileService }).wrapper,
     })
 
     expect(result.current).toMatchObject({
@@ -59,7 +57,7 @@ describe('useProfile', () => {
     getProfile.mockResolvedValue(profile)
 
     const { result } = renderHook(() => useProfile(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ profile: profileService }).wrapper,
     })
 
     await waitFor(() => expect(result.current.profile).toEqual(profile))
@@ -76,7 +74,7 @@ describe('useProfile', () => {
     getProfile.mockResolvedValue(profile)
 
     const { result } = renderHook(() => useProfile(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ profile: profileService }).wrapper,
     })
     await waitFor(() => expect(result.current.profile).toEqual(profile))
 
@@ -93,7 +91,7 @@ describe('useProfile', () => {
       loading: false,
     })
     getProfile.mockResolvedValue(profile)
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ profile: profileService })
     const householdsKey = queryKeys.households.list('profile-1')
     harness.seed(householdsKey)
 

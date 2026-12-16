@@ -1,4 +1,8 @@
+import { AuthService } from './auth/auth-service'
+import { OAuthConsentService } from './auth/oauth-consent-service'
 import { CategoryService } from './categories/category-service'
+import { HouseholdService } from './households/household-service'
+import { ProfileService } from './profile/profile-service'
 import type { IDataSource } from '@budget/api/IDataSource'
 
 // Every service the ledger hooks use, built from one data source. Each app's
@@ -6,11 +10,20 @@ import type { IDataSource } from '@budget/api/IDataSource'
 // the result to <ServicesProvider>; hooks take services from useServices(),
 // never from a module singleton. See docs/adr/0016.
 export interface Services {
+  auth: AuthService
+  /** The consent step of the API's OAuth server (Claude over MCP). */
+  oauthConsent: OAuthConsentService
+  profile: ProfileService
+  households: HouseholdService
   categories: CategoryService
 }
 
 export function createServices(dataSource: IDataSource): Services {
   return {
+    auth: new AuthService(dataSource.auth),
+    oauthConsent: new OAuthConsentService(dataSource.oauthConsent),
+    profile: new ProfileService(dataSource.profile),
+    households: new HouseholdService(dataSource.households),
     categories: new CategoryService(dataSource.categories),
   }
 }

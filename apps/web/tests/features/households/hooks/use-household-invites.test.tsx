@@ -16,7 +16,6 @@ const { useProfile, householdService } = vi.hoisted(() => ({
 }))
 
 vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
-vi.mock('#/features/households', () => ({ householdService }))
 
 const { useAcceptInvite, useHouseholdInvites, useInvitePreview } =
   await import('#/features/households/hooks/use-household-invites.ts')
@@ -37,14 +36,18 @@ afterEach(() => {
   window.localStorage.clear()
 })
 
+function renderInvites() {
+  const harness = createQueryHarness({ households: householdService })
+  const rendered = renderHook(() => useHouseholdInvites('house-1'), {
+    wrapper: harness.wrapper,
+  })
+  return { ...rendered, harness }
+}
+
 describe('useHouseholdInvites', () => {
   it("loads that Household's unused invites", async () => {
     householdService.listPendingInvites.mockResolvedValue([pendingInvite])
-    const harness = createQueryHarness()
-
-    const { result } = renderHook(() => useHouseholdInvites('house-1'), {
-      wrapper: harness.wrapper,
-    })
+    const { result } = renderInvites()
 
     await waitFor(() =>
       expect(result.current.pending.data).toEqual([pendingInvite]),
@@ -59,10 +62,7 @@ describe('useHouseholdInvites', () => {
       token: 'secret',
       expiresAt: '2026-11-20T00:00:00.000Z',
     })
-    const harness = createQueryHarness()
-    const { result } = renderHook(() => useHouseholdInvites('house-1'), {
-      wrapper: harness.wrapper,
-    })
+    const { result } = renderInvites()
     await waitFor(() => expect(result.current.pending.isSuccess).toBe(true))
 
     const created = await result.current.create.mutateAsync()
@@ -78,10 +78,7 @@ describe('useHouseholdInvites', () => {
   it('revoking a link refreshes the list', async () => {
     householdService.listPendingInvites.mockResolvedValue([pendingInvite])
     householdService.revokeInvite.mockResolvedValue(undefined)
-    const harness = createQueryHarness()
-    const { result } = renderHook(() => useHouseholdInvites('house-1'), {
-      wrapper: harness.wrapper,
-    })
+    const { result, harness } = renderInvites()
     await waitFor(() => expect(result.current.pending.isSuccess).toBe(true))
 
     await result.current.revoke.mutateAsync('invite-1')
@@ -103,7 +100,7 @@ describe('useInvitePreview', () => {
       expiresAt: '2026-11-19T00:00:00.000Z',
     }
     householdService.previewInvite.mockResolvedValue(preview)
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: householdService })
 
     const { result } = renderHook(() => useInvitePreview('secret'), {
       wrapper: harness.wrapper,
@@ -115,7 +112,7 @@ describe('useInvitePreview', () => {
 
   it('reports a dead link without retrying', async () => {
     householdService.previewInvite.mockRejectedValue(new Error('expired'))
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: householdService })
 
     const { result } = renderHook(() => useInvitePreview('secret'), {
       wrapper: harness.wrapper,
@@ -130,7 +127,7 @@ describe('useAcceptInvite', () => {
   it('joins, refreshes the Household list and switches to the group', async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     householdService.acceptInvite.mockResolvedValue('house-9')
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: householdService })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useAcceptInvite(), {
@@ -146,7 +143,7 @@ describe('useAcceptInvite', () => {
   it('does not switch when joining fails', async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     householdService.acceptInvite.mockRejectedValue(new Error('expired'))
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: householdService })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useAcceptInvite(), {

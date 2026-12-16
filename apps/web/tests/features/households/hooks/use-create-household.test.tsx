@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { queryKeys } from '@budget/ledger/query-keys'
 import { createQueryHarness } from '../../../helpers/query-client.ts'
-import type { CreateHouseholdInput } from '#/features/households/schemas/household.schema.ts'
+import type { CreateHouseholdInput } from '@budget/ledger/households/household.schema'
 
 const { useProfile, create } = vi.hoisted(() => ({
   useProfile: vi.fn(),
@@ -11,7 +11,6 @@ const { useProfile, create } = vi.hoisted(() => ({
 }))
 
 vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
-vi.mock('#/features/households', () => ({ householdService: { create } }))
 
 const { useCreateHousehold } =
   await import('#/features/households/hooks/use-create-household.ts')
@@ -35,7 +34,7 @@ describe('useCreateHousehold', () => {
   it('creates the group, refreshes the list and switches to it', async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     create.mockResolvedValue('house-9')
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: { create } })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useCreateHousehold(), {
@@ -51,7 +50,7 @@ describe('useCreateHousehold', () => {
   it("leaves other profiles' lists alone", async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     create.mockResolvedValue('house-9')
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: { create } })
     const otherKey = queryKeys.households.list('profile-2')
     harness.seed(otherKey)
 
@@ -66,7 +65,7 @@ describe('useCreateHousehold', () => {
   it('does not switch or refresh when creation fails', async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     create.mockRejectedValue(new Error('Unknown time zone'))
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: { create } })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useCreateHousehold(), {

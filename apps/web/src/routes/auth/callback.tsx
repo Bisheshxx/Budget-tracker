@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { oauthCallbackSearchSchema } from '#/features/auth/schemas/auth.schema'
+import { oauthCallbackSearchSchema } from '@budget/ledger/auth/auth.schema'
 import { OAuthCallback } from '#/features/auth/components/OAuthCallback'
 
 // Where the API's Google flow returns the browser: `?code=` to exchange for

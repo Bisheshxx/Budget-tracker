@@ -7,7 +7,7 @@ import {
   removeQueryFromUrl,
 } from '#/features/auth/utils/auth.util'
 import { AuthCard } from '#/features/auth/components/AuthCard'
-import type { OAuthCallbackSearch } from '#/features/auth/schemas/auth.schema'
+import type { OAuthCallbackSearch } from '@budget/ledger/auth/auth.schema'
 
 const GOOGLE_FAILED =
   "Google sign-in didn't work. Try again, or log in with your email and password."

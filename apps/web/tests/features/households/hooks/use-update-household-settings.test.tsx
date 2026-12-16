@@ -7,10 +7,6 @@ import { defaultPermissions } from '../../../helpers/household.ts'
 
 const { updateSettings } = vi.hoisted(() => ({ updateSettings: vi.fn() }))
 
-vi.mock('#/features/households', () => ({
-  householdService: { updateSettings },
-}))
-
 const { useUpdateHouseholdSettings } =
   await import('#/features/households/hooks/use-update-household-settings.ts')
 
@@ -28,7 +24,7 @@ afterEach(() => vi.clearAllMocks())
 describe('useUpdateHouseholdSettings', () => {
   it('saves and refreshes the Household list the ledger screens read', async () => {
     updateSettings.mockResolvedValue(undefined)
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: { updateSettings } })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useUpdateHouseholdSettings('house-1'), {
@@ -42,7 +38,7 @@ describe('useUpdateHouseholdSettings', () => {
 
   it('refreshes nothing when the save is refused', async () => {
     updateSettings.mockRejectedValue(new Error('Only the admin'))
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ households: { updateSettings } })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useUpdateHouseholdSettings('house-1'), {

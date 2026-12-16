@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
-import { HouseholdService } from '#/features/households/services/household-service.ts'
+import { HouseholdService } from '#/households/household-service.ts'
 import type { IHouseholdRepository } from '@budget/api/households/IHouseholdRepository'
 import {
   defaultPermissions,
   fakeHouseholdRepo,
   household,
   member,
-} from '../../../helpers/household.ts'
-import type { CreateHouseholdInput } from '#/features/households/schemas/household.schema.ts'
+} from '../helpers/household.ts'
+import type { CreateHouseholdInput } from '#/households/household.schema.ts'
 
 const personal = household({
   id: 'personal',

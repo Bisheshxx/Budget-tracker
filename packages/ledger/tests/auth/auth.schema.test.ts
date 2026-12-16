@@ -4,7 +4,7 @@ import {
   emailLinkSearchSchema,
   newPasswordSchema,
   oauthCallbackSearchSchema,
-} from '#/features/auth/schemas/auth.schema.ts'
+} from '#/auth/auth.schema.ts'
 
 describe('credentialsSchema', () => {
   it('accepts a valid email and an 8+ char password', () => {

@@ -1,8 +1,9 @@
+import { useServices } from '@budget/ledger/services-context'
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
-import { profileService } from '#/features/profile'
 import { queryKeys } from '@budget/ledger/query-keys'
 import { useAuth } from '#/features/auth/contexts/auth-context'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'
+import type { ProfileService } from '@budget/ledger/profile/profile-service'
 
 interface ProfileResult {
   profile: UserProfile | null
@@ -17,7 +18,10 @@ interface ProfileResult {
 // Single source of truth for the profile query key + fetcher. Kept as a factory
 // so it can be promoted to an export and reused in route loaders later
 // (context.queryClient.ensureQueryData(...)) per ADR 0001's deferred-SSR note.
-const profileQueryOptions = (authUserId: string) =>
+const profileQueryOptions = (
+  profileService: ProfileService,
+  authUserId: string,
+) =>
   queryOptions({
     queryKey: queryKeys.profile.byAuthUser(authUserId),
     queryFn: () => profileService.getProfile(),
@@ -29,13 +33,14 @@ const profileQueryOptions = (authUserId: string) =>
 // Lives in shared (not the profile feature) because transactions, categories,
 // recurring, and reports all read it. See docs/adr/0009.
 export function useProfile(): ProfileResult {
+  const { profile: profileService } = useServices()
   const { session, loading: authLoading } = useAuth()
   const authUserId = session?.user.id ?? null
 
   const queryClient = useQueryClient()
 
   const query = useQuery({
-    ...profileQueryOptions(authUserId ?? ''),
+    ...profileQueryOptions(profileService, authUserId ?? ''),
     enabled: !authLoading && !!authUserId,
   })
 

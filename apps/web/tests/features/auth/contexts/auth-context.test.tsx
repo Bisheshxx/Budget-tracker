@@ -5,21 +5,19 @@ import { createElement } from 'react'
 import type { ReactNode } from 'react'
 import type { AuthSession } from '@budget/domain/types/auth.type'
 import { deviceTimeZone } from '@budget/domain/lib/period'
+import { withServices } from '../../../helpers/services.ts'
 
-// Mock the auth composition root so the provider is exercised against a fake
-// service — no repository, no backend.
-const { service } = vi.hoisted(() => ({
-  service: {
-    getSession: vi.fn(),
-    onAuthStateChange: vi.fn(),
-    signUp: vi.fn(),
-    signIn: vi.fn(),
-    signInWithOAuth: vi.fn(),
-    signOut: vi.fn(),
-  },
-}))
-
-vi.mock('#/features/auth', () => ({ authService: service }))
+// The provider is exercised against a fake service — no repository, no
+// backend.
+const service = {
+  getSession: vi.fn(),
+  onAuthStateChange: vi.fn(),
+  signUp: vi.fn(),
+  signIn: vi.fn(),
+  signInWithOAuth: vi.fn(),
+  signOut: vi.fn(),
+}
+const Services = withServices({ auth: service })
 
 const { AuthProvider, useAuth } =
   await import('#/features/auth/contexts/auth-context.tsx')
@@ -28,7 +26,9 @@ const session: AuthSession = { user: { id: 'auth-1', email: 'a@b.com' } }
 const creds = { email: 'a@b.com', password: 'secret123' }
 
 function wrapper({ children }: { children: ReactNode }) {
-  return createElement(AuthProvider, null, children)
+  return createElement(Services, {
+    children: createElement(AuthProvider, null, children),
+  })
 }
 
 // Wire the fake service; returns the unsubscribe spy and a way to push a

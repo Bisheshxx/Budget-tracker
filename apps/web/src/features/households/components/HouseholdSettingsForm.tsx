@@ -2,16 +2,16 @@ import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { Control } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { householdSettingsSchema } from '#/features/households/schemas/household.schema'
+import { householdSettingsSchema } from '@budget/ledger/households/household.schema'
 import type {
   HouseholdSettingsFormValues,
   HouseholdSettingsInput,
-} from '#/features/households/schemas/household.schema'
+} from '@budget/ledger/households/household.schema'
 import { useUpdateHouseholdSettings } from '#/features/households/hooks/use-update-household-settings'
 import {
   listTimeZones,
   timeZoneLabel,
-} from '#/features/households/utils/time-zone.util'
+} from '@budget/ledger/households/time-zone.util'
 import { CURRENCIES } from '@budget/domain/constants/currency.constant'
 import { deviceTimeZone } from '@budget/domain/lib/period'
 import { getErrorMessage } from '#/lib/errors'

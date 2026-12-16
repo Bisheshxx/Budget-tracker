@@ -4,7 +4,7 @@ import {
   emailLinkSchema,
   emailSchema,
   newPasswordSchema,
-} from '#/features/auth/schemas/auth.schema'
+} from './auth.schema'
 import type {
   AuthSession,
   Credentials,

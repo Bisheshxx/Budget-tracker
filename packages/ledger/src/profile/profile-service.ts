@@ -1,7 +1,7 @@
 import { parseOrThrow } from '@budget/domain/utils/validation.util'
-import { onboardingSchema } from './schema'
+import { onboardingSchema } from './profile.schema'
 import { toCents } from '@budget/domain/lib/money'
-import type { OnboardingInput } from './schema'
+import type { OnboardingInput } from './profile.schema'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'
 import type { IProfileRepository } from '@budget/api/profile/IProfileRepository'
 

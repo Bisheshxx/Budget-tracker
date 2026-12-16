@@ -1,16 +1,19 @@
+import { useServices } from '@budget/ledger/services-context'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useAuth } from '#/features/auth/contexts/auth-context'
 import { useProfile } from '#/shared/hooks/use-profile'
-import { profileService } from '#/features/profile'
-import { CURRENCIES, onboardingSchema } from '#/features/profile/schema'
+import {
+  CURRENCIES,
+  onboardingSchema,
+} from '@budget/ledger/profile/profile.schema'
 import { PeriodStartField } from '#/shared/components/PeriodStartField'
 import { fromCents } from '@budget/domain/lib/money'
 import type {
   OnboardingFormValues,
   OnboardingInput,
-} from '#/features/profile/schema'
+} from '@budget/ledger/profile/profile.schema'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'
 import { Button } from '#/components/ui/button'
@@ -49,6 +52,7 @@ function toFormValues(profile: UserProfile): OnboardingFormValues {
 // it persists via the repository and refreshes the profile query so currency and
 // Period boundaries update everywhere they're read.
 export function SettingsForm({ profile }: { profile: UserProfile }) {
+  const { profile: profileService } = useServices()
   const { session } = useAuth()
   const { refresh } = useProfile()
   const [saved, setSaved] = useState(false)

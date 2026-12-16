@@ -49,10 +49,28 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       from `useServices()`; `createQueryHarness(fakes)` provides fake services.
       `src/data/categories` and `features/categories/index.ts` removed.
       `use-categories` itself stays in web until `useLedger` moves.
-- [ ] 4b. Session chain: auth, profile, households, `useLedger`
+- [x] 4b. Session services: `AuthService`, `OAuthConsentService`,
+      `ProfileService`, `HouseholdService` and their schemas / `auth.constant` /
+      `time-zone.util` moved to `packages/ledger/src/{auth,profile,households}`
+      (flat per feature). `createServices` builds them; the auth context, the
+      profile/household hooks and components take them from `useServices()`.
+      Barrels `features/{auth,profile,households}/index.ts` and
+      `data/{auth,oauth,profile,households}` removed. Tests: `withServices(fakes)`
+      (`tests/helpers/services.ts`) for component tests; household fixtures
+      copied to `packages/ledger/tests/helpers/household.ts`.
+- [ ] 4c. Session hooks: `use-profile`, `use-households`, `use-ledger` (the
+      active-household store needs a sync storage seam), auth context
+- [ ] 4d+. transactions, recurring, reports, goals; then their hooks
 - [ ] 4c+. transactions, recurring, reports, goals, oauth; then hooks
 
 ## Notes
+
+- fallow can't follow a service taken from `useServices()` to its class
+  members: a moved service needs a test that calls its methods on a
+  `new X(repo)` directly (OAuthConsentService got one for this reason).
+- The codemods live in the session scratchpad (`move.py`: rewrite imports
+  from a move map then `git mv`; `use_services.py`: swap a barrel singleton
+  for `useServices()`), not committed.
 
 - Package source uses relative imports; package tests import `#/<path>` (own `src`).
 - The temporary import codemod lives outside the repo (not committed).

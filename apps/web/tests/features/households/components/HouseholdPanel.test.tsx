@@ -2,7 +2,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useUiStore } from '#/shared/stores/ui-store.ts'
-import { defaultPermissions, household } from '../../../helpers/household.ts'
+import { HouseholdService } from '@budget/ledger/households/household-service'
+import {
+  defaultPermissions,
+  fakeHouseholdRepo,
+  household,
+} from '../../../helpers/household.ts'
+import { withServices } from '../../../helpers/services.ts'
 
 const { useHouseholds, useProfile } = vi.hoisted(() => ({
   useHouseholds: vi.fn(),
@@ -11,13 +17,6 @@ const { useHouseholds, useProfile } = vi.hoisted(() => ({
 
 vi.mock('#/shared/hooks/use-households', () => ({ useHouseholds }))
 vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
-// Keep the real "who may invite" rule; nothing here touches the backend.
-vi.mock('#/features/households', async () => {
-  const { HouseholdService } =
-    await import('#/features/households/services/household-service.ts')
-  const { fakeHouseholdRepo } = await import('../../../helpers/household.ts')
-  return { householdService: new HouseholdService(fakeHouseholdRepo()) }
-})
 vi.mock('#/features/households/components/HouseholdSettingsForm', () => ({
   HouseholdSettingsForm: () => <div>settings form</div>,
 }))
@@ -36,7 +35,12 @@ const { HouseholdPanel } =
 function show(active: ReturnType<typeof household> | null) {
   useHouseholds.mockReturnValue({ active })
   useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
-  return render(<HouseholdPanel />)
+  // Keep the real "who may invite" rule; nothing here touches the backend.
+  return render(<HouseholdPanel />, {
+    wrapper: withServices({
+      households: new HouseholdService(fakeHouseholdRepo()),
+    }),
+  })
 }
 
 afterEach(() => {

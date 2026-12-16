@@ -1,5 +1,5 @@
+import { useServices } from '@budget/ledger/services-context'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { authService } from '#/features/auth'
 import { deviceTimeZone } from '@budget/domain/lib/period'
 import type { ReactNode } from 'react'
 import type {
@@ -35,6 +35,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { auth: authService } = useServices()
   const [session, setSession] = useState<AuthSession | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -62,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false
       unsubscribe()
     }
-  }, [])
+  }, [authService])
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -82,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       exchangeOAuthCode: (code) => authService.exchangeOAuthCode(code),
       signOut: () => authService.signOut(),
     }),
-    [session, loading],
+    [authService, session, loading],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

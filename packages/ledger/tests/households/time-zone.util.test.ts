@@ -3,7 +3,7 @@ import {
   isKnownTimeZone,
   listTimeZones,
   timeZoneLabel,
-} from '#/features/households/utils/time-zone.util.ts'
+} from '#/households/time-zone.util.ts'
 
 describe('isKnownTimeZone', () => {
   it('recognises IANA zone names', () => {

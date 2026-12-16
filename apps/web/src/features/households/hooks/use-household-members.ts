@@ -1,10 +1,11 @@
+import { useServices } from '@budget/ledger/services-context'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { householdService } from '#/features/households'
 import { queryKeys } from '@budget/ledger/query-keys'
 
 // The active members of a Household. Reads the same cached "people" list the
 // author names use (#/shared/hooks/use-entry-authors) and narrows it here.
 export function useHouseholdMembers(householdId: string) {
+  const { households: householdService } = useServices()
   return useQuery({
     queryKey: queryKeys.households.people(householdId),
     queryFn: () => householdService.listPeople(householdId),
@@ -17,6 +18,7 @@ export function useHouseholdMembers(householdId: string) {
 // list says (their role, or whether the group is there at all), so those
 // refresh it too — after leaving, the active Household falls back to Personal.
 export function useMembershipMutations(householdId: string) {
+  const { households: householdService } = useServices()
   const queryClient = useQueryClient()
   const refreshPeople = () =>
     queryClient.invalidateQueries({

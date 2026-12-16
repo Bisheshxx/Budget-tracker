@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '#/features/auth/contexts/auth-context'
-import { newPasswordSchema } from '#/features/auth/schemas/auth.schema'
+import { newPasswordSchema } from '@budget/ledger/auth/auth.schema'
 import { errorMessage } from '#/features/auth/utils/auth.util'
 import { AuthCard } from '#/features/auth/components/AuthCard'
 import { Button } from '#/components/ui/button'
@@ -16,7 +16,7 @@ import {
   FormLabel,
   FormMessage,
 } from '#/components/ui/form'
-import type { NewPasswordInput } from '#/features/auth/schemas/auth.schema'
+import type { NewPasswordInput } from '@budget/ledger/auth/auth.schema'
 import type { EmailLinkToken } from '@budget/domain/types/auth.type'
 
 const PASSWORD_FIELDS = [

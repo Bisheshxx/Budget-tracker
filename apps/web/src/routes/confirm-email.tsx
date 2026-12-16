@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { emailLinkSearchSchema } from '#/features/auth/schemas/auth.schema'
+import { emailLinkSearchSchema } from '@budget/ledger/auth/auth.schema'
 import { ConfirmEmail } from '#/features/auth/components/ConfirmEmail'
 
 // Landing page for the confirmation email's link

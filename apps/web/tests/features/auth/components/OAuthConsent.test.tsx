@@ -32,9 +32,6 @@ vi.mock(
 vi.mock('#/features/auth/contexts/auth-context', () => ({
   useAuth: () => auth,
 }))
-vi.mock('#/features/auth', () => ({
-  oauthConsentService: { getAuthorization, decide },
-}))
 
 const { OAuthConsent } =
   await import('#/features/auth/components/OAuthConsent.tsx')
@@ -51,7 +48,9 @@ const INVALID = /invalid or has expired/i
 const onRedirect = vi.fn()
 
 function show() {
-  const { wrapper } = createQueryHarness()
+  const { wrapper } = createQueryHarness({
+    oauthConsent: { getAuthorization, decide },
+  })
   return render(<OAuthConsent search={SEARCH} onRedirect={onRedirect} />, {
     wrapper,
   })

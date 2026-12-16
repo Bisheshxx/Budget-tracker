@@ -3,13 +3,13 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '#/features/auth/contexts/auth-context'
-import { emailSchema } from '#/features/auth/schemas/auth.schema'
+import { emailSchema } from '@budget/ledger/auth/auth.schema'
 import { errorMessage } from '#/features/auth/utils/auth.util'
 import { AuthCard } from '#/features/auth/components/AuthCard'
 import { EmailField } from '#/features/auth/components/EmailField'
 import { Button } from '#/components/ui/button'
 import { Form } from '#/components/ui/form'
-import type { EmailInput } from '#/features/auth/schemas/auth.schema'
+import type { EmailInput } from '@budget/ledger/auth/auth.schema'
 
 // Ask for a reset link. The API answers the same whether or not the account
 // exists (so nobody can probe for accounts), and so does this screen.
