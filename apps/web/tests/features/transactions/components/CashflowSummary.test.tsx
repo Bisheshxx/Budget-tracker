@@ -16,7 +16,7 @@ const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }))
 vi.mock('#/features/transactions/hooks/use-transactions', () => ({
   usePeriodSummary,
 }))
-vi.mock('#/shared/hooks/use-ledger', () => ({ useLedger }))
+vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
 vi.mock('#/shared/hooks/use-categories', () => ({ useCategories }))
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }))
 

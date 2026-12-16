@@ -58,10 +58,20 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       `data/{auth,oauth,profile,households}` removed. Tests: `withServices(fakes)`
       (`tests/helpers/services.ts`) for component tests; household fixtures
       copied to `packages/ledger/tests/helpers/household.ts`.
-- [ ] 4c. Session hooks: `use-profile`, `use-households`, `use-ledger` (the
-      active-household store needs a sync storage seam), auth context
-- [ ] 4d+. transactions, recurring, reports, goals; then their hooks
-- [ ] 4c+. transactions, recurring, reports, goals, oauth; then hooks
+- [x] 4c. Session layer: the auth context (`.ts`, `AuthProvider` takes
+      `oauthRedirectUrl`; web passes it from `src/composition.ts`), `useProfile`,
+      `useHouseholds`, `useLedger`/`PinLedger` and the active-household store moved
+      to `packages/ledger`. New `DevicePreferences` seam (`preferences.ts`, sync
+      get/set/subscribe, plus `memoryPreferences()`); `createServices(dataSource,
+{ preferences })`; web `src/platform/web-preferences.ts` (localStorage +
+      storage event). The `auth-context` boundary carve-out is gone from the web
+      ESLint config. Not verified: client hydration in a real browser (the
+      Playwright browser was held by another session); SSR of /login, /signup, /,
+      /dashboard, /settings returned 200.
+- [ ] 4d+. transactions, recurring, reports, goals (service + hooks per
+      commit), then the shared ledger hooks (`use-categories`,
+      `use-transaction-mutations`, `use-household-events`, ...), then fold
+      `src/data/index.ts` into `src/composition.ts`
 
 ## Notes
 

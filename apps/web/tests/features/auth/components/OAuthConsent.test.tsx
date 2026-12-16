@@ -29,7 +29,7 @@ vi.mock(
   '@tanstack/react-router',
   async () => (await import('../../../helpers/router.tsx')).routerMock,
 )
-vi.mock('#/features/auth/contexts/auth-context', () => ({
+vi.mock('@budget/ledger/auth/auth-context', () => ({
   useAuth: () => auth,
 }))
 

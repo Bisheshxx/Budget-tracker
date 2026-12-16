@@ -2,17 +2,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { household } from '../../helpers/household.ts'
+import { household } from './helpers/household.ts'
 
 const { useProfile, useHouseholds } = vi.hoisted(() => ({
   useProfile: vi.fn(),
   useHouseholds: vi.fn(),
 }))
 
-vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
-vi.mock('#/shared/hooks/use-households', () => ({ useHouseholds }))
+vi.mock('#/profile/use-profile', () => ({ useProfile }))
+vi.mock('#/households/use-households', () => ({ useHouseholds }))
 
-const { PinLedger, useLedger } = await import('#/shared/hooks/use-ledger.ts')
+const { PinLedger, useLedger } = await import('#/use-ledger.ts')
 
 const flat = household({
   id: 'flat',

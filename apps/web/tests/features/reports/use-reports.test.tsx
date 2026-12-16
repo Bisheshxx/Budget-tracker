@@ -12,7 +12,7 @@ import { ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
 const { useLedger } = vi.hoisted(() => ({ useLedger: vi.fn() }))
 const { getReport } = vi.hoisted(() => ({ getReport: vi.fn() }))
 
-vi.mock('#/shared/hooks/use-ledger', () => ({ useLedger }))
+vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
 vi.mock('#/features/reports', () => ({
   reportService: { getReport },
 }))

@@ -12,8 +12,8 @@ import { RootErrorBoundary } from '#/components/RootErrorBoundary'
 import { Toaster } from '#/components/ui/sonner'
 import { TooltipProvider } from '#/components/ui/tooltip'
 import { ServicesProvider } from '@budget/ledger/services-context'
-import { AuthProvider } from '#/features/auth/contexts/auth-context'
-import { services } from '#/composition'
+import { AuthProvider } from '@budget/ledger/auth/auth-context'
+import { oauthRedirectUrl, services } from '#/composition'
 import { CreateHouseholdDialog } from '#/features/households/components/CreateHouseholdDialog'
 
 import TanStackQueryDevtools from '#/integrations/tanstack-query/devtools'
@@ -63,7 +63,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="flex flex-col font-sans antialiased [overflow-wrap:anywhere] selection:bg-primary/20">
         <ServicesProvider services={services}>
-          <AuthProvider>
+          <AuthProvider oauthRedirectUrl={oauthRedirectUrl}>
             <TooltipProvider>
               <Header />
               <div className="flex flex-1 flex-col">{children}</div>

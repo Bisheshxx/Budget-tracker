@@ -1,9 +1,9 @@
-import { useServices } from '@budget/ledger/services-context'
+import { useServices } from '../services-context'
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { useAuth } from '#/features/auth/contexts/auth-context'
+import { queryKeys } from '../query-keys'
+import { useAuth } from '../auth/auth-context'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'
-import type { ProfileService } from '@budget/ledger/profile/profile-service'
+import type { ProfileService } from './profile-service'
 
 interface ProfileResult {
   profile: UserProfile | null

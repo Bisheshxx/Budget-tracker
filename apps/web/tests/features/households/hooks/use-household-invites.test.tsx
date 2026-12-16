@@ -15,7 +15,7 @@ const { useProfile, householdService } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
+vi.mock('@budget/ledger/profile/use-profile', () => ({ useProfile }))
 
 const { useAcceptInvite, useHouseholdInvites, useInvitePreview } =
   await import('#/features/households/hooks/use-household-invites.ts')

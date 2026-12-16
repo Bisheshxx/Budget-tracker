@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAuth } from '#/features/auth/contexts/auth-context'
+import { useAuth } from '@budget/ledger/auth/auth-context'
 import { errorMessage } from '#/features/auth/utils/auth.util'
 import { Button } from '#/components/ui/button'
 

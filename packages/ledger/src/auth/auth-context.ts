@@ -1,5 +1,12 @@
-import { useServices } from '@budget/ledger/services-context'
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { useServices } from '../services-context'
+import {
+  createContext,
+  createElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { deviceTimeZone } from '@budget/domain/lib/period'
 import type { ReactNode } from 'react'
 import type {
@@ -25,7 +32,7 @@ interface AuthContextValue {
   /** Email a reset link (always succeeds, so accounts can't be probed). */
   requestPasswordReset: (email: string) => Promise<void>
   resetPassword: (input: PasswordReset) => Promise<void>
-  /** Kick off the Google OAuth redirect, returning to /auth/callback. */
+  /** Kick off the Google OAuth redirect, returning to `oauthRedirectUrl`. */
   signInWithGoogle: () => Promise<void>
   /** Finish Google sign-in with the code from the redirect. */
   exchangeOAuthCode: (code: string) => Promise<AuthSession>
@@ -34,7 +41,17 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({
+  oauthRedirectUrl,
+  children,
+}: {
+  /**
+   * Where the OAuth provider sends the user back to (the web app's
+   * /auth/callback, a deep link on mobile). Called when sign-in starts.
+   */
+  oauthRedirectUrl: () => string
+  children: ReactNode
+}) {
   const { auth: authService } = useServices()
   const [session, setSession] = useState<AuthSession | null>(null)
   const [loading, setLoading] = useState(true)
@@ -77,16 +94,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetPassword: (input) => authService.resetPassword(input),
       signInWithGoogle: () =>
         authService.signInWithOAuth('google', {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: oauthRedirectUrl(),
           timeZone: deviceTimeZone(),
         }),
       exchangeOAuthCode: (code) => authService.exchangeOAuthCode(code),
       signOut: () => authService.signOut(),
     }),
-    [authService, session, loading],
+    [authService, oauthRedirectUrl, session, loading],
   )
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return createElement(AuthContext.Provider, { value }, children)
 }
 
 export function useAuth(): AuthContextValue {

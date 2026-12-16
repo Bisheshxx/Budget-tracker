@@ -11,7 +11,7 @@ import {
   invalidateTransactionViews,
   queryKeys,
 } from '@budget/ledger/query-keys'
-import { useLedger } from '#/shared/hooks/use-ledger'
+import { useLedger } from '@budget/ledger/use-ledger'
 import { CATEGORY_PAGE_SIZE } from '@budget/domain/constants/categories.constant'
 import type {
   CategoryCreateInput,

@@ -9,8 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import { useAuth } from '#/features/auth/contexts/auth-context'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { useAuth } from '@budget/ledger/auth/auth-context'
+import { useProfile } from '@budget/ledger/profile/use-profile'
 import { UserAvatar } from '#/shared/components/UserAvatar'
 import { HouseholdSwitcher } from '#/shared/components/HouseholdSwitcher'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'

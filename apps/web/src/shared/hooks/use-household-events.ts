@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { realtimeRepository } from '#/data/realtime'
-import { useLedger } from '#/shared/hooks/use-ledger'
+import { useLedger } from '@budget/ledger/use-ledger'
 import { invalidateHouseholdResources } from '@budget/ledger/query-keys'
 
 // Keeps the active Household's screens current while others change it: listens

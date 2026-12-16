@@ -1,7 +1,7 @@
 import { createContext, createElement, useContext, useMemo } from 'react'
 import type { ReactNode } from 'react'
-import { useHouseholds } from '#/shared/hooks/use-households'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { useHouseholds } from './households/use-households'
+import { useProfile } from './profile/use-profile'
 import { deviceTimeZone, todayInZone } from '@budget/domain/lib/period'
 import type { Ledger } from '@budget/domain/types/household.type'
 

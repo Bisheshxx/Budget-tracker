@@ -12,7 +12,7 @@ const { subscribe, useLedger } = vi.hoisted(() => ({
 }))
 
 vi.mock('#/data/realtime', () => ({ realtimeRepository: { subscribe } }))
-vi.mock('#/shared/hooks/use-ledger', () => ({ useLedger }))
+vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
 
 const { useHouseholdEvents } =
   await import('#/shared/hooks/use-household-events.ts')

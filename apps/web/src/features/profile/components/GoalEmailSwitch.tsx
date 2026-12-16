@@ -1,6 +1,6 @@
 import { useServices } from '@budget/ledger/services-context'
 import { useState } from 'react'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { useProfile } from '@budget/ledger/profile/use-profile'
 import { Label } from '#/components/ui/label'
 import { Switch } from '#/components/ui/switch'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'

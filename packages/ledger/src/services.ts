@@ -4,6 +4,7 @@ import { CategoryService } from './categories/category-service'
 import { HouseholdService } from './households/household-service'
 import { ProfileService } from './profile/profile-service'
 import type { IDataSource } from '@budget/api/IDataSource'
+import type { DevicePreferences } from './preferences'
 
 // Every service the ledger hooks use, built from one data source. Each app's
 // composition root (apps/<app>/src/composition.ts) calls this once and hands
@@ -16,14 +17,25 @@ export interface Services {
   profile: ProfileService
   households: HouseholdService
   categories: CategoryService
+  /** This device's small UI settings (e.g. the active Household). */
+  preferences: DevicePreferences
 }
 
-export function createServices(dataSource: IDataSource): Services {
+/** What the app supplies besides its data source. */
+export interface Device {
+  preferences: DevicePreferences
+}
+
+export function createServices(
+  dataSource: IDataSource,
+  device: Device,
+): Services {
   return {
     auth: new AuthService(dataSource.auth),
     oauthConsent: new OAuthConsentService(dataSource.oauthConsent),
     profile: new ProfileService(dataSource.profile),
     households: new HouseholdService(dataSource.households),
     categories: new CategoryService(dataSource.categories),
+    preferences: device.preferences,
   }
 }

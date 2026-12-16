@@ -12,7 +12,7 @@ const { useLedger, create, update } = vi.hoisted(() => ({
   update: vi.fn(),
 }))
 
-vi.mock('#/shared/hooks/use-ledger', () => ({ useLedger }))
+vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
 vi.mock('#/features/transactions', () => ({
   transactionService: { create, update },
 }))

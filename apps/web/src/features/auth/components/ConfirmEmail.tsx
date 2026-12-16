@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { useAuth } from '#/features/auth/contexts/auth-context'
+import { useAuth } from '@budget/ledger/auth/auth-context'
 import { useRunOnce } from '#/features/auth/hooks/use-run-once'
 import {
   errorMessage,

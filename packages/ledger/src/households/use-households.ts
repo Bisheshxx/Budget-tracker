@@ -1,13 +1,12 @@
-import { useServices } from '@budget/ledger/services-context'
+import { useServices } from '../services-context'
 import { useCallback, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { queryKeys } from '../query-keys'
+import { useProfile } from '../profile/use-profile'
 import {
   readActiveHouseholdId,
-  subscribeActiveHousehold,
   writeActiveHouseholdId,
-} from '#/shared/lib/active-household-storage'
+} from './active-household'
 import type { Household } from '@budget/domain/types/household.type'
 
 const NO_HOUSEHOLDS: readonly Household[] = []
@@ -25,9 +24,9 @@ interface HouseholdsResult {
 // The user's Households and which one is active. Lives in shared (like
 // useProfile) because the app chrome and every ledger feature read it. The list
 // is server state in the TanStack Query cache; the active id is a per-device
-// preference (see #/shared/lib/active-household-storage).
+// preference (see ./active-household).
 export function useHouseholds(): HouseholdsResult {
-  const { households: householdService } = useServices()
+  const { households: householdService, preferences } = useServices()
   const { profile, loading: profileLoading } = useProfile()
   const profileId = profile?.id ?? null
 
@@ -40,8 +39,8 @@ export function useHouseholds(): HouseholdsResult {
   })
 
   const rememberedId = useSyncExternalStore(
-    subscribeActiveHousehold,
-    () => (profileId ? readActiveHouseholdId(profileId) : null),
+    preferences.subscribe,
+    () => (profileId ? readActiveHouseholdId(preferences, profileId) : null),
     () => null,
   )
 
@@ -49,9 +48,9 @@ export function useHouseholds(): HouseholdsResult {
 
   const setActive = useCallback(
     (householdId: string) => {
-      if (profileId) writeActiveHouseholdId(profileId, householdId)
+      if (profileId) writeActiveHouseholdId(preferences, profileId, householdId)
     },
-    [profileId],
+    [preferences, profileId],
   )
 
   return {

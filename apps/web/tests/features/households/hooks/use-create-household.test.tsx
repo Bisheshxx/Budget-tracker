@@ -10,7 +10,7 @@ const { useProfile, create } = vi.hoisted(() => ({
   create: vi.fn(),
 }))
 
-vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
+vi.mock('@budget/ledger/profile/use-profile', () => ({ useProfile }))
 
 const { useCreateHousehold } =
   await import('#/features/households/hooks/use-create-household.ts')

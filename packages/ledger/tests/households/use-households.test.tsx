@@ -1,21 +1,22 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { createQueryHarness } from '../../helpers/query-client.ts'
-import { HouseholdService } from '@budget/ledger/households/household-service'
-import { fakeHouseholdRepo, household } from '../../helpers/household.ts'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import { HouseholdService } from '#/households/household-service'
+import { fakeHouseholdRepo, household } from '../helpers/household.ts'
+import { memoryPreferences } from '#/preferences.ts'
 
 const { useProfile, list } = vi.hoisted(() => ({
   useProfile: vi.fn(),
   list: vi.fn(),
 }))
 
-vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
+vi.mock('#/profile/use-profile', () => ({ useProfile }))
 // Fake the data call, keep the real "which one is active" rule.
 const real = new HouseholdService(fakeHouseholdRepo())
 const households = { list, resolveActive: real.resolveActive.bind(real) }
 
-const { useHouseholds } = await import('#/shared/hooks/use-households.ts')
+const { useHouseholds } = await import('#/households/use-households.ts')
 
 const personal = household({
   id: 'personal',
@@ -25,14 +26,16 @@ const personal = household({
 })
 const flat = household({ id: 'flat', name: 'Flat' })
 
+let preferences = memoryPreferences()
+
 afterEach(() => {
   vi.clearAllMocks()
-  window.localStorage.clear()
+  preferences = memoryPreferences()
 })
 
 function renderHouseholds() {
   return renderHook(() => useHouseholds(), {
-    wrapper: createQueryHarness({ households }).wrapper,
+    wrapper: createQueryHarness({ households, preferences }).wrapper,
   })
 }
 
@@ -74,13 +77,11 @@ describe('useHouseholds', () => {
     act(() => result.current.setActive('flat'))
 
     expect(result.current.active).toEqual(flat)
-    expect(
-      window.localStorage.getItem('budget:active-household:profile-1'),
-    ).toBe('flat')
+    expect(preferences.get('budget:active-household:profile-1')).toBe('flat')
   })
 
   it('restores the remembered Household on a later visit', async () => {
-    window.localStorage.setItem('budget:active-household:profile-1', 'flat')
+    preferences.set('budget:active-household:profile-1', 'flat')
     signedIn()
 
     const { result } = renderHouseholds()
@@ -89,7 +90,7 @@ describe('useHouseholds', () => {
   })
 
   it("never activates another profile's remembered Household", async () => {
-    window.localStorage.setItem('budget:active-household:profile-2', 'flat')
+    preferences.set('budget:active-household:profile-2', 'flat')
     signedIn()
 
     const { result } = renderHouseholds()
@@ -98,7 +99,7 @@ describe('useHouseholds', () => {
   })
 
   it('falls back to Personal when the remembered group is gone', async () => {
-    window.localStorage.setItem('budget:active-household:profile-1', 'removed')
+    preferences.set('budget:active-household:profile-1', 'removed')
     signedIn()
 
     const { result } = renderHouseholds()

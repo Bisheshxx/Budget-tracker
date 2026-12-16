@@ -1,7 +1,7 @@
 import { fromCents } from '@budget/domain/lib/money'
 import { QuickAddForm } from '#/shared/components/QuickAddForm'
-import { useHouseholds } from '#/shared/hooks/use-households'
-import { PinLedger, useLedger } from '#/shared/hooks/use-ledger'
+import { useHouseholds } from '@budget/ledger/households/use-households'
+import { PinLedger, useLedger } from '@budget/ledger/use-ledger'
 import type { Goal } from '@budget/domain/types/goal.type'
 
 // "Add reward expense": the ordinary add-transaction form, prefilled with the

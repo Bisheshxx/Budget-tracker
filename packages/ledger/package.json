@@ -26,9 +26,12 @@
   "devDependencies": {
     "@budget/config": "workspace:*",
     "@tanstack/eslint-config": "catalog:",
+    "@testing-library/react": "catalog:",
     "@types/react": "catalog:",
     "eslint": "catalog:",
+    "jsdom": "catalog:",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

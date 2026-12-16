@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { useProfile } from '@budget/ledger/profile/use-profile'
 import { SettingsForm } from '#/features/profile/components/SettingsForm'
 import { GoalEmailSwitch } from '#/features/profile/components/GoalEmailSwitch'
 import { HouseholdPanel } from '#/features/households/components/HouseholdPanel'

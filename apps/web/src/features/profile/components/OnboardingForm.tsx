@@ -1,8 +1,8 @@
 import { useServices } from '@budget/ledger/services-context'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useAuth } from '#/features/auth/contexts/auth-context'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { useAuth } from '@budget/ledger/auth/auth-context'
+import { useProfile } from '@budget/ledger/profile/use-profile'
 import {
   CURRENCIES,
   onboardingSchema,

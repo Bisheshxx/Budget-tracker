@@ -13,7 +13,7 @@ import {
 } from '@budget/ledger/households/time-zone.util'
 import { CURRENCIES } from '@budget/domain/constants/currency.constant'
 import { deviceTimeZone } from '@budget/domain/lib/period'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { useProfile } from '@budget/ledger/profile/use-profile'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'
 import { PeriodStartField } from '#/shared/components/PeriodStartField'
 import { Button } from '#/components/ui/button'

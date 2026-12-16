@@ -8,7 +8,7 @@ const { signInWithGoogle } = vi.hoisted(() => ({
   signInWithGoogle: vi.fn(),
 }))
 
-vi.mock('#/features/auth/contexts/auth-context.tsx', () => ({
+vi.mock('@budget/ledger/auth/auth-context', () => ({
   useAuth: () => ({ signInWithGoogle }),
 }))
 

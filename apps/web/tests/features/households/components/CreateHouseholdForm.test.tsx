@@ -14,7 +14,7 @@ const { useProfile, mutateAsync } = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
 }))
 
-vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
+vi.mock('@budget/ledger/profile/use-profile', () => ({ useProfile }))
 vi.mock('#/features/households/hooks/use-create-household', () => ({
   useCreateHousehold: () => ({ mutateAsync }),
 }))

@@ -10,7 +10,7 @@ import {
   invalidateTransactionViews,
   queryKeys,
 } from '@budget/ledger/query-keys'
-import { useLedger } from '#/shared/hooks/use-ledger'
+import { useLedger } from '@budget/ledger/use-ledger'
 import { daysIntoPeriod, resolvePeriod } from '@budget/domain/lib/period'
 import type { PeriodRange } from '@budget/domain/lib/period'
 import type {

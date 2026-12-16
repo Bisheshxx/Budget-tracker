@@ -22,10 +22,10 @@ vi.mock('#/features/recurring/use-recurring', () => ({
   useRecentlyPosted,
   useUndoOccurrence: () => ({ mutateAsync: undo, isPending: false }),
 }))
-vi.mock('#/shared/hooks/use-ledger', () => ({
+vi.mock('@budget/ledger/use-ledger', () => ({
   useLedger: () => ledgerLoaded(),
 }))
-vi.mock('#/shared/hooks/use-households', () => ({ useHouseholds }))
+vi.mock('@budget/ledger/households/use-households', () => ({ useHouseholds }))
 vi.mock('#/shared/components/QuickAddForm', () => ({
   QuickAddForm: () => <p>edit form</p>,
 }))

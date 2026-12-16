@@ -6,7 +6,7 @@ const { resendConfirmation } = vi.hoisted(() => ({
   resendConfirmation: vi.fn(),
 }))
 
-vi.mock('#/features/auth/contexts/auth-context', () => ({
+vi.mock('@budget/ledger/auth/auth-context', () => ({
   useAuth: () => ({ resendConfirmation }),
 }))
 

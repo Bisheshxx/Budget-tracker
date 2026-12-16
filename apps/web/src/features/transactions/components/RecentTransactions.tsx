@@ -10,7 +10,7 @@ import {
 } from '#/features/transactions/utils/group-by-day.util'
 import { rangeToHookBounds } from '@budget/domain/utils/range.util'
 import type { Range } from '@budget/domain/utils/range.util'
-import { useLedger } from '#/shared/hooks/use-ledger'
+import { useLedger } from '@budget/ledger/use-ledger'
 import { useCategoryLookup } from '#/shared/hooks/use-category-lookup'
 import { useEntryAuthors } from '#/shared/hooks/use-entry-authors'
 import { CategoryChip } from '#/shared/components/CategoryChip'

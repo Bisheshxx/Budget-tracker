@@ -15,8 +15,8 @@ const { useHouseholds, useProfile } = vi.hoisted(() => ({
   useProfile: vi.fn(),
 }))
 
-vi.mock('#/shared/hooks/use-households', () => ({ useHouseholds }))
-vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
+vi.mock('@budget/ledger/households/use-households', () => ({ useHouseholds }))
+vi.mock('@budget/ledger/profile/use-profile', () => ({ useProfile }))
 vi.mock('#/features/households/components/HouseholdSettingsForm', () => ({
   HouseholdSettingsForm: () => <div>settings form</div>,
 }))

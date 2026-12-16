@@ -15,8 +15,8 @@ const { useHouseholds, useProfile, listPeople } = vi.hoisted(() => ({
   listPeople: vi.fn(),
 }))
 
-vi.mock('#/shared/hooks/use-households', () => ({ useHouseholds }))
-vi.mock('#/shared/hooks/use-profile', () => ({ useProfile }))
+vi.mock('@budget/ledger/households/use-households', () => ({ useHouseholds }))
+vi.mock('@budget/ledger/profile/use-profile', () => ({ useProfile }))
 // Fake the data call, keep the real labelling rule.
 const real = new HouseholdService(fakeHouseholdRepo())
 const households = { listPeople, authorLabel: real.authorLabel.bind(real) }

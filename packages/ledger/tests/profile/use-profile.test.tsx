@@ -1,22 +1,22 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { createQueryHarness } from '../../helpers/query-client.ts'
-import { queryKeys } from '@budget/ledger/query-keys'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import { queryKeys } from '#/query-keys'
 
 const { useAuth, getProfile } = vi.hoisted(() => ({
   useAuth: vi.fn(),
   getProfile: vi.fn(),
 }))
 
-vi.mock('#/features/auth/contexts/auth-context', () => ({ useAuth }))
+vi.mock('#/auth/auth-context', () => ({ useAuth }))
 const profileService = {
   getProfile,
   isOnboarded: (p: { onboardingCompletedAt: string | null } | null) =>
     p != null && p.onboardingCompletedAt != null,
 }
 
-const { useProfile } = await import('#/shared/hooks/use-profile.ts')
+const { useProfile } = await import('#/profile/use-profile.ts')
 
 const profile = { id: 'profile-1', onboardingCompletedAt: '2026-06-01' }
 

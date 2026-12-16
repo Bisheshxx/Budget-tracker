@@ -5,7 +5,7 @@ import { useUiStore } from '#/shared/stores/ui-store.ts'
 import { household } from '../../helpers/household.ts'
 
 const { useHouseholds } = vi.hoisted(() => ({ useHouseholds: vi.fn() }))
-vi.mock('#/shared/hooks/use-households', () => ({ useHouseholds }))
+vi.mock('@budget/ledger/households/use-households', () => ({ useHouseholds }))
 
 const { HouseholdSwitcher } =
   await import('#/shared/components/HouseholdSwitcher.tsx')

@@ -8,7 +8,7 @@ import {
 import { goalService } from '#/features/goals'
 import { isDataError } from '@budget/api/data-error'
 import { invalidateGoalViews, queryKeys } from '@budget/ledger/query-keys'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { useProfile } from '@budget/ledger/profile/use-profile'
 import type { GoalTermsInput } from '#/features/goals/schema'
 import type {
   CurrentGoalWindow,

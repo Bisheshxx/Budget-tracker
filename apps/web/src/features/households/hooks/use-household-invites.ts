@@ -1,8 +1,8 @@
 import { useServices } from '@budget/ledger/services-context'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@budget/ledger/query-keys'
-import { useProfile } from '#/shared/hooks/use-profile'
-import { writeActiveHouseholdId } from '#/shared/lib/active-household-storage'
+import { useProfile } from '@budget/ledger/profile/use-profile'
+import { writeActiveHouseholdId } from '@budget/ledger/households/active-household'
 
 /** Invite links for a Household that can still be used, and their mutations. */
 export function useHouseholdInvites(householdId: string) {
@@ -43,7 +43,7 @@ export function useInvitePreview(token: string) {
 // Accept an invite, refresh the user's Household list, then switch to the
 // group — in that order, so the switch lands on a Household the list contains.
 export function useAcceptInvite() {
-  const { households: householdService } = useServices()
+  const { households: householdService, preferences } = useServices()
   const { profile } = useProfile()
   const profileId = profile?.id ?? null
   const queryClient = useQueryClient()
@@ -54,7 +54,7 @@ export function useAcceptInvite() {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.households.all(),
       })
-      if (profileId) writeActiveHouseholdId(profileId, householdId)
+      if (profileId) writeActiveHouseholdId(preferences, profileId, householdId)
     },
   })
 }

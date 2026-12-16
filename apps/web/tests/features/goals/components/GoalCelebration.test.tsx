@@ -20,7 +20,7 @@ const { listPendingCelebrations, markCelebrated } = vi.hoisted(() => ({
 vi.mock('#/features/goals', () => ({
   goalService: { listPendingCelebrations, markCelebrated },
 }))
-vi.mock('#/shared/hooks/use-profile', () => ({
+vi.mock('@budget/ledger/profile/use-profile', () => ({
   useProfile: () => ({ profile: { id: 'profile-1' } }),
 }))
 // The prefilled form is the ordinary transaction form; here it only needs to

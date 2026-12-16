@@ -18,7 +18,7 @@ const { useLedger, service } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('#/shared/hooks/use-ledger', () => ({ useLedger }))
+vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
 
 const {
   useCategories,

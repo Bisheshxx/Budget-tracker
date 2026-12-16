@@ -2,8 +2,8 @@ import { useServices } from '@budget/ledger/services-context'
 import { useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@budget/ledger/query-keys'
-import { useHouseholds } from '#/shared/hooks/use-households'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { useHouseholds } from '@budget/ledger/households/use-households'
+import { useProfile } from '@budget/ledger/profile/use-profile'
 import type { HouseholdMember } from '@budget/domain/types/household-member.type'
 
 interface EntryAuthorship {

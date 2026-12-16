@@ -5,7 +5,7 @@ import { createElement } from 'react'
 import type { ReactNode } from 'react'
 import type { AuthSession } from '@budget/domain/types/auth.type'
 import { deviceTimeZone } from '@budget/domain/lib/period'
-import { withServices } from '../../../helpers/services.ts'
+import { withServices } from '../helpers/services.ts'
 
 // The provider is exercised against a fake service — no repository, no
 // backend.
@@ -19,15 +19,17 @@ const service = {
 }
 const Services = withServices({ auth: service })
 
-const { AuthProvider, useAuth } =
-  await import('#/features/auth/contexts/auth-context.tsx')
+const { AuthProvider, useAuth } = await import('#/auth/auth-context.ts')
 
 const session: AuthSession = { user: { id: 'auth-1', email: 'a@b.com' } }
 const creds = { email: 'a@b.com', password: 'secret123' }
 
 function wrapper({ children }: { children: ReactNode }) {
   return createElement(Services, {
-    children: createElement(AuthProvider, null, children),
+    children: createElement(AuthProvider, {
+      oauthRedirectUrl: () => `${window.location.origin}/auth/callback`,
+      children,
+    }),
   })
 }
 

@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
-import { useAuth } from '#/features/auth/contexts/auth-context'
-import { useProfile } from '#/shared/hooks/use-profile'
+import { useAuth } from '@budget/ledger/auth/auth-context'
+import { useProfile } from '@budget/ledger/profile/use-profile'
 import { OnboardingForm } from '#/features/profile/components/OnboardingForm'
 import {
   Card,

@@ -5,6 +5,7 @@
     // The DOM lib types fetch and AbortSignal, which React Native has too.
     // Browser-only globals (window, localStorage, ...) are banned by ESLint.
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "paths": { "#/*": ["./src/*"] }
   }
 }
