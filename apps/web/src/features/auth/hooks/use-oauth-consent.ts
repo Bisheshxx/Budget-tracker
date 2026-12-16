@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { oauthConsentService } from '#/features/auth'
-import { queryKeys } from '#/shared/lib/query-keys'
+import { queryKeys } from '@budget/ledger/query-keys'
 
 /** Who is asking, for the consent page. Only runs once the user is signed in. */
 export function useOAuthAuthorization(search: string, enabled: boolean) {

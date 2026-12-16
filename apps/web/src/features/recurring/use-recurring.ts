@@ -5,7 +5,10 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { recurringService } from '#/features/recurring'
-import { invalidateTransactionViews, queryKeys } from '#/shared/lib/query-keys'
+import {
+  invalidateTransactionViews,
+  queryKeys,
+} from '@budget/ledger/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import { resolvePeriod } from '@budget/domain/lib/period'
 import type { RecentlyPostedItem } from '@budget/api/recurring/IRecurringTransactionRepository'

@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { householdService } from '#/features/households'
-import { queryKeys } from '#/shared/lib/query-keys'
+import { queryKeys } from '@budget/ledger/query-keys'
 import { useHouseholds } from '#/shared/hooks/use-households'
 import { useProfile } from '#/shared/hooks/use-profile'
 import type { HouseholdMember } from '@budget/domain/types/household-member.type'

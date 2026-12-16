@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { CATEGORY_PAGE_SIZE } from '@budget/domain/constants/categories.constant'
-import { queryKeys } from '#/shared/lib/query-keys.ts'
+import { queryKeys } from '@budget/ledger/query-keys'
 import { createQueryHarness } from '../../helpers/query-client.ts'
 import type { Category } from '@budget/domain/types/category.type'
 import { ledger, ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
@@ -19,7 +19,6 @@ const { useLedger, service } = vi.hoisted(() => ({
 }))
 
 vi.mock('#/shared/hooks/use-ledger', () => ({ useLedger }))
-vi.mock('#/features/categories', () => ({ categoryService: service }))
 
 const {
   useCategories,
@@ -70,7 +69,7 @@ describe('useCategories', () => {
     useLedger.mockReturnValue(ledgerPending())
 
     const { result } = renderHook(() => useCategories(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ categories: service }).wrapper,
     })
 
     expect(result.current.loading).toBe(true)
@@ -83,7 +82,7 @@ describe('useCategories', () => {
     service.listAvailable.mockResolvedValue([category('1')])
 
     const { result } = renderHook(() => useCategories(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ categories: service }).wrapper,
     })
 
     await waitFor(() => expect(result.current.categories).toHaveLength(1))
@@ -95,7 +94,7 @@ describe('useCategories', () => {
     service.listAvailable.mockRejectedValue(new Error('down'))
 
     const { result } = renderHook(() => useCategories(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ categories: service }).wrapper,
     })
 
     await waitFor(() => expect(result.current.isError).toBe(true))
@@ -117,7 +116,7 @@ describe('useCategoriesInfinite', () => {
       .mockResolvedValueOnce({ items: [category('999')], nextCursor: null })
 
     const { result } = renderHook(() => useCategoriesInfinite(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ categories: service }).wrapper,
     })
 
     await waitFor(() => expect(result.current.hasNextPage).toBe(true))
@@ -144,7 +143,7 @@ describe('category mutations', () => {
   it('create refreshes the category caches but not the transaction views', async () => {
     useLedger.mockReturnValue(signedIn)
     service.create.mockResolvedValue(category('1'))
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ categories: service })
     harness.seed(keys.list, keys.infinite, keys.txList)
     const input = { name: 'Food', colorHex: 'teal' }
 
@@ -163,7 +162,7 @@ describe('category mutations', () => {
     useLedger.mockReturnValue(ledgerPending(false))
 
     const { result } = renderHook(() => useCreateCategory(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ categories: service }).wrapper,
     })
 
     await expect(result.current.mutateAsync({} as never)).rejects.toThrow(
@@ -184,7 +183,7 @@ describe('category mutations', () => {
     async (name, useHook, variables) => {
       useLedger.mockReturnValue(signedIn)
       service[name].mockResolvedValue(undefined)
-      const harness = createQueryHarness()
+      const harness = createQueryHarness({ categories: service })
       harness.seed(keys.list, keys.infinite, keys.txList, keys.txSummary)
 
       const { result } = renderHook(useHook as AnyMutationHook, {

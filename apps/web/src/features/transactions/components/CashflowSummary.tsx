@@ -4,7 +4,10 @@ import { useLedger } from '#/shared/hooks/use-ledger'
 import { useCategoryLookup } from '#/shared/hooks/use-category-lookup'
 import { CategoryChip } from '#/shared/components/CategoryChip'
 import { RangeFilter } from '#/shared/components/RangeFilter'
-import { formatRangeLabel, rangeToBounds } from '@budget/domain/utils/range.util'
+import {
+  formatRangeLabel,
+  rangeToBounds,
+} from '@budget/domain/utils/range.util'
 import type { Range } from '@budget/domain/utils/range.util'
 import { Money } from '#/shared/components/Money'
 import { MoneyBadge } from '#/shared/components/MoneyBadge'

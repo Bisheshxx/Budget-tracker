@@ -5,12 +5,12 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { categoryService } from '#/features/categories'
+import { useServices } from '@budget/ledger/services-context'
 import {
   invalidateCategoryViews,
   invalidateTransactionViews,
   queryKeys,
-} from '#/shared/lib/query-keys'
+} from '@budget/ledger/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import { CATEGORY_PAGE_SIZE } from '@budget/domain/constants/categories.constant'
 import type {
@@ -18,8 +18,12 @@ import type {
   CategoryUpdateInput,
 } from '@budget/domain/schemas/category.schema'
 import type { Category } from '@budget/domain/types/category.type'
+import type { CategoryService } from '@budget/ledger/categories/category-service'
 
-const categoriesQueryOptions = (householdId: string) =>
+const categoriesQueryOptions = (
+  categoryService: CategoryService,
+  householdId: string,
+) =>
   queryOptions({
     queryKey: queryKeys.categories.list(householdId),
     queryFn: () => categoryService.listAvailable(householdId),
@@ -42,11 +46,12 @@ interface InfiniteCategoriesResult extends CategoriesResult {
 // Household resolves. Lives in shared (not the categories feature) because
 // transactions, recurring, and reports all consume it. See docs/adr/0009.
 export function useCategories(): CategoriesResult {
+  const { categories: categoryService } = useServices()
   const { ledger, loading: ledgerLoading } = useLedger()
   const householdId = ledger?.householdId ?? null
 
   const query = useQuery({
-    ...categoriesQueryOptions(householdId ?? ''),
+    ...categoriesQueryOptions(categoryService, householdId ?? ''),
     enabled: !!householdId,
   })
 
@@ -62,6 +67,7 @@ export function useCategories(): CategoriesResult {
 // Other category consumers keep using useCategories() because they need the
 // complete lookup for selectors and transaction category labels.
 export function useCategoriesInfinite(): InfiniteCategoriesResult {
+  const { categories: categoryService } = useServices()
   const { ledger, loading: ledgerLoading } = useLedger()
   const householdId = ledger?.householdId ?? null
   const id = householdId ?? ''
@@ -91,6 +97,7 @@ export function useCategoriesInfinite(): InfiniteCategoriesResult {
 
 // Create mutation that invalidates the categories list on success.
 export function useCreateCategory() {
+  const { categories: categoryService } = useServices()
   const { ledger } = useLedger()
   const householdId = ledger?.householdId ?? null
   const queryClient = useQueryClient()
@@ -114,6 +121,7 @@ export function useCreateCategory() {
 // transaction summaries and rows, so invalidate categories plus transaction
 // views that render category labels and spend breakdowns.
 export function useUpdateCategory() {
+  const { categories: categoryService } = useServices()
   const { ledger } = useLedger()
   const householdId = ledger?.householdId ?? null
   const queryClient = useQueryClient()
@@ -140,6 +148,7 @@ export function useUpdateCategory() {
 // list, since deleting a category in use nulls those transactions' category
 // (they re-render as Uncategorized).
 export function useDeleteCategory() {
+  const { categories: categoryService } = useServices()
   const { ledger } = useLedger()
   const householdId = ledger?.householdId ?? null
   const queryClient = useQueryClient()

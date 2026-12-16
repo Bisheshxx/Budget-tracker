@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { transactionService } from '#/features/transactions'
-import { invalidateTransactionViews } from '#/shared/lib/query-keys'
+import { invalidateTransactionViews } from '@budget/ledger/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import type { QuickAddInput } from '@budget/domain/schemas/transaction.schema'
 import type { TransactionTarget } from '@budget/domain/types/transaction.type'

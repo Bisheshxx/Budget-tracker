@@ -11,7 +11,10 @@ import { RecentTransactions } from '#/features/transactions/components/RecentTra
 import { RecentlyPosted } from '#/features/recurring/components/RecentlyPosted'
 import { CategoryCreateForm } from '#/features/categories/components/CategoryCreateForm'
 import { rangeSearchSchema } from '@budget/domain/schemas/transaction.schema'
-import { formatRangeLabel, searchToRange } from '@budget/domain/utils/range.util'
+import {
+  formatRangeLabel,
+  searchToRange,
+} from '@budget/domain/utils/range.util'
 import type { QuickAddFormValues } from '@budget/domain/schemas/transaction.schema'
 import type { Transaction } from '@budget/domain/types/transaction.type'
 

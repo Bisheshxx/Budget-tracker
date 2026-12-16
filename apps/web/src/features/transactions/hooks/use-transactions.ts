@@ -6,7 +6,10 @@ import {
 } from '@tanstack/react-query'
 import { transactionService } from '#/features/transactions'
 import { TRANSACTION_PAGE_SIZE } from '@budget/domain/constants/transactions.constant'
-import { invalidateTransactionViews, queryKeys } from '#/shared/lib/query-keys'
+import {
+  invalidateTransactionViews,
+  queryKeys,
+} from '@budget/ledger/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import { daysIntoPeriod, resolvePeriod } from '@budget/domain/lib/period'
 import type { PeriodRange } from '@budget/domain/lib/period'

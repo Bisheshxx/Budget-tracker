@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { createQueryHarness } from '../../helpers/query-client.ts'
-import { queryKeys } from '#/shared/lib/query-keys.ts'
+import { queryKeys } from '@budget/ledger/query-keys'
 
 const { useAuth, getProfile } = vi.hoisted(() => ({
   useAuth: vi.fn(),

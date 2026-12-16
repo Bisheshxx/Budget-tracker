@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { householdService } from '#/features/households'
-import { queryKeys } from '#/shared/lib/query-keys'
+import { queryKeys } from '@budget/ledger/query-keys'
 import type { HouseholdSettingsInput } from '#/features/households/schemas/household.schema'
 
 // Save a group's settings. The Household list carries them (currency, Period

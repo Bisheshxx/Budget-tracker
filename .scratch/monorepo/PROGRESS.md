@@ -10,7 +10,7 @@ Each phase ends green (lint, tests, build, fallow) and is one commit.
 - [x] 1. Workspace shell: app moved to `apps/web`, pnpm workspace + Turborepo — `e3814b7`
 - [x] Docker image + `compose.yaml` for the web app — `6e657e0`
 - [x] 2. `@budget/domain` + `@budget/config` — `378efb9`
-- [x] 3. `@budget/api` + `Platform` seam — `d9af552`
+- [x] 3. `@budget/api` + `Platform` seam — `9b4af95`
 - [ ] 4. `@budget/ledger` + `ServicesProvider`
 - [ ] 5. `@budget/tokens`
 - [ ] 6. `apps/mobile` first slice (Expo)
@@ -34,6 +34,23 @@ Each phase ends green (lint, tests, build, fallow) and is one commit.
   green; dev server renders `/login` and `/`.
 - Not verified end to end: a real sign-in against the local API (would create
   an account in the local database).
+
+## Phase 4: `@budget/ledger` + `ServicesProvider` — in progress
+
+Order: scaffold + categories, then the session chain (auth context, profile,
+households, `useLedger`; the active-household store needs a Platform-style
+seam since it reads `localStorage` synchronously), then one feature per
+commit, then fold `src/data/index.ts` into `src/composition.ts`.
+
+- [x] 4a. Scaffold + categories: `packages/ledger` (`query-keys`,
+      `services` = `createServices`, `services-context` = `ServicesProvider` /
+      `useServices`, `categories/category-service`). Web: `src/composition.ts`,
+      `<ServicesProvider>` in `__root.tsx`, `use-categories` takes the service
+      from `useServices()`; `createQueryHarness(fakes)` provides fake services.
+      `src/data/categories` and `features/categories/index.ts` removed.
+      `use-categories` itself stays in web until `useLedger` moves.
+- [ ] 4b. Session chain: auth, profile, households, `useLedger`
+- [ ] 4c+. transactions, recurring, reports, goals, oauth; then hooks
 
 ## Notes
 

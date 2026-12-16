@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { householdService } from '#/features/households'
-import { queryKeys } from '#/shared/lib/query-keys'
+import { queryKeys } from '@budget/ledger/query-keys'
 import { useProfile } from '#/shared/hooks/use-profile'
 import { writeActiveHouseholdId } from '#/shared/lib/active-household-storage'
 import type { CreateHouseholdInput } from '#/features/households/schemas/household.schema'

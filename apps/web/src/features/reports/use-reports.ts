@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { reportService } from '#/features/reports'
-import { queryKeys } from '#/shared/lib/query-keys'
+import { queryKeys } from '@budget/ledger/query-keys'
 import { useLedger } from '#/shared/hooks/use-ledger'
 import {
   defaultLocaleWeekStartDay,

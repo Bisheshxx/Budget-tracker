@@ -84,6 +84,7 @@ export default [
             'src/components/**/*',
             'src/integrations/**/*',
             'src/platform/**/*',
+            'src/composition.ts',
           ],
         },
         {

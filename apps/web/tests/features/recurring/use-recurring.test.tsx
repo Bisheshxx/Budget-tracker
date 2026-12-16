@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { queryKeys } from '#/shared/lib/query-keys.ts'
+import { queryKeys } from '@budget/ledger/query-keys'
 import { resolvePeriod, todayYmd } from '@budget/domain/lib/period'
 import { createQueryHarness } from '../../helpers/query-client.ts'
 import type { RecurringInput } from '#/features/recurring/schema.ts'

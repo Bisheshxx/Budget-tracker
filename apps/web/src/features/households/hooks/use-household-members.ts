@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { householdService } from '#/features/households'
-import { queryKeys } from '#/shared/lib/query-keys'
+import { queryKeys } from '@budget/ledger/query-keys'
 
 // The active members of a Household. Reads the same cached "people" list the
 // author names use (#/shared/hooks/use-entry-authors) and narrows it here.

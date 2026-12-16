@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { CategoryService } from '#/features/categories/services/category-service.ts'
+import { CategoryService } from '#/categories/category-service.ts'
 import type {
   Category,
   CategoryCreate,

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
-import { createQueryHarness } from '../../helpers/query-client.ts'
+import { createQueryHarness } from './helpers/query-client.ts'
 import {
   invalidateCategoryViews,
   invalidateHouseholdResources,
   invalidateTransactionViews,
   queryKeys,
-} from '#/shared/lib/query-keys.ts'
+} from '#/query-keys.ts'
 
 describe('queryKeys', () => {
   it('scopes every key to its owner', () => {

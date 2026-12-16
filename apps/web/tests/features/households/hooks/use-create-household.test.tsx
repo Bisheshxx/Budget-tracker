@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import { queryKeys } from '#/shared/lib/query-keys.ts'
+import { queryKeys } from '@budget/ledger/query-keys'
 import { createQueryHarness } from '../../../helpers/query-client.ts'
 import type { CreateHouseholdInput } from '#/features/households/schemas/household.schema.ts'
 

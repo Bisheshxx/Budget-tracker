@@ -1,6 +1,6 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { profileService } from '#/features/profile'
-import { queryKeys } from '#/shared/lib/query-keys'
+import { queryKeys } from '@budget/ledger/query-keys'
 import { useAuth } from '#/features/auth/contexts/auth-context'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'
 

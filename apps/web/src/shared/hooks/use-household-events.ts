@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { realtimeRepository } from '#/data/realtime'
 import { useLedger } from '#/shared/hooks/use-ledger'
-import { invalidateHouseholdResources } from '#/shared/lib/query-keys'
+import { invalidateHouseholdResources } from '@budget/ledger/query-keys'
 
 // Keeps the active Household's screens current while others change it: listens
 // to the realtime stream and refetches what each hint names (ADR 0012). Mounted

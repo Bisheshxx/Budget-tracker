@@ -11,7 +11,9 @@ import { NotFound } from '#/components/NotFound'
 import { RootErrorBoundary } from '#/components/RootErrorBoundary'
 import { Toaster } from '#/components/ui/sonner'
 import { TooltipProvider } from '#/components/ui/tooltip'
+import { ServicesProvider } from '@budget/ledger/services-context'
 import { AuthProvider } from '#/features/auth/contexts/auth-context'
+import { services } from '#/composition'
 import { CreateHouseholdDialog } from '#/features/households/components/CreateHouseholdDialog'
 
 import TanStackQueryDevtools from '#/integrations/tanstack-query/devtools'
@@ -60,15 +62,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="flex flex-col font-sans antialiased [overflow-wrap:anywhere] selection:bg-primary/20">
-        <AuthProvider>
-          <TooltipProvider>
-            <Header />
-            <div className="flex flex-1 flex-col">{children}</div>
-            <Footer />
-            <CreateHouseholdDialog />
-            <Toaster />
-          </TooltipProvider>
-        </AuthProvider>
+        <ServicesProvider services={services}>
+          <AuthProvider>
+            <TooltipProvider>
+              <Header />
+              <div className="flex flex-1 flex-col">{children}</div>
+              <Footer />
+              <CreateHouseholdDialog />
+              <Toaster />
+            </TooltipProvider>
+          </AuthProvider>
+        </ServicesProvider>
         <TanStackDevtools
           config={{
             position: 'bottom-right',
