@@ -5,20 +5,20 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useServices } from '@budget/ledger/services-context'
+import { useServices } from '../services-context'
 import {
   invalidateCategoryViews,
   invalidateTransactionViews,
   queryKeys,
-} from '@budget/ledger/query-keys'
-import { useLedger } from '@budget/ledger/use-ledger'
+} from '../query-keys'
+import { useLedger } from '../use-ledger'
 import { CATEGORY_PAGE_SIZE } from '@budget/domain/constants/categories.constant'
 import type {
   CategoryCreateInput,
   CategoryUpdateInput,
 } from '@budget/domain/schemas/category.schema'
 import type { Category } from '@budget/domain/types/category.type'
-import type { CategoryService } from '@budget/ledger/categories/category-service'
+import type { CategoryService } from './category-service'
 
 const categoriesQueryOptions = (
   categoryService: CategoryService,

@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useCategories } from '#/shared/hooks/use-categories'
+import { useCategories } from '@budget/ledger/categories/use-categories'
 import { CategoryIcon } from '#/shared/components/CategoryIcon'
 import { Button } from '#/components/ui/button'
 import {

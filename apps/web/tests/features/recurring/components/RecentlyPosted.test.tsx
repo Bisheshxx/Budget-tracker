@@ -7,8 +7,8 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
-import { ledgerLoaded } from '../../../helpers/ledger.ts'
-import { defaultPermissions, household } from '../../../helpers/household.ts'
+import { ledgerLoaded } from '@budget/ledger/testing/ledger'
+import { defaultPermissions, household } from '@budget/ledger/testing/household'
 import type { RecentlyPostedItem } from '@budget/api/recurring/IRecurringTransactionRepository'
 import type { ReactNode } from 'react'
 

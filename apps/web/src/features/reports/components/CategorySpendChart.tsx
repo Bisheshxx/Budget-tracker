@@ -1,5 +1,5 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
-import { useCategoryLookup } from '#/shared/hooks/use-category-lookup'
+import { useCategoryLookup } from '@budget/ledger/categories/use-category-lookup'
 import { formatMoney } from '@budget/domain/lib/money'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import type { CategorySpend } from '@budget/domain/types/transaction.type'

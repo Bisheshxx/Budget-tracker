@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { createQueryHarness } from '../../helpers/query-client.ts'
-import { ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
-import { queryKeys } from '@budget/ledger/query-keys'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import { ledgerLoaded, ledgerPending } from '../helpers/ledger.ts'
+import { queryKeys } from '#/query-keys'
 import type { HouseholdChange } from '@budget/domain/types/realtime.type'
 
 const { subscribe, useLedger } = vi.hoisted(() => ({
@@ -11,11 +11,10 @@ const { subscribe, useLedger } = vi.hoisted(() => ({
   useLedger: vi.fn(),
 }))
 
-vi.mock('#/data/realtime', () => ({ realtimeRepository: { subscribe } }))
-vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
+vi.mock('#/use-ledger', () => ({ useLedger }))
 
 const { useHouseholdEvents } =
-  await import('#/shared/hooks/use-household-events.ts')
+  await import('#/households/use-household-events.ts')
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -29,7 +28,9 @@ describe('useHouseholdEvents', () => {
       onChange = cb
       return vi.fn()
     })
-    const { wrapper, seed, isStale } = createQueryHarness()
+    const { wrapper, seed, isStale } = createQueryHarness({
+      realtime: { subscribe },
+    })
     seed(
       queryKeys.categories.list('house-1'),
       queryKeys.transactions.infinite('house-1'),
@@ -49,7 +50,7 @@ describe('useHouseholdEvents', () => {
     const unsubscribe = vi.fn()
     subscribe.mockReturnValue(unsubscribe)
     useLedger.mockReturnValue(ledgerPending())
-    const { wrapper } = createQueryHarness()
+    const { wrapper } = createQueryHarness({ realtime: { subscribe } })
 
     const { rerender, unmount } = renderHook(() => useHouseholdEvents(), {
       wrapper,

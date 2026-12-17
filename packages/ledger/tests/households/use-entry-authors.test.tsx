@@ -1,13 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { createQueryHarness } from '../../helpers/query-client.ts'
-import { HouseholdService } from '@budget/ledger/households/household-service'
-import {
-  fakeHouseholdRepo,
-  household,
-  member,
-} from '../../helpers/household.ts'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import { HouseholdService } from '#/households/household-service'
+import { fakeHouseholdRepo, household, member } from '../helpers/household.ts'
 
 const { useHouseholds, useProfile, listPeople } = vi.hoisted(() => ({
   useHouseholds: vi.fn(),
@@ -15,13 +11,13 @@ const { useHouseholds, useProfile, listPeople } = vi.hoisted(() => ({
   listPeople: vi.fn(),
 }))
 
-vi.mock('@budget/ledger/households/use-households', () => ({ useHouseholds }))
-vi.mock('@budget/ledger/profile/use-profile', () => ({ useProfile }))
+vi.mock('#/households/use-households', () => ({ useHouseholds }))
+vi.mock('#/profile/use-profile', () => ({ useProfile }))
 // Fake the data call, keep the real labelling rule.
 const real = new HouseholdService(fakeHouseholdRepo())
 const households = { listPeople, authorLabel: real.authorLabel.bind(real) }
 
-const { useEntryAuthors } = await import('#/shared/hooks/use-entry-authors.ts')
+const { useEntryAuthors } = await import('#/households/use-entry-authors.ts')
 
 function setup(active: ReturnType<typeof household> | null) {
   useHouseholds.mockReturnValue({ active })

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useUiStore } from '#/shared/stores/ui-store.ts'
-import { household } from '../../helpers/household.ts'
+import { household } from '@budget/ledger/testing/household'
 
 const { useHouseholds } = vi.hoisted(() => ({ useHouseholds: vi.fn() }))
 vi.mock('@budget/ledger/households/use-households', () => ({ useHouseholds }))

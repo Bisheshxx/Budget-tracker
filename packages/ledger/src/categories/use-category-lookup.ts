@@ -1,4 +1,4 @@
-import { useCategories } from '#/shared/hooks/use-categories'
+import { useCategories } from './use-categories'
 import type { Category } from '@budget/domain/types/category.type'
 
 // Resolve a transaction's categoryId to a real Category row. A null id (or an id

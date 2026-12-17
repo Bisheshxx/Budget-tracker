@@ -7,7 +7,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
-import { defaultPermissions, household } from '../../../helpers/household.ts'
+import { defaultPermissions, household } from '@budget/ledger/testing/household'
 
 const { mutateAsync, useUpdateHouseholdSettings } = vi.hoisted(() => {
   const mutate = vi.fn()

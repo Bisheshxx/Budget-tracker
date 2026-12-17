@@ -8,6 +8,7 @@ import { RecurringService } from './recurring/recurring-service'
 import { ReportService } from './reports/report-service'
 import { TransactionService } from './transactions/transaction-service'
 import type { IDataSource } from '@budget/api/IDataSource'
+import type { IRealtimeRepository } from '@budget/api/realtime/IRealtimeRepository'
 import type { DevicePreferences } from './preferences'
 
 // Every service the ledger hooks use, built from one data source. Each app's
@@ -25,6 +26,11 @@ export interface Services {
   reports: ReportService
   recurring: RecurringService
   goals: GoalService
+  /**
+   * Other members' changes, as hints. No rules to hold, so hooks use the
+   * repository directly.
+   */
+  realtime: IRealtimeRepository
   /** This device's small UI settings (e.g. the active Household). */
   preferences: DevicePreferences
 }
@@ -48,6 +54,7 @@ export function createServices(
     reports: new ReportService(dataSource.reports),
     recurring: new RecurringService(dataSource.recurring),
     goals: new GoalService(dataSource.goals),
+    realtime: dataSource.realtime,
     preferences: device.preferences,
   }
 }

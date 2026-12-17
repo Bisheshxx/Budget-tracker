@@ -87,8 +87,12 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       package's `tests/helpers/`): web goal tests take the `goal()` fixtures from
       it, so the web copy is gone. `zod` added to fallow's ignored dependencies:
       web no longer imports it, but `@hookform/resolvers` needs the app's copy.
-- [ ] 4h. Remaining shared ledger hooks (`use-categories`,
-      `use-category-lookup`, `use-entry-authors`, `use-household-events`)
+- [x] 4h. Shared ledger hooks: `use-categories`, `use-category-lookup`
+      (→ `categories/`), `use-entry-authors`, `use-household-events`
+      (→ `households/`). `Services.realtime` is the realtime repository itself
+      (no rules to hold); `src/data/realtime` is gone, leaving only
+      `src/data/index.ts`. Web tests take the `ledger`/`household` fixtures from
+      `@budget/ledger/testing/*`, so the web copies are gone.
 - [ ] 4i. Fold `src/data/index.ts` into `src/composition.ts`; ADR and docs
 
 ## Notes

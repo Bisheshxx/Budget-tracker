@@ -8,7 +8,7 @@ import {
   waitFor,
 } from '@testing-library/react'
 import { useUiStore } from '#/shared/stores/ui-store.ts'
-import { household, member } from '../../../helpers/household.ts'
+import { household, member } from '@budget/ledger/testing/household'
 
 const { useHouseholdMembers, remove, transferAdmin, leave, toast } = vi.hoisted(
   () => ({

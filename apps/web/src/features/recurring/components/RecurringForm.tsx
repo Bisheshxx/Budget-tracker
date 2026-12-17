@@ -17,7 +17,7 @@ import type {
   RecurringInput,
 } from '@budget/ledger/recurring/recurring.schema'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
-import { useCategories } from '#/shared/hooks/use-categories'
+import { useCategories } from '@budget/ledger/categories/use-categories'
 import { CategoryIcon } from '#/shared/components/CategoryIcon'
 import { MoneyAmountField } from '#/shared/components/MoneyAmountField'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'

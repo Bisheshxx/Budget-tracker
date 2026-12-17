@@ -4,7 +4,7 @@ import {
   useCategories,
   useCreateCategory,
   useUpdateCategory,
-} from '#/shared/hooks/use-categories'
+} from '@budget/ledger/categories/use-categories'
 import {
   CATEGORY_COLORS,
   DEFAULT_CATEGORY_COLOR,

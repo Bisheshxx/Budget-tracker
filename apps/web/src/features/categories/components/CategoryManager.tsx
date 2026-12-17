@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import {
   useCategoriesInfinite,
   useDeleteCategory,
-} from '#/shared/hooks/use-categories'
+} from '@budget/ledger/categories/use-categories'
 import { CategoryIcon } from '#/shared/components/CategoryIcon'
 import { CategoryCreateForm } from '#/features/categories/components/CategoryCreateForm'
 import { Button } from '#/components/ui/button'

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { queryKeys } from '@budget/ledger/query-keys'
 import { createQueryHarness } from '../../../helpers/query-client.ts'
-import { defaultPermissions } from '../../../helpers/household.ts'
+import { defaultPermissions } from '@budget/ledger/testing/household'
 
 const { updateSettings } = vi.hoisted(() => ({ updateSettings: vi.fn() }))
 

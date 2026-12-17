@@ -1,4 +1,4 @@
-import { useCategoryLookup } from '#/shared/hooks/use-category-lookup'
+import { useCategoryLookup } from '@budget/ledger/categories/use-category-lookup'
 import { CategoryChip } from '#/shared/components/CategoryChip'
 import { Money } from '#/shared/components/Money'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'

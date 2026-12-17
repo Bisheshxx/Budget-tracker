@@ -7,7 +7,7 @@ import {
   defaultPermissions,
   fakeHouseholdRepo,
   household,
-} from '../../../helpers/household.ts'
+} from '@budget/ledger/testing/household'
 import { withServices } from '../../../helpers/services.ts'
 
 const { useHouseholds, useProfile } = vi.hoisted(() => ({

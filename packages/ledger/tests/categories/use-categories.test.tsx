@@ -2,10 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { CATEGORY_PAGE_SIZE } from '@budget/domain/constants/categories.constant'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { createQueryHarness } from '../../helpers/query-client.ts'
+import { queryKeys } from '#/query-keys'
+import { createQueryHarness } from '../helpers/query-client.ts'
 import type { Category } from '@budget/domain/types/category.type'
-import { ledger, ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
+import { ledger, ledgerLoaded, ledgerPending } from '../helpers/ledger.ts'
 
 const { useLedger, service } = vi.hoisted(() => ({
   useLedger: vi.fn(),
@@ -18,7 +18,7 @@ const { useLedger, service } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
+vi.mock('#/use-ledger', () => ({ useLedger }))
 
 const {
   useCategories,
@@ -26,7 +26,7 @@ const {
   useCreateCategory,
   useUpdateCategory,
   useDeleteCategory,
-} = await import('#/shared/hooks/use-categories.ts')
+} = await import('#/categories/use-categories.ts')
 
 function category(id: string): Category {
   return {

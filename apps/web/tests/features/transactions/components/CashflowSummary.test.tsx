@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import type { PeriodSummary } from '@budget/domain/types/transaction.type'
 import type { Category } from '@budget/domain/types/category.type'
-import { ledgerLoaded, ledgerPending } from '../../../helpers/ledger.ts'
+import { ledgerLoaded, ledgerPending } from '@budget/ledger/testing/ledger'
 
 // Mock the three hooks the component reads so it renders in isolation — no
 // QueryClient, no network. vi.hoisted keeps the spies reachable in the
@@ -17,7 +17,7 @@ vi.mock('@budget/ledger/transactions/use-transactions', () => ({
   usePeriodSummary,
 }))
 vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
-vi.mock('#/shared/hooks/use-categories', () => ({ useCategories }))
+vi.mock('@budget/ledger/categories/use-categories', () => ({ useCategories }))
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }))
 
 const { CashflowSummary } =
