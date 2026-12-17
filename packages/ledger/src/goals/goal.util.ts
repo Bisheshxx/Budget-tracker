@@ -6,7 +6,7 @@ import type {
   Goal,
   GoalCadence,
 } from '@budget/domain/types/goal.type'
-import type { GoalTermsFormValues } from '#/features/goals/schema'
+import type { GoalTermsFormValues } from './goals.schema'
 
 // Pure helpers for Goals (docs/adr/0015): no React, no I/O.
 

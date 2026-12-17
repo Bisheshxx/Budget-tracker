@@ -10,7 +10,8 @@
     "lucide-react",
     "class-variance-authority",
     "radix-ui",
-    "eslint-import-resolver-typescript"
+    "eslint-import-resolver-typescript",
+    "zod"
   ],
   "ignorePatterns": [
     "apps/web/src/lib/database.types.ts",

@@ -5,15 +5,15 @@ import {
   useCreateGoal,
   useDeleteGoal,
   useUpdateGoal,
-} from '#/features/goals/hooks/use-goals'
+} from '@budget/ledger/goals/use-goals'
 import {
   fitWarnings,
   formatGoalWindow,
   goalToFormValues,
   lastGoalOf,
   leftBeforeRewardCents,
-} from '#/features/goals/utils/goal.util'
-import { GOAL_CADENCE_LABELS } from '#/features/goals/constants/goals.constant'
+} from '@budget/ledger/goals/goal.util'
+import { GOAL_CADENCE_LABELS } from '@budget/ledger/goals/goals.constant'
 import { GoalTermsForm } from '#/features/goals/components/GoalTermsForm'
 import { Money } from '#/shared/components/Money'
 import { Button } from '#/components/ui/button'
@@ -24,7 +24,7 @@ import {
   CardHeader,
   CardTitle,
 } from '#/components/ui/card'
-import type { GoalTermsFormValues } from '#/features/goals/schema'
+import type { GoalTermsFormValues } from '@budget/ledger/goals/goals.schema'
 import type { CurrentGoalWindow, Goal } from '@budget/domain/types/goal.type'
 
 // One of the three current windows: its goal, with Edit and Delete, or a

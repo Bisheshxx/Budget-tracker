@@ -8,7 +8,7 @@ import {
   waitFor,
 } from '@testing-library/react'
 import { createQueryHarness } from '../../../helpers/query-client.ts'
-import { goal } from '../../../helpers/goal.ts'
+import { goal } from '@budget/ledger/testing/goal'
 import { useUiStore } from '#/shared/stores/ui-store.ts'
 import type { Goal } from '@budget/domain/types/goal.type'
 
@@ -17,9 +17,6 @@ const { listPendingCelebrations, markCelebrated } = vi.hoisted(() => ({
   markCelebrated: vi.fn(async () => {}),
 }))
 
-vi.mock('#/features/goals', () => ({
-  goalService: { listPendingCelebrations, markCelebrated },
-}))
 vi.mock('@budget/ledger/profile/use-profile', () => ({
   useProfile: () => ({ profile: { id: 'profile-1' } }),
 }))
@@ -45,7 +42,9 @@ const yearly = goal({
 })
 
 function show() {
-  const { wrapper } = createQueryHarness()
+  const { wrapper } = createQueryHarness({
+    goals: { listPendingCelebrations, markCelebrated },
+  })
   return render(<GoalCelebration />, { wrapper })
 }
 

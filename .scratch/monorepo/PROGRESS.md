@@ -81,7 +81,12 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       `recurring.constant` moved to `packages/ledger/src/recurring`. The last
       per-feature swap-point test (`tests/data/data-source.test.ts`) went with
       `src/data/recurring`.
-- [ ] 4g. Goals
+- [x] 4g. Goals: `GoalService`, `use-goals`, the schema (now
+      `goals.schema.ts`), `goals.constant` and `goal.util` moved to
+      `packages/ledger/src/goals`. New `@budget/ledger/testing/*` export (the
+      package's `tests/helpers/`): web goal tests take the `goal()` fixtures from
+      it, so the web copy is gone. `zod` added to fallow's ignored dependencies:
+      web no longer imports it, but `@hookform/resolvers` needs the app's copy.
 - [ ] 4h. Remaining shared ledger hooks (`use-categories`,
       `use-category-lookup`, `use-entry-authors`, `use-household-events`)
 - [ ] 4i. Fold `src/data/index.ts` into `src/composition.ts`; ADR and docs

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { currentWindow, goal } from '../../../helpers/goal.ts'
+import { currentWindow, goal } from '../helpers/goal.ts'
 import {
   fitWarnings,
   formatGoalWindow,
   lastGoalOf,
   leftBeforeRewardCents,
   spareCents,
-} from '#/features/goals/utils/goal.util.ts'
+} from '#/goals/goal.util.ts'
 
 describe('fitWarnings', () => {
   const windows = [

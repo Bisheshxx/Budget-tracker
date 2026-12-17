@@ -1,8 +1,8 @@
 import { parseOrThrow } from '@budget/domain/utils/validation.util'
 import { toCents } from '@budget/domain/lib/money'
-import { goalTermsSchema } from '#/features/goals/schema'
-import { GOAL_CELEBRATION_BATCH } from '#/features/goals/constants/goals.constant'
-import type { GoalTermsInput } from '#/features/goals/schema'
+import { goalTermsSchema } from './goals.schema'
+import { GOAL_CELEBRATION_BATCH } from './goals.constant'
+import type { GoalTermsInput } from './goals.schema'
 import type {
   CurrentGoalWindow,
   Goal,

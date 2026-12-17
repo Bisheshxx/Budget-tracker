@@ -4,7 +4,8 @@
   "type": "module",
   "description": "The ledger logic shared by every app: services, TanStack Query hooks, query keys and the ServicesProvider. React, but no DOM.",
   "exports": {
-    "./*": "./src/*.ts"
+    "./*": "./src/*.ts",
+    "./testing/*": "./tests/helpers/*.ts"
   },
   "imports": {
     "#/*": "./src/*"

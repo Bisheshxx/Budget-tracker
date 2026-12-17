@@ -1,6 +1,7 @@
 import { AuthService } from './auth/auth-service'
 import { OAuthConsentService } from './auth/oauth-consent-service'
 import { CategoryService } from './categories/category-service'
+import { GoalService } from './goals/goal-service'
 import { HouseholdService } from './households/household-service'
 import { ProfileService } from './profile/profile-service'
 import { RecurringService } from './recurring/recurring-service'
@@ -23,6 +24,7 @@ export interface Services {
   transactions: TransactionService
   reports: ReportService
   recurring: RecurringService
+  goals: GoalService
   /** This device's small UI settings (e.g. the active Household). */
   preferences: DevicePreferences
 }
@@ -45,6 +47,7 @@ export function createServices(
     transactions: new TransactionService(dataSource.transactions),
     reports: new ReportService(dataSource.reports),
     recurring: new RecurringService(dataSource.recurring),
+    goals: new GoalService(dataSource.goals),
     preferences: device.preferences,
   }
 }

@@ -1,6 +1,6 @@
 import { GoalAmounts } from '#/features/goals/components/CurrentGoalCard'
-import { formatGoalWindow } from '#/features/goals/utils/goal.util'
-import { GOAL_CADENCE_LABELS } from '#/features/goals/constants/goals.constant'
+import { formatGoalWindow } from '@budget/ledger/goals/goal.util'
+import { GOAL_CADENCE_LABELS } from '@budget/ledger/goals/goals.constant'
 import { useInfiniteScrollSentinel } from '#/shared/hooks/use-infinite-scroll-sentinel'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'

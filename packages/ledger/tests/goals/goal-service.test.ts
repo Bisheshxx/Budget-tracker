@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { GoalService } from '#/features/goals/services/goal-service.ts'
+import { GoalService } from '#/goals/goal-service.ts'
 import type { IGoalRepository } from '@budget/api/goals/IGoalRepository'
 
 function makeFakeRepo() {
@@ -53,5 +53,20 @@ describe('GoalService', () => {
     expect(
       repo.markCelebrated.mock.calls.map(([batch]) => batch.length),
     ).toEqual([20, 20, 5])
+  })
+
+  it('passes reads and removal straight through to the repository', async () => {
+    const repo = makeFakeRepo()
+    const service = new GoalService(repo)
+
+    await service.listCurrent()
+    await service.listPage('cursor-1')
+    await service.listPendingCelebrations()
+    await service.remove('goal-1')
+
+    expect(repo.listCurrent).toHaveBeenCalledWith()
+    expect(repo.listPage).toHaveBeenCalledWith('cursor-1')
+    expect(repo.listPendingCelebrations).toHaveBeenCalledWith()
+    expect(repo.remove).toHaveBeenCalledWith('goal-1')
   })
 })

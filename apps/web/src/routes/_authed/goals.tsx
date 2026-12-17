@@ -1,9 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import {
-  useCurrentGoals,
-  useGoalHistory,
-} from '#/features/goals/hooks/use-goals'
+import { useCurrentGoals, useGoalHistory } from '@budget/ledger/goals/use-goals'
 import { CurrentGoalCard } from '#/features/goals/components/CurrentGoalCard'
 import { GoalHistory } from '#/features/goals/components/GoalHistory'
 import { RewardExpenseForm } from '#/features/goals/components/RewardExpenseForm'

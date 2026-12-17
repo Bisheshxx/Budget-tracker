@@ -8,16 +8,12 @@ import {
   waitFor,
 } from '@testing-library/react'
 import { createQueryHarness } from '../../../helpers/query-client.ts'
-import { currentWindow, goal } from '../../../helpers/goal.ts'
+import { currentWindow, goal } from '@budget/ledger/testing/goal'
 import { DataError } from '@budget/api/data-error'
 
 const { create, update } = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
-}))
-
-vi.mock('#/features/goals', () => ({
-  goalService: { create, update, remove: vi.fn() },
 }))
 
 const { CurrentGoalCard } =
@@ -26,7 +22,9 @@ const { CurrentGoalCard } =
 const empty = currentWindow('yearly', null)
 
 function show(window = empty) {
-  const { wrapper } = createQueryHarness()
+  const { wrapper } = createQueryHarness({
+    goals: { create, update, remove: vi.fn() },
+  })
   render(
     <CurrentGoalCard
       window={window}

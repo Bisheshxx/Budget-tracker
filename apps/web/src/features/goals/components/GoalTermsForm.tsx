@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { goalTermsSchema } from '#/features/goals/schema'
-import { goalErrorMessage } from '#/features/goals/hooks/use-goals'
+import { goalTermsSchema } from '@budget/ledger/goals/goals.schema'
+import { goalErrorMessage } from '@budget/ledger/goals/use-goals'
 import { toCents } from '@budget/domain/lib/money'
 import { MoneyAmountField } from '#/shared/components/MoneyAmountField'
 import { Button } from '#/components/ui/button'
@@ -18,7 +18,7 @@ import {
 import type {
   GoalTermsFormValues,
   GoalTermsInput,
-} from '#/features/goals/schema'
+} from '@budget/ledger/goals/goals.schema'
 
 const BLANK: GoalTermsFormValues = {
   limit: '',

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import {
   useMarkCelebrated,
   usePendingCelebrations,
-} from '#/features/goals/hooks/use-goals'
-import { spareCents } from '#/features/goals/utils/goal.util'
+} from '@budget/ledger/goals/use-goals'
+import { spareCents } from '@budget/ledger/goals/goal.util'
 import { RewardExpenseForm } from '#/features/goals/components/RewardExpenseForm'
 import { Dialog } from '#/shared/components/Dialog'
 import { Money } from '#/shared/components/Money'

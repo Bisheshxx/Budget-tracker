@@ -1,3 +1,4 @@
+import { useServices } from '../services-context'
 import { useEffect } from 'react'
 import {
   useInfiniteQuery,
@@ -5,11 +6,10 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { goalService } from '#/features/goals'
 import { isDataError } from '@budget/api/data-error'
-import { invalidateGoalViews, queryKeys } from '@budget/ledger/query-keys'
-import { useProfile } from '@budget/ledger/profile/use-profile'
-import type { GoalTermsInput } from '#/features/goals/schema'
+import { invalidateGoalViews, queryKeys } from '../query-keys'
+import { useProfile } from '../profile/use-profile'
+import type { GoalTermsInput } from './goals.schema'
 import type {
   CurrentGoalWindow,
   Goal,
@@ -29,6 +29,7 @@ const NO_GOALS: Goal[] = []
 
 /** The three current windows (monthly, half-yearly, yearly). */
 export function useCurrentGoals() {
+  const { goals: goalService } = useServices()
   const profileId = useProfileId()
   const query = useQuery({
     queryKey: queryKeys.goals.current(profileId ?? ''),
@@ -45,6 +46,7 @@ export function useCurrentGoals() {
 
 /** Every goal, newest window first, a page at a time. */
 export function useGoalHistory() {
+  const { goals: goalService } = useServices()
   const profileId = useProfileId()
   const queryClient = useQueryClient()
 
@@ -130,6 +132,7 @@ function useGoalMutation<TVars, TData>(
 }
 
 export function useCreateGoal() {
+  const { goals: goalService } = useServices()
   return useGoalMutation(
     ({ cadence, input }: { cadence: GoalCadence; input: GoalTermsInput }) =>
       goalService.create(cadence, input),
@@ -137,6 +140,7 @@ export function useCreateGoal() {
 }
 
 export function useUpdateGoal() {
+  const { goals: goalService } = useServices()
   return useGoalMutation(
     ({ id, input }: { id: string; input: GoalTermsInput }) =>
       goalService.update(id, input),
@@ -144,11 +148,13 @@ export function useUpdateGoal() {
 }
 
 export function useDeleteGoal() {
+  const { goals: goalService } = useServices()
   return useGoalMutation((id: string) => goalService.remove(id))
 }
 
 /** Met goals whose congratulation dialog hasn't been dismissed yet. */
 export function usePendingCelebrations() {
+  const { goals: goalService } = useServices()
   const profileId = useProfileId()
   const query = useQuery({
     queryKey: queryKeys.goals.pendingCelebrations(profileId ?? ''),
@@ -164,6 +170,7 @@ export function usePendingCelebrations() {
  * while the call is in flight; a failure refetches and shows them again.
  */
 export function useMarkCelebrated() {
+  const { goals: goalService } = useServices()
   const profileId = useProfileId()
   const queryClient = useQueryClient()
   const queryKey = queryKeys.goals.pendingCelebrations(profileId ?? '')
