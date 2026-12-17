@@ -3,6 +3,7 @@ import { OAuthConsentService } from './auth/oauth-consent-service'
 import { CategoryService } from './categories/category-service'
 import { HouseholdService } from './households/household-service'
 import { ProfileService } from './profile/profile-service'
+import { TransactionService } from './transactions/transaction-service'
 import type { IDataSource } from '@budget/api/IDataSource'
 import type { DevicePreferences } from './preferences'
 
@@ -17,6 +18,7 @@ export interface Services {
   profile: ProfileService
   households: HouseholdService
   categories: CategoryService
+  transactions: TransactionService
   /** This device's small UI settings (e.g. the active Household). */
   preferences: DevicePreferences
 }
@@ -36,6 +38,7 @@ export function createServices(
     profile: new ProfileService(dataSource.profile),
     households: new HouseholdService(dataSource.households),
     categories: new CategoryService(dataSource.categories),
+    transactions: new TransactionService(dataSource.transactions),
     preferences: device.preferences,
   }
 }

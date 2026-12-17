@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { createQueryHarness } from '../../helpers/query-client.ts'
+import { queryKeys } from '#/query-keys'
+import { createQueryHarness } from '../helpers/query-client.ts'
 import type { QuickAddInput } from '@budget/domain/schemas/transaction.schema'
-import { ledger, ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
+import { ledger, ledgerLoaded, ledgerPending } from '../helpers/ledger.ts'
 
 const { useLedger, create, update } = vi.hoisted(() => ({
   useLedger: vi.fn(),
@@ -12,13 +12,10 @@ const { useLedger, create, update } = vi.hoisted(() => ({
   update: vi.fn(),
 }))
 
-vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
-vi.mock('#/features/transactions', () => ({
-  transactionService: { create, update },
-}))
+vi.mock('#/use-ledger', () => ({ useLedger }))
 
 const { useCreateTransaction, useUpdateTransaction } =
-  await import('#/shared/hooks/use-transaction-mutations.ts')
+  await import('#/transactions/use-transaction-mutations.ts')
 
 const input = { amount: '12.50' } as unknown as QuickAddInput
 const listKey = queryKeys.transactions.infinite('house-1', {
@@ -36,7 +33,7 @@ describe('useCreateTransaction', () => {
   it('creates in the active Household and refreshes the list and summary', async () => {
     useLedger.mockReturnValue(ledgerLoaded())
     create.mockResolvedValue({ id: 'tx-1' })
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ transactions: { create, update } })
     harness.seed(listKey, summaryKey)
 
     const { result } = renderHook(() => useCreateTransaction(), {
@@ -53,7 +50,7 @@ describe('useCreateTransaction', () => {
     useLedger.mockReturnValue(ledgerPending(false))
 
     const { result } = renderHook(() => useCreateTransaction(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ transactions: { create, update } }).wrapper,
     })
 
     await expect(result.current.mutateAsync(input)).rejects.toThrow(
@@ -65,7 +62,7 @@ describe('useCreateTransaction', () => {
   it('leaves the caches alone when the create fails', async () => {
     useLedger.mockReturnValue(ledgerLoaded())
     create.mockRejectedValue(new Error('nope'))
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ transactions: { create, update } })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useCreateTransaction(), {
@@ -81,7 +78,7 @@ describe('useUpdateTransaction', () => {
   it('updates the row at the version it was read and refreshes the list and summary', async () => {
     useLedger.mockReturnValue(ledgerLoaded())
     update.mockResolvedValue({ id: 'tx-1' })
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ transactions: { create, update } })
     harness.seed(listKey, summaryKey)
 
     const { result } = renderHook(() => useUpdateTransaction(), {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { TransactionService } from '#/features/transactions/services/transaction-service.ts'
+import { TransactionService } from '#/transactions/transaction-service.ts'
 import type {
   Transaction,
   TransactionCreate,

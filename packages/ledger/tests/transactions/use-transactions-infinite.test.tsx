@@ -6,20 +6,18 @@ import { createElement } from 'react'
 import { resolvePeriod, todayYmd } from '@budget/domain/lib/period'
 import type { ReactNode } from 'react'
 import type { Transaction } from '@budget/domain/types/transaction.type'
-import { ledgerLoaded, ledgerPending } from '../../../helpers/ledger.ts'
+import { ledgerLoaded, ledgerPending } from '../helpers/ledger.ts'
+import { withServices } from '../helpers/services.ts'
 
-// Mock the ledger hook and the service singleton so the hook is exercised
+// Mock the ledger hook and fake the service so the hook is exercised
 // without a backend; the hook's paging runs for real.
 const { useLedger } = vi.hoisted(() => ({ useLedger: vi.fn() }))
 const { listPage } = vi.hoisted(() => ({ listPage: vi.fn() }))
 
-vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
-vi.mock('#/features/transactions', () => ({
-  transactionService: { listPage },
-}))
+vi.mock('#/use-ledger', () => ({ useLedger }))
 
 const { useTransactionsInfinite } =
-  await import('#/features/transactions/hooks/use-transactions.ts')
+  await import('#/transactions/use-transactions.ts')
 
 const PAGE_SIZE = 25
 
@@ -43,12 +41,16 @@ function tx(id: string, transactionDate: string): Transaction {
   }
 }
 
+const Services = withServices({ transactions: { listPage } })
+
 // Each test gets a fresh QueryClient (retries off) so failures surface fast.
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return createElement(QueryClientProvider, { client }, children)
+  return createElement(Services, {
+    children: createElement(QueryClientProvider, { client }, children),
+  })
 }
 
 function mockProfile() {

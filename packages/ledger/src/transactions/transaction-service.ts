@@ -32,7 +32,7 @@ export class TransactionService {
 
   // Cashflow summary for a resolved Period range: total income, total expenses,
   // net (income − expenses), and the expense spend-by-category breakdown. The
-  // caller resolves the range via the pure Period helpers (#/shared/lib/period);
+  // caller resolves the range via the pure Period helpers (@budget/domain/lib/period);
   // keeping the date math out of here makes both sides independently testable.
   // All arithmetic is on integer cents.
   async getPeriodSummary(

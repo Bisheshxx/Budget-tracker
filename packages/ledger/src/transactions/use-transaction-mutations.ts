@@ -1,7 +1,7 @@
+import { useServices } from '../services-context'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { transactionService } from '#/features/transactions'
-import { invalidateTransactionViews } from '@budget/ledger/query-keys'
-import { useLedger } from '@budget/ledger/use-ledger'
+import { invalidateTransactionViews } from '../query-keys'
+import { useLedger } from '../use-ledger'
 import type { QuickAddInput } from '@budget/domain/schemas/transaction.schema'
 import type { TransactionTarget } from '@budget/domain/types/transaction.type'
 
@@ -9,6 +9,7 @@ import type { TransactionTarget } from '@budget/domain/types/transaction.type'
 // Lives in shared (not the transactions feature) because recurring's Due-Now
 // flow reuses QuickAddForm, which needs these mutations. See docs/adr/0009.
 export function useCreateTransaction() {
+  const { transactions: transactionService } = useServices()
   const { ledger } = useLedger()
   const queryClient = useQueryClient()
 
@@ -29,6 +30,7 @@ export function useCreateTransaction() {
 // `target` is the transaction as it was read (its id and version), so an edit
 // made against a stale copy fails with `conflict` instead of overwriting.
 export function useUpdateTransaction() {
+  const { transactions: transactionService } = useServices()
   const { ledger } = useLedger()
   const queryClient = useQueryClient()
 

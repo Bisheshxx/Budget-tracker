@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import {
   useCreateTransaction,
   useUpdateTransaction,
-} from '#/shared/hooks/use-transaction-mutations'
+} from '@budget/ledger/transactions/use-transaction-mutations'
 import {
   TRANSACTION_TYPES,
   quickAddSchema,

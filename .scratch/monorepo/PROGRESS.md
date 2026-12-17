@@ -68,10 +68,17 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       ESLint config. Not verified: client hydration in a real browser (the
       Playwright browser was held by another session); SSR of /login, /signup, /,
       /dashboard, /settings returned 200.
-- [ ] 4d+. transactions, recurring, reports, goals (service + hooks per
-      commit), then the shared ledger hooks (`use-categories`,
-      `use-transaction-mutations`, `use-household-events`, ...), then fold
-      `src/data/index.ts` into `src/composition.ts`
+- [x] 4d. Transactions: `TransactionService`, `use-transactions`,
+      `group-by-day.util` and the shared `use-transaction-mutations` (pulled
+      forward from 4h: it only needed the service and `useLedger`) moved to
+      `packages/ledger/src/transactions`; the `useLedger` test fixtures copied to
+      `packages/ledger/tests/helpers/ledger.ts`.
+- [ ] 4e. Reports
+- [ ] 4f. Recurring
+- [ ] 4g. Goals
+- [ ] 4h. Remaining shared ledger hooks (`use-categories`,
+      `use-category-lookup`, `use-entry-authors`, `use-household-events`)
+- [ ] 4i. Fold `src/data/index.ts` into `src/composition.ts`; ADR and docs
 
 ## Notes
 

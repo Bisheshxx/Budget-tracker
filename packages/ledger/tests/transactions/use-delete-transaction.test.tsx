@@ -1,22 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { createQueryHarness } from '../../../helpers/query-client.ts'
-import { ledgerLoaded } from '../../../helpers/ledger.ts'
+import { queryKeys } from '#/query-keys'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import { ledgerLoaded } from '../helpers/ledger.ts'
 
 const { useLedger, remove } = vi.hoisted(() => ({
   useLedger: vi.fn(),
   remove: vi.fn(),
 }))
 
-vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
-vi.mock('#/features/transactions', () => ({
-  transactionService: { delete: remove },
-}))
+vi.mock('#/use-ledger', () => ({ useLedger }))
 
 const { useDeleteTransaction } =
-  await import('#/features/transactions/hooks/use-transactions.ts')
+  await import('#/transactions/use-transactions.ts')
 
 afterEach(() => vi.clearAllMocks())
 
@@ -32,7 +29,7 @@ describe('useDeleteTransaction', () => {
       start: '2026-06-01',
       end: '2026-07-01',
     })
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ transactions: { delete: remove } })
     harness.seed(listKey, summaryKey)
 
     const { result } = renderHook(() => useDeleteTransaction(), {

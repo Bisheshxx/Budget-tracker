@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { usePeriodSummary } from '#/features/transactions/hooks/use-transactions'
+import { usePeriodSummary } from '@budget/ledger/transactions/use-transactions'
 import { useLedger } from '@budget/ledger/use-ledger'
 import { useCategoryLookup } from '#/shared/hooks/use-category-lookup'
 import { CategoryChip } from '#/shared/components/CategoryChip'

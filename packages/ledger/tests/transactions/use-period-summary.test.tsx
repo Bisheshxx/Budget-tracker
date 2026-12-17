@@ -5,27 +5,28 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createElement } from 'react'
 import type { ReactNode } from 'react'
 import type { PeriodSummary } from '@budget/domain/types/transaction.type'
-import { ledgerLoaded, ledgerPending } from '../../../helpers/ledger.ts'
+import { ledgerLoaded, ledgerPending } from '../helpers/ledger.ts'
+import { withServices } from '../helpers/services.ts'
 
-// Mock the ledger hook and the service singleton so the hook is exercised
+// Mock the ledger hook and fake the service so the hook is exercised
 // without the network. vi.hoisted keeps the spies reachable in the factories.
 const { useLedger } = vi.hoisted(() => ({ useLedger: vi.fn() }))
 const { getPeriodSummary } = vi.hoisted(() => ({ getPeriodSummary: vi.fn() }))
 
-vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
-vi.mock('#/features/transactions', () => ({
-  transactionService: { getPeriodSummary },
-}))
+vi.mock('#/use-ledger', () => ({ useLedger }))
 
-const { usePeriodSummary } =
-  await import('#/features/transactions/hooks/use-transactions.ts')
+const { usePeriodSummary } = await import('#/transactions/use-transactions.ts')
+
+const Services = withServices({ transactions: { getPeriodSummary } })
 
 // Each test gets a fresh QueryClient (retries off) so failures surface fast.
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return createElement(QueryClientProvider, { client }, children)
+  return createElement(Services, {
+    children: createElement(QueryClientProvider, { client }, children),
+  })
 }
 
 const summary: PeriodSummary = {

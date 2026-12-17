@@ -1,16 +1,13 @@
+import { useServices } from '../services-context'
 import {
   useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { transactionService } from '#/features/transactions'
 import { TRANSACTION_PAGE_SIZE } from '@budget/domain/constants/transactions.constant'
-import {
-  invalidateTransactionViews,
-  queryKeys,
-} from '@budget/ledger/query-keys'
-import { useLedger } from '@budget/ledger/use-ledger'
+import { invalidateTransactionViews, queryKeys } from '../query-keys'
+import { useLedger } from '../use-ledger'
 import { daysIntoPeriod, resolvePeriod } from '@budget/domain/lib/period'
 import type { PeriodRange } from '@budget/domain/lib/period'
 import type {
@@ -38,6 +35,7 @@ export function useTransactionsInfinite(bounds?: {
   from?: string
   to?: string
 }): InfiniteTransactionsResult {
+  const { transactions: transactionService } = useServices()
   const { ledger, today, loading: ledgerLoading } = useLedger()
   const householdId = ledger?.householdId ?? null
   const startDay = ledger?.periodStartDay ?? 1
@@ -83,10 +81,11 @@ interface PeriodSummaryResult {
 
 // The Cashflow summary scoped to the active Household. Defaults to the current
 // Period (resolved from the Household's start day against its today, via the pure
-// helpers in #/shared/lib/period); pass `bounds` to scope it to an arbitrary Range
+// helpers in @budget/domain/lib/period); pass `bounds` to scope it to an arbitrary Range
 // instead (PRD B). Both ends of the resolved range feed the cache key, so the
 // current Period and each Range cache apart. Disabled until the Household resolves.
 export function usePeriodSummary(bounds?: PeriodRange): PeriodSummaryResult {
+  const { transactions: transactionService } = useServices()
   const { ledger, today, loading: ledgerLoading } = useLedger()
   const householdId = ledger?.householdId ?? null
   const startDay = ledger?.periodStartDay ?? 1
@@ -112,6 +111,7 @@ export function usePeriodSummary(bounds?: PeriodRange): PeriodSummaryResult {
 // Delete mutation. Refreshes the recent list and Period summary so a deleted
 // transaction disappears from both.
 export function useDeleteTransaction() {
+  const { transactions: transactionService } = useServices()
   const { ledger } = useLedger()
   const householdId = ledger?.householdId ?? null
   const queryClient = useQueryClient()

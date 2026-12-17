@@ -13,7 +13,7 @@ const { useLedger } = vi.hoisted(() => ({ useLedger: vi.fn() }))
 const { useCategories } = vi.hoisted(() => ({ useCategories: vi.fn() }))
 const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }))
 
-vi.mock('#/features/transactions/hooks/use-transactions', () => ({
+vi.mock('@budget/ledger/transactions/use-transactions', () => ({
   usePeriodSummary,
 }))
 vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))

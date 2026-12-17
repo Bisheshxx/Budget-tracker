@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  formatDayLabel,
-  groupByDay,
-} from '#/features/transactions/utils/group-by-day.util.ts'
+import { formatDayLabel, groupByDay } from '#/transactions/group-by-day.util.ts'
 import type { Transaction } from '@budget/domain/types/transaction.type'
 
 // Build a transaction with only the fields grouping reads.
