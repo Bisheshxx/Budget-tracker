@@ -12,7 +12,7 @@ import type { PeriodReport, ReportView } from '@budget/domain/types/report.type'
 
 // Thin service over the report repository. Its only job is to turn the user's
 // "today + Period start day" into the two Period ranges the comparison needs
-// (current vs. previous, via the pure helpers in #/shared/lib/period) and hand them
+// (current vs. previous, via the pure helpers in @budget/domain/lib/period) and hand them
 // to the repository. All aggregation lives below (in the repo / pure comparison
 // module) so it can move to the future backend without touching this layer.
 // Inject a fake IReportRepository in tests. See ADR 0001.

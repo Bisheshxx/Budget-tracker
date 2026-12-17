@@ -73,7 +73,9 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       forward from 4h: it only needed the service and `useLedger`) moved to
       `packages/ledger/src/transactions`; the `useLedger` test fixtures copied to
       `packages/ledger/tests/helpers/ledger.ts`.
-- [ ] 4e. Reports
+- [x] 4e. Reports: `ReportService` and `use-reports` moved to
+      `packages/ledger/src/reports`; ledger hook tests share
+      `freshQueryWrapper(fakes)` (a fresh QueryClient per render).
 - [ ] 4f. Recurring
 - [ ] 4g. Goals
 - [ ] 4h. Remaining shared ledger hooks (`use-categories`,

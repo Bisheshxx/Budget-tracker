@@ -1,7 +1,7 @@
+import { useServices } from '../services-context'
 import { useQuery } from '@tanstack/react-query'
-import { reportService } from '#/features/reports'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { useLedger } from '@budget/ledger/use-ledger'
+import { queryKeys } from '../query-keys'
+import { useLedger } from '../use-ledger'
 import {
   defaultLocaleWeekStartDay,
   getPeriodKey,
@@ -21,7 +21,7 @@ interface ReportsResult {
 
 // The current Period's Reports payload (comparison + weekly + category spend),
 // scoped to the active Household. The Period is resolved from the Household's
-// start day against its today (pure helpers in #/shared/lib/period); the Period
+// start day against its today (pure helpers in @budget/domain/lib/period); the Period
 // key doubles as the cache key so crossing into a new Period refetches. Disabled
 // until the Household resolves. Mirrors usePeriodSummary in the transactions feature.
 // `customRange` is required (and drives the query) when `view === 'custom'`.
@@ -29,6 +29,7 @@ export function useReports(
   view: ReportView = 'period',
   customRange?: Range | null,
 ): ReportsResult {
+  const { reports: reportService } = useServices()
   const { ledger, today, loading: ledgerLoading } = useLedger()
   const householdId = ledger?.householdId ?? null
   const startDay = ledger?.periodStartDay ?? 1

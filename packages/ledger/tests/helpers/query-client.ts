@@ -26,3 +26,13 @@ export function createQueryHarness(services: FakeServices = {}) {
   }
   return { client, wrapper, seed, isStale }
 }
+
+/**
+ * A wrapper that gives every render its own fresh QueryClient (retries off)
+ * under the given fake services, so no cache is shared between tests.
+ */
+export function freshQueryWrapper(services: FakeServices = {}) {
+  return function wrapper({ children }: { children: ReactNode }) {
+    return createQueryHarness(services).wrapper({ children })
+  }
+}

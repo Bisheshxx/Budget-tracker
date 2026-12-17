@@ -1,30 +1,21 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createElement } from 'react'
-import type { ReactNode } from 'react'
 import type { PeriodReport } from '@budget/domain/types/report.type'
-import { ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
+import { ledgerLoaded, ledgerPending } from '../helpers/ledger.ts'
+import { freshQueryWrapper } from '../helpers/query-client.ts'
 
 // Mock the ledger hook and fake the service so the hook is exercised
 // without the network. vi.hoisted keeps the spies reachable in the factories.
 const { useLedger } = vi.hoisted(() => ({ useLedger: vi.fn() }))
 const { getReport } = vi.hoisted(() => ({ getReport: vi.fn() }))
 
-vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
-vi.mock('#/features/reports', () => ({
-  reportService: { getReport },
-}))
+vi.mock('#/use-ledger', () => ({ useLedger }))
 
-const { useReports } = await import('#/features/reports/use-reports.ts')
+const { useReports } = await import('#/reports/use-reports.ts')
 
-function wrapper({ children }: { children: ReactNode }) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  return createElement(QueryClientProvider, { client }, children)
-}
+// Each render gets a fresh QueryClient (retries off) so failures surface fast.
+const wrapper = freshQueryWrapper({ reports: { getReport } })
 
 const report: PeriodReport = {
   comparison: {

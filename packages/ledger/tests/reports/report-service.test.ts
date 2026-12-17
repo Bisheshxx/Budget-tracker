@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ReportService } from '#/features/reports/report-service.ts'
+import { ReportService } from '#/reports/report-service.ts'
 import type { IReportRepository } from '@budget/api/reports/IReportRepository'
 import type { PeriodReport } from '@budget/domain/types/report.type'
 

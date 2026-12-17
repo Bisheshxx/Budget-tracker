@@ -1,12 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createElement } from 'react'
-import type { ReactNode } from 'react'
 import type { PeriodSummary } from '@budget/domain/types/transaction.type'
 import { ledgerLoaded, ledgerPending } from '../helpers/ledger.ts'
-import { withServices } from '../helpers/services.ts'
+import { freshQueryWrapper } from '../helpers/query-client.ts'
 
 // Mock the ledger hook and fake the service so the hook is exercised
 // without the network. vi.hoisted keeps the spies reachable in the factories.
@@ -17,17 +14,8 @@ vi.mock('#/use-ledger', () => ({ useLedger }))
 
 const { usePeriodSummary } = await import('#/transactions/use-transactions.ts')
 
-const Services = withServices({ transactions: { getPeriodSummary } })
-
-// Each test gets a fresh QueryClient (retries off) so failures surface fast.
-function wrapper({ children }: { children: ReactNode }) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  return createElement(Services, {
-    children: createElement(QueryClientProvider, { client }, children),
-  })
-}
+// Each render gets a fresh QueryClient (retries off) so failures surface fast.
+const wrapper = freshQueryWrapper({ transactions: { getPeriodSummary } })
 
 const summary: PeriodSummary = {
   incomeCents: 5000,
