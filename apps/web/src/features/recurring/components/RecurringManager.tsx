@@ -6,9 +6,9 @@ import {
   useHasConfirmedHistory,
   useRecurringTransactions,
   useSkipUpcoming,
-} from '#/features/recurring/use-recurring'
-import { describeSchedule } from '#/features/recurring/schema'
-import { nextOccurrenceOnOrAfter } from '#/features/recurring/due'
+} from '@budget/ledger/recurring/use-recurring'
+import { describeSchedule } from '@budget/ledger/recurring/recurring.schema'
+import { nextOccurrenceOnOrAfter } from '@budget/ledger/recurring/due'
 import { RecurringForm } from '#/features/recurring/components/RecurringForm'
 import { useCategoryLookup } from '#/shared/hooks/use-category-lookup'
 import { CategoryIcon } from '#/shared/components/CategoryIcon'

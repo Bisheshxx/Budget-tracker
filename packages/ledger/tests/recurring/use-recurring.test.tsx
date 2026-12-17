@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { queryKeys } from '@budget/ledger/query-keys'
+import { queryKeys } from '#/query-keys'
 import { resolvePeriod, todayYmd } from '@budget/domain/lib/period'
-import { createQueryHarness } from '../../helpers/query-client.ts'
-import type { RecurringInput } from '#/features/recurring/schema.ts'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import type { RecurringInput } from '#/recurring/recurring.schema.ts'
 import type { RecurringOccurrence } from '@budget/domain/types/recurring.type'
-import { ledger, ledgerLoaded, ledgerPending } from '../../helpers/ledger.ts'
+import { ledger, ledgerLoaded, ledgerPending } from '../helpers/ledger.ts'
 
 const { useLedger, service } = vi.hoisted(() => ({
   useLedger: vi.fn(),
@@ -23,8 +23,7 @@ const { useLedger, service } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@budget/ledger/use-ledger', () => ({ useLedger }))
-vi.mock('#/features/recurring', () => ({ recurringService: service }))
+vi.mock('#/use-ledger', () => ({ useLedger }))
 
 const {
   useRecurringTransactions,
@@ -36,7 +35,7 @@ const {
   useSkipUpcoming,
   useRecentlyPosted,
   useUndoOccurrence,
-} = await import('#/features/recurring/use-recurring.ts')
+} = await import('#/recurring/use-recurring.ts')
 
 const signedIn = ledgerLoaded()
 const input = { name: 'Rent' } as unknown as RecurringInput
@@ -69,7 +68,7 @@ describe('useRecurringTransactions', () => {
     useLedger.mockReturnValue(ledgerPending())
 
     const { result } = renderHook(() => useRecurringTransactions(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ recurring: service }).wrapper,
     })
 
     expect(result.current.loading).toBe(true)
@@ -81,7 +80,7 @@ describe('useRecurringTransactions', () => {
     service.listAll.mockResolvedValue([{ id: 're-1' }])
 
     const { result } = renderHook(() => useRecurringTransactions(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ recurring: service }).wrapper,
     })
 
     await waitFor(() =>
@@ -95,7 +94,7 @@ describe('useRecurringTransactions', () => {
     service.listAll.mockRejectedValue(new Error('down'))
 
     const { result } = renderHook(() => useRecurringTransactions(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ recurring: service }).wrapper,
     })
 
     await waitFor(() => expect(result.current.isError).toBe(true))
@@ -107,7 +106,7 @@ describe('template mutations', () => {
     useLedger.mockReturnValue(ledgerPending(false))
 
     const { result } = renderHook(() => useCreateRecurring(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ recurring: service }).wrapper,
     })
 
     await expect(result.current.mutateAsync(input)).rejects.toThrow(
@@ -137,7 +136,7 @@ describe('template mutations', () => {
     async (name, useHook, variables, expectedArgs) => {
       useLedger.mockReturnValue(signedIn)
       service[name].mockResolvedValue(undefined)
-      const harness = createQueryHarness()
+      const harness = createQueryHarness({ recurring: service })
       harness.seed(keys.list, keys.txList)
 
       const { result } = renderHook(useHook as AnyMutationHook, {
@@ -157,7 +156,7 @@ describe('useHasConfirmedHistory', () => {
     service.hasConfirmedHistory.mockResolvedValue(true)
 
     const { result } = renderHook(() => useHasConfirmedHistory('re-1'), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ recurring: service }).wrapper,
     })
 
     await waitFor(() => expect(result.current.data).toBe(true))
@@ -171,7 +170,7 @@ describe('useRecentlyPosted', () => {
     service.listRecentlyPosted.mockResolvedValue([{ occurrence: { id: 'o' } }])
 
     const { result } = renderHook(() => useRecentlyPosted(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ recurring: service }).wrapper,
     })
 
     await waitFor(() => expect(result.current.items).toHaveLength(1))
@@ -185,7 +184,7 @@ describe('useRecentlyPosted', () => {
     useLedger.mockReturnValue(ledgerPending())
 
     renderHook(() => useRecentlyPosted(), {
-      wrapper: createQueryHarness().wrapper,
+      wrapper: createQueryHarness({ recurring: service }).wrapper,
     })
 
     expect(service.listRecentlyPosted).not.toHaveBeenCalled()
@@ -196,7 +195,7 @@ describe('useUndoOccurrence', () => {
   it('undoes the post and refreshes the recent list, totals and reports', async () => {
     useLedger.mockReturnValue(signedIn)
     service.undo.mockResolvedValue(undefined)
-    const harness = createQueryHarness()
+    const harness = createQueryHarness({ recurring: service })
     harness.seed(...Object.values(keys))
     const occurrence = { id: 'occ-1' } as RecurringOccurrence
 

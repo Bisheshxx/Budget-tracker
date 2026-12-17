@@ -1,24 +1,25 @@
+import { useServices } from '../services-context'
 import {
   queryOptions,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { recurringService } from '#/features/recurring'
-import {
-  invalidateTransactionViews,
-  queryKeys,
-} from '@budget/ledger/query-keys'
-import { useLedger } from '@budget/ledger/use-ledger'
+import { invalidateTransactionViews, queryKeys } from '../query-keys'
+import { useLedger } from '../use-ledger'
 import { resolvePeriod } from '@budget/domain/lib/period'
 import type { RecentlyPostedItem } from '@budget/api/recurring/IRecurringTransactionRepository'
-import type { RecurringInput } from './schema'
+import type { RecurringInput } from './recurring.schema'
+import type { RecurringService } from './recurring-service'
 import type {
   RecurringOccurrence,
   RecurringTransaction,
 } from '@budget/domain/types/recurring.type'
 
-const recurringQueryOptions = (householdId: string) =>
+const recurringQueryOptions = (
+  recurringService: RecurringService,
+  householdId: string,
+) =>
   queryOptions({
     queryKey: queryKeys.recurring.list(householdId),
     queryFn: () => recurringService.listAll(householdId),
@@ -34,11 +35,12 @@ interface RecurringResult {
 // All of the active Household's recurring templates (active + deactivated), for
 // the management screen. Disabled until the Household resolves.
 export function useRecurringTransactions(): RecurringResult {
+  const { recurring: recurringService } = useServices()
   const { ledger, loading: ledgerLoading } = useLedger()
   const householdId = ledger?.householdId ?? null
 
   const query = useQuery({
-    ...recurringQueryOptions(householdId ?? ''),
+    ...recurringQueryOptions(recurringService, householdId ?? ''),
     enabled: !!householdId,
   })
 
@@ -63,6 +65,7 @@ function useInvalidateRecurring() {
 }
 
 export function useCreateRecurring() {
+  const { recurring: recurringService } = useServices()
   const { ledger, today } = useLedger()
   const invalidate = useInvalidateRecurring()
 
@@ -76,6 +79,7 @@ export function useCreateRecurring() {
 }
 
 export function useUpdateRecurring() {
+  const { recurring: recurringService } = useServices()
   const { today } = useLedger()
   const invalidate = useInvalidateRecurring()
 
@@ -87,6 +91,7 @@ export function useUpdateRecurring() {
 }
 
 export function useDeactivateRecurring() {
+  const { recurring: recurringService } = useServices()
   const invalidate = useInvalidateRecurring()
 
   return useMutation({
@@ -96,6 +101,7 @@ export function useDeactivateRecurring() {
 }
 
 export function useDeleteRecurring() {
+  const { recurring: recurringService } = useServices()
   const invalidate = useInvalidateRecurring()
 
   return useMutation({
@@ -107,6 +113,7 @@ export function useDeleteRecurring() {
 // Whether a template has confirmed history — drives the delete confirm
 // dialog's copy only, not delete's actual (always-safe) behavior.
 export function useHasConfirmedHistory(id: string) {
+  const { recurring: recurringService } = useServices()
   return useQuery({
     queryKey: queryKeys.recurring.confirmedHistory(id),
     queryFn: () => recurringService.hasConfirmedHistory(id),
@@ -117,6 +124,7 @@ export function useHasConfirmedHistory(id: string) {
 // "don't post rent this month". Invalidates the recurring list so any shown
 // "next occurrence" recomputes.
 export function useSkipUpcoming() {
+  const { recurring: recurringService } = useServices()
   const invalidate = useInvalidateRecurring()
 
   return useMutation({
@@ -163,6 +171,7 @@ interface RecentlyPostedResult {
 // template and the transaction they created — the Dashboard's "Recently
 // posted" list.
 export function useRecentlyPosted(): RecentlyPostedResult {
+  const { recurring: recurringService } = useServices()
   const { ledger, today, loading: ledgerLoading } = useLedger()
   const id = ledger?.householdId ?? ''
   const periodKey = resolvePeriod(today, ledger?.periodStartDay ?? 1).start
@@ -184,6 +193,7 @@ export function useRecentlyPosted(): RecentlyPostedResult {
 // Undo an auto-posted transaction: the backend deletes it and marks its
 // occurrence skipped.
 export function useUndoOccurrence() {
+  const { recurring: recurringService } = useServices()
   const invalidate = useInvalidateAfterResolve()
 
   return useMutation({

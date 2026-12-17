@@ -4,18 +4,18 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import {
   useCreateRecurring,
   useUpdateRecurring,
-} from '#/features/recurring/use-recurring'
+} from '@budget/ledger/recurring/use-recurring'
 import {
   MONTHLY_RULE_TYPES,
   RECURRING_FREQUENCIES,
   RECURRING_KINDS,
   recurringSchema,
   recurringToFormValues,
-} from '#/features/recurring/schema'
+} from '@budget/ledger/recurring/recurring.schema'
 import type {
   RecurringFormValues,
   RecurringInput,
-} from '#/features/recurring/schema'
+} from '@budget/ledger/recurring/recurring.schema'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 import { useCategories } from '#/shared/hooks/use-categories'
 import { CategoryIcon } from '#/shared/components/CategoryIcon'

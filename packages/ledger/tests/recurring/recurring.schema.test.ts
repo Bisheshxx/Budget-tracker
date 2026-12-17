@@ -3,7 +3,7 @@ import {
   describeSchedule,
   recurringSchema,
   recurringToFormValues,
-} from '#/features/recurring/schema.ts'
+} from '#/recurring/recurring.schema.ts'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 
 const valid = {

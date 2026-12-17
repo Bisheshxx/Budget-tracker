@@ -2,11 +2,11 @@ import { useState } from 'react'
 import {
   useRecentlyPosted,
   useUndoOccurrence,
-} from '#/features/recurring/use-recurring'
+} from '@budget/ledger/recurring/use-recurring'
 import { QuickAddForm } from '#/shared/components/QuickAddForm'
 import { useLedger } from '@budget/ledger/use-ledger'
 import { useHouseholds } from '@budget/ledger/households/use-households'
-import { postedEntryPermissions } from '#/features/recurring/posted-permissions'
+import { postedEntryPermissions } from '@budget/ledger/recurring/posted-permissions'
 import { useDialog } from '#/shared/hooks/use-dialog'
 import { DIALOG } from '#/shared/stores/ui-store'
 import { Dialog as StoreDialog } from '#/shared/components/Dialog'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextOccurrenceOnOrAfter } from '#/features/recurring/due.ts'
+import { nextOccurrenceOnOrAfter } from '#/recurring/due.ts'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 
 // June 2026 starts on a Monday (getUTCDay === 1), so Mondays fall on the 1st,

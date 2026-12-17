@@ -76,7 +76,11 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
 - [x] 4e. Reports: `ReportService` and `use-reports` moved to
       `packages/ledger/src/reports`; ledger hook tests share
       `freshQueryWrapper(fakes)` (a fresh QueryClient per render).
-- [ ] 4f. Recurring
+- [x] 4f. Recurring: `RecurringService`, `use-recurring`, `due`,
+      `posted-permissions`, the schema (now `recurring.schema.ts`) and
+      `recurring.constant` moved to `packages/ledger/src/recurring`. The last
+      per-feature swap-point test (`tests/data/data-source.test.ts`) went with
+      `src/data/recurring`.
 - [ ] 4g. Goals
 - [ ] 4h. Remaining shared ledger hooks (`use-categories`,
       `use-category-lookup`, `use-entry-authors`, `use-household-events`)

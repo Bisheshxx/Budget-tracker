@@ -6,8 +6,11 @@ import {
   MONTHLY_RULE_TYPES,
   RECURRING_FREQUENCIES,
   RECURRING_KINDS,
-} from './constants/recurring.constant'
-import type { MonthlyNth, RecurringTransaction } from '@budget/domain/types/recurring.type'
+} from './recurring.constant'
+import type {
+  MonthlyNth,
+  RecurringTransaction,
+} from '@budget/domain/types/recurring.type'
 
 // Single source of truth for the Recurring Transaction form. Used by the form
 // (via @hookform/resolvers' zodResolver) AND by RecurringService as a backstop,

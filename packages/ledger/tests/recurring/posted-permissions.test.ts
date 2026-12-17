@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { postedEntryPermissions } from '#/features/recurring/posted-permissions.ts'
-import { defaultPermissions, household } from '../../helpers/household.ts'
+import { postedEntryPermissions } from '#/recurring/posted-permissions.ts'
+import { defaultPermissions, household } from '../helpers/household.ts'
 
 describe('postedEntryPermissions', () => {
   it('lets the Admin edit and undo auto-posted entries', () => {

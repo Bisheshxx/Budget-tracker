@@ -3,7 +3,7 @@
 // next occurrence date, to offer skipping it ahead of time. Operates on SQL date
 // strings ('YYYY-MM-DD'), which sort lexicographically, so all range checks are
 // plain string comparisons and stay timezone-deterministic (mirrors
-// #/shared/lib/period).
+// @budget/domain/lib/period).
 
 import {
   addDays,
@@ -13,7 +13,10 @@ import {
   parseYmd,
 } from '@budget/domain/lib/period'
 import { MS_PER_DAY } from '@budget/domain/constants/period.constant'
-import type { MonthlyRule, RecurringTransaction } from '@budget/domain/types/recurring.type'
+import type {
+  MonthlyRule,
+  RecurringTransaction,
+} from '@budget/domain/types/recurring.type'
 
 function epochDay(date: string): number {
   const { year, month, day } = parseYmd(date)

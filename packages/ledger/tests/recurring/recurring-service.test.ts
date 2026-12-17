@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { RecurringService } from '#/features/recurring/recurring-service.ts'
-import type { RecurringInput } from '#/features/recurring/schema.ts'
+import { RecurringService } from '#/recurring/recurring-service.ts'
+import type { RecurringInput } from '#/recurring/recurring.schema.ts'
 import type {
   RecurringOccurrence,
   RecurringTransaction,

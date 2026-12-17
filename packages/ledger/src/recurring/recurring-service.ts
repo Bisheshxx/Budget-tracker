@@ -1,5 +1,5 @@
 import { parseOrThrow } from '@budget/domain/utils/validation.util'
-import { recurringSchema } from './schema'
+import { recurringSchema } from './recurring.schema'
 import { toCents } from '@budget/domain/lib/money'
 import {
   addMonths,
@@ -7,7 +7,7 @@ import {
   parseYmd,
   todayYmd,
 } from '@budget/domain/lib/period'
-import type { RecurringInput } from './schema'
+import type { RecurringInput } from './recurring.schema'
 import type {
   MonthlyNth,
   MonthlyRule,

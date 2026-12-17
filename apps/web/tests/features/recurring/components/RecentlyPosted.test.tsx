@@ -18,7 +18,7 @@ const { useRecentlyPosted, undo, useHouseholds } = vi.hoisted(() => ({
   useHouseholds: vi.fn(),
 }))
 
-vi.mock('#/features/recurring/use-recurring', () => ({
+vi.mock('@budget/ledger/recurring/use-recurring', () => ({
   useRecentlyPosted,
   useUndoOccurrence: () => ({ mutateAsync: undo, isPending: false }),
 }))
