@@ -1,6 +1,6 @@
 // Domain types owned by the recurring feature — the vocabulary the service,
 // hooks, components, and the repository port all speak. The persistence port
-// that traffics in these lives in #/data/recurring/IRecurringTransactionRepository.
+// that traffics in these lives in @budget/api/recurring/IRecurringTransactionRepository.
 // See docs/adr/0004 and docs/adr/0010 (supersedes 0006 §1-2).
 
 export type RecurringFrequency = 'weekly' | 'fortnightly' | 'monthly'

@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted. A second factory, `createApiDataSource()`, now serves the first-party .NET API and is the active data source ([ADR 0013](./0013-first-party-dotnet-backend.md)); the Supabase factory is being removed. The API adapter derives `DataError.code` from the HTTP status as planned here, and also carries the API's dotted problem `code` as `DataError.reason`. The "still coupled to Supabase by behaviour" items under Consequences are resolved by ADR 0013 (identity from the token, server-owned reconcile, one-call template delete).
+accepted. A second factory, `createApiDataSource()`, now serves the first-party .NET API and is the active data source ([ADR 0013](./0013-first-party-dotnet-backend.md)); the Supabase factory is being removed. Amended by [ADR 0016](./0016-monorepo-web-and-mobile.md): `createApiDataSource({ baseUrl, platform })` takes the device's `Platform`, and the swap point is each app's composition root (`apps/web/src/composition.ts`), which also builds the services; `src/data/` is gone. The API adapter derives `DataError.code` from the HTTP status as planned here, and also carries the API's dotted problem `code` as `DataError.reason`. The "still coupled to Supabase by behaviour" items under Consequences are resolved by ADR 0013 (identity from the token, server-owned reconcile, one-call template delete).
 
 ## Context
 

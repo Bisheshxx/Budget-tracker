@@ -2,7 +2,7 @@
 
 ## Status
 
-proposed (2026-12-14). Nothing is built yet. The work happens on `feature/monorepo` in the phases listed under Decision. Each phase leaves the web app green. The mobile app is an Expo (React Native) app in the same repo.
+accepted; in progress (proposed 2026-12-14). Phases 1–4 are built on `feature/monorepo`; phases 5–7 are not. Progress is tracked in `.scratch/monorepo/PROGRESS.md`. Each phase leaves the web app green. The mobile app is an Expo (React Native) app in the same repo.
 
 ## Context
 
@@ -53,7 +53,7 @@ A second problem is service wiring. Today each feature's `index.ts` builds a mod
   1. Workspace shell: `git mv` the app into `apps/web`, add root scripts through Turborepo, fix config paths. Zero import changes. **Done.**
   2. `config` + `domain`: codemod about 40% of the roughly 440 changed import lines. **Done.** Feature type modules moved too (the `api` ports depend on them); `CATEGORY_ICON_NAMES` moved from the web `CategoryIcon` into `domain`, with the registry typed against it.
   3. `api` + `Platform`, plus `apps/web/src/platform/web-platform.ts`: about 14%. **Done.** The `Platform` methods as built: async `storage` (`get`/`set`), `withLock(name, fn)`, optional `onStorageChange`, `canSchedule`, `openUrl`, `openEventStream` (the `@microsoft/fetch-event-source` shape). The per-feature `src/data/<feature>/index.ts` swap points stay in the web app until phase 4's `ServicesProvider` replaces them.
-  4. `ledger` + `ServicesProvider`, one feature per commit, smallest (categories) first: about 46%.
+  4. `ledger` + `ServicesProvider`, one feature per commit, smallest (categories) first: about 46%. **Done.** As built: `createServices(dataSource, { preferences })`, where `DevicePreferences` (`@budget/ledger/preferences`) is a second, synchronous seam for small per-device settings (the remembered active Household is read during render, which async `Platform.storage` can't serve). `AuthProvider` takes the OAuth redirect URL from the app. Features keep no barrel: each app's `src/composition.ts` builds the data source and the services. A feature's logic sits flat in `packages/ledger/src/<feature>/`. `services.realtime` is the realtime repository itself. The package's test fixtures are exported as `@budget/ledger/testing/*`.
   5. `tokens`.
   6. `apps/mobile` first slice: sign in, then the transaction list, then quick add, with realtime from the web app showing up on the phone.
   7. CI and EAS release.

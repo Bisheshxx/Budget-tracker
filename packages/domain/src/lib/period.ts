@@ -191,7 +191,7 @@ function daysInMonth(year: number, month: number): number {
  * The date ('YYYY-MM-DD') of the nth occurrence of `weekday` in (year, month),
  * or the last occurrence when `nth` is -1. Every weekday occurs at least 4
  * times in every month, so nth 1-4 always resolve. Used for "nth weekday of
- * month" recurring rules (e.g. "last Friday") — see #/features/recurring/due.
+ * month" recurring rules (e.g. "last Friday") — see @budget/ledger/recurring/due.
  */
 export function nthWeekdayOfMonth(
   year: number,

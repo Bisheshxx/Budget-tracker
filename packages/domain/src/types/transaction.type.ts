@@ -1,7 +1,7 @@
 // Domain types for transactions — read by recurring (quick-add) and reports
 // (comparison/category spend) as well as the transactions feature itself, so
 // they live in shared. The persistence port lives in
-// #/data/transactions/ITransactionRepository. See docs/adr/0004 and docs/adr/0009.
+// @budget/api/transactions/ITransactionRepository. See docs/adr/0004 and docs/adr/0009.
 
 export type TransactionType = 'income' | 'expense'
 

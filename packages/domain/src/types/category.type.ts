@@ -1,6 +1,6 @@
 // Domain types for categories — a cross-feature vocabulary (categories, transactions,
 // recurring, and reports all speak it), so it lives in shared rather than a single
-// feature. The persistence port lives in #/data/categories/ICategoryRepository. See
+// feature. The persistence port lives in @budget/api/categories/ICategoryRepository. See
 // docs/adr/0004 and docs/adr/0009.
 
 export interface Category {

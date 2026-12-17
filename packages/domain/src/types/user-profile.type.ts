@@ -1,7 +1,7 @@
 // Domain types for the user profile — read by every feature (transactions,
 // categories, recurring, reports) for currency/Period settings, so it lives in
 // shared rather than the profile feature alone. The persistence port lives in
-// #/data/profile/IProfileRepository. See docs/adr/0004 and docs/adr/0009.
+// @budget/api/profile/IProfileRepository. See docs/adr/0004 and docs/adr/0009.
 
 export interface UserProfile {
   id: string

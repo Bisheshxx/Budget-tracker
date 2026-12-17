@@ -1,7 +1,7 @@
 // Domain types for Goals: a spending limit for one Goal Window with a Reward to
 // buy if the user stays under it (CONTEXT.md, docs/adr/0015). Goals belong to
 // the user, not a Household, and always measure the Personal household. The
-// persistence port is #/data/goals/IGoalRepository (ADR 0004).
+// persistence port is @budget/api/goals/IGoalRepository (ADR 0004).
 
 export type GoalCadence = 'monthly' | 'half-yearly' | 'yearly'
 export type GoalStatus = 'active' | 'met' | 'missed'

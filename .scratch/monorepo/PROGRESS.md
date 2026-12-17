@@ -11,7 +11,7 @@ Each phase ends green (lint, tests, build, fallow) and is one commit.
 - [x] Docker image + `compose.yaml` for the web app — `6e657e0`
 - [x] 2. `@budget/domain` + `@budget/config` — `378efb9`
 - [x] 3. `@budget/api` + `Platform` seam — `9b4af95`
-- [ ] 4. `@budget/ledger` + `ServicesProvider`
+- [x] 4. `@budget/ledger` + `ServicesProvider`
 - [ ] 5. `@budget/tokens`
 - [ ] 6. `apps/mobile` first slice (Expo)
 - [ ] 7. CI and EAS release
@@ -35,7 +35,7 @@ Each phase ends green (lint, tests, build, fallow) and is one commit.
 - Not verified end to end: a real sign-in against the local API (would create
   an account in the local database).
 
-## Phase 4: `@budget/ledger` + `ServicesProvider` — in progress
+## Phase 4: `@budget/ledger` + `ServicesProvider` — done
 
 Order: scaffold + categories, then the session chain (auth context, profile,
 households, `useLedger`; the active-household store needs a Platform-style
@@ -93,9 +93,18 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       (no rules to hold); `src/data/realtime` is gone, leaving only
       `src/data/index.ts`. Web tests take the `ledger`/`household` fixtures from
       `@budget/ledger/testing/*`, so the web copies are gone.
-- [ ] 4i. Fold `src/data/index.ts` into `src/composition.ts`; ADR and docs
+- [x] 4i. `src/data/index.ts` folded into `src/composition.ts` (the web
+      swap point: data source + services); `src/data/` and the unused
+      `feature-public` boundary element are gone. CLAUDE.md, ADR 0016 (status,
+      phase 4 as built), ADR 0002 and 0011 (amendment notes),
+      `docs/agents/folder-structure.md` and `src/shared/README.md` updated.
 
 ## Notes
+
+- Flaky under load: the jsdom form tests `RangeFilter`, `HouseholdSettingsForm`
+  and `CreateHouseholdForm` sometimes fail in a full turbo run and pass alone
+  and on re-run (the 15 s `testTimeout` in `apps/web/vite.config.ts` is the
+  existing mitigation). Worth a look before CI (phase 7).
 
 - fallow can't follow a service taken from `useServices()` to its class
   members: a moved service needs a test that calls its methods on a

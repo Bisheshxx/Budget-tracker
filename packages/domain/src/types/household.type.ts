@@ -1,7 +1,7 @@
 // Domain types for Households (shared ledgers) — see CONTEXT.md and
 // docs/adr/0012. Shared rather than feature-owned because the active Household
 // scopes every ledger feature (transactions, categories, recurring, reports)
-// and the app chrome. The persistence port is #/data/households/IHouseholdRepository.
+// and the app chrome. The persistence port is @budget/api/households/IHouseholdRepository.
 
 export type HouseholdRole = 'admin' | 'contributor'
 

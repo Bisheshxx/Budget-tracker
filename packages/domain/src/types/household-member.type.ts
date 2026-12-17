@@ -1,7 +1,7 @@
 import type { HouseholdPermissions, HouseholdRole } from './household.type'
 
 // Domain types owned by the households feature (members, invites, settings).
-// The Household itself is shared — see #/shared/types/household.type.
+// The Household itself is shared — see ./household.type.
 
 /** Someone who is, or was, in a Household. Only what authorship needs. */
 export interface HouseholdMember {

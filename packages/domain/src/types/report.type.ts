@@ -1,7 +1,7 @@
 // Domain types owned by the reports feature — the vocabulary the service, hook,
 // components, and the repository port all speak. `PeriodReport` is deliberately
 // the shape the future Node.js reports endpoint will return: when the data
-// source is swapped (see #/data/reports), the axios impl deserializes this same
+// source is swapped (see apps/web/src/composition.ts), the adapter deserializes this same
 // contract, so nothing above the repository changes. See docs/adr/0001.
 
 import type { CategorySpend } from './transaction.type'

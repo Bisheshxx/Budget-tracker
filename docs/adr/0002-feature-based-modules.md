@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted
+accepted. Amended by [ADR 0016](./0016-monorepo-web-and-mobile.md): a feature's logic (service, hooks, schema, constants, utils) now lives in `packages/ledger/src/<feature>/` and only its UI stays in `apps/<app>/src/features/<feature>/components/`. Features no longer have an `index.ts` composition root; each app's `src/composition.ts` wires every service through `createServices`, and hooks take them from `useServices()`.
 
 ## Context
 
