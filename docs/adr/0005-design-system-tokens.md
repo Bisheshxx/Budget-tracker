@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted
+accepted. Amended by [ADR 0016](./0016-monorepo-web-and-mobile.md): the palette's single source is now `packages/tokens/src/palette.ts` (`@budget/tokens`), shared with the mobile app. The web's `:root` / `.dark` variables are generated from it into `packages/tokens/tokens.css`, which `apps/web/src/styles.css` imports.
 
 ## Context
 
@@ -27,7 +27,7 @@ the tokens, not the screens.
 
 - The palette is defined once per mode (`:root` and `.dark`) as `--paper-*`
   source values, plus money tokens `--income / --income-bg / --expense /
-  --expense-bg`. The existing shadcn tokens (`--primary`, `--card`, `--border`,
+--expense-bg`. The existing shadcn tokens (`--primary`, `--card`, `--border`,
   `--destructive`, …) and the legacy var names still referenced by chrome
   (`--sea-ink`, `--line`, `--header-bg`, `--lagoon`, …) are **mapped onto** the
   paper palette, so older components adopt the new look without edits.

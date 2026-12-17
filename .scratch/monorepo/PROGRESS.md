@@ -12,7 +12,7 @@ Each phase ends green (lint, tests, build, fallow) and is one commit.
 - [x] 2. `@budget/domain` + `@budget/config` — `378efb9`
 - [x] 3. `@budget/api` + `Platform` seam — `9b4af95`
 - [x] 4. `@budget/ledger` + `ServicesProvider`
-- [ ] 5. `@budget/tokens`
+- [x] 5. `@budget/tokens`
 - [ ] 6. `apps/mobile` first slice (Expo)
 - [ ] 7. CI and EAS release
 
@@ -98,6 +98,18 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       `feature-public` boundary element are gone. CLAUDE.md, ADR 0016 (status,
       phase 4 as built), ADR 0002 and 0011 (amendment notes),
       `docs/agents/folder-structure.md` and `src/shared/README.md` updated.
+
+## Phase 5: `@budget/tokens` — done
+
+- `packages/tokens/src/palette.ts`: light and dark as resolved values keyed
+  by CSS variable name; base values (`paper-*`, `expense`) named once so the
+  aliases follow them. `src/css.ts` `toCss()`; `scripts/generate.ts` (run as
+  plain TS by Node 22) writes `tokens.css`; a test fails when it is stale.
+- Web: `styles.css` imports `@budget/tokens/tokens.css` in place of its
+  `:root` / `.dark` blocks. Checked: all 62 variables resolve to identical
+  values in both modes, and the built CSS carries both.
+- For phase 6: the chart and sidebar tokens are `oklch(...)`, which React
+  Native doesn't parse; convert them when the mobile theme first needs them.
 
 ## Notes
 

@@ -21,6 +21,7 @@
     "@budget/api": "workspace:*",
     "@budget/domain": "workspace:*",
     "@budget/ledger": "workspace:*",
+    "@budget/tokens": "workspace:*",
     "@hookform/resolvers": "^5.4.0",
     "@microsoft/fetch-event-source": "catalog:",
     "@tailwindcss/vite": "^4.1.18",
