@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted
+accepted. Amended by [ADR 0016](./0016-monorepo-web-and-mobile.md): promotion on the second consumer still holds, but it now has two destinations. Shared **logic** (hooks, services, schemas, utils, types) is promoted to the workspace packages, `@budget/ledger` or `@budget/domain`, so the mobile app gets it too; `apps/web/src/shared/` keeps only cross-feature **UI** and web-only hooks (`components/`, `hooks/`, `stores/`). Paths below are relative to `apps/web`.
 
 ## Context
 
