@@ -15,7 +15,9 @@ import type {
   QuickAddInput,
 } from '@budget/domain/schemas/transaction.schema'
 import type { Transaction } from '@budget/domain/types/transaction.type'
+import { dateToYmd, ymdToDate } from '@budget/domain/lib/period'
 import { CategoryPicker } from '#/shared/components/CategoryPicker'
+import { DatePicker } from '#/shared/components/DatePicker'
 import { MoneyAmountField } from '#/shared/components/MoneyAmountField'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'
 import { Button } from '#/components/ui/button'
@@ -158,7 +160,14 @@ export function QuickAddForm({
             <FormItem>
               <FormLabel>Date</FormLabel>
               <FormControl>
-                <Input type="date" {...field} value={field.value as string} />
+                <DatePicker
+                  className="w-full"
+                  value={
+                    field.value ? ymdToDate(field.value as string) : undefined
+                  }
+                  onChange={(date) => field.onChange(dateToYmd(date))}
+                  onBlur={field.onBlur}
+                />
               </FormControl>
             </FormItem>
           )}

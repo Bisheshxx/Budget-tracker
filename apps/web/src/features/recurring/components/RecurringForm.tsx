@@ -18,7 +18,9 @@ import type {
 } from '@budget/ledger/recurring/recurring.schema'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 import { useCategories } from '@budget/ledger/categories/use-categories'
+import { dateToYmd, ymdToDate } from '@budget/domain/lib/period'
 import { CategoryIcon } from '#/shared/components/CategoryIcon'
+import { DatePicker } from '#/shared/components/DatePicker'
 import { MoneyAmountField } from '#/shared/components/MoneyAmountField'
 import { EnumSelectField } from '#/shared/components/EnumSelectField'
 import { Button } from '#/components/ui/button'
@@ -331,7 +333,14 @@ function MonthlyRuleFields({
                 <FormMessage className="mt-0" />
               </div>
               <FormControl>
-                <Input type="date" {...field} value={field.value as string} />
+                <DatePicker
+                  className="w-full"
+                  value={
+                    field.value ? ymdToDate(field.value as string) : undefined
+                  }
+                  onChange={(date) => field.onChange(dateToYmd(date))}
+                  onBlur={field.onBlur}
+                />
               </FormControl>
             </FormItem>
           )}
