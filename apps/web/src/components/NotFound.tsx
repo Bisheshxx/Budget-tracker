@@ -17,7 +17,8 @@ export function NotFound() {
         <CardHeader>
           <CardTitle>Page not found</CardTitle>
           <CardDescription>
-            The page you&apos;re looking for doesn&apos;t exist or may have moved.
+            The page you&apos;re looking for doesn&apos;t exist or may have
+            moved.
           </CardDescription>
         </CardHeader>
         <CardContent>

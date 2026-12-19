@@ -31,23 +31,27 @@ A **Range is not a Period** — it's a free-form exploratory lens (see [CONTEXT.
 **One Range drives both surfaces.** A single piece of Range state (from the URL) feeds both `CashflowSummary` and `RecentTransactions`. No Range = current Period for both (the default from PRD A).
 
 **Persistence — URL search params.**
+
 - Typed search params on `/_authed/dashboard`: `from`, `to` (`YYYY-MM-DD`), both optional; validate via the route's `validateSearch`. Empty/absent = current Period.
 - The dashboard reads the Range from search params and threads it into both components; Apply/Clear navigate (update search params) rather than setting local state.
 
 **Filter control — in the card.**
+
 - A new Range filter component (two date pickers + Apply/Clear) rendered **inside `CashflowSummary`** (the "This Period" card).
 - zod schema in `src/features/transactions/schema.ts`; build with RHF + shadcn `Form` primitives per `CLAUDE.md`. Validation: both dates required to apply, `from <= to`, `to` not in the future.
 - Apply writes `?from=&to=`; Clear removes them.
 
 **Card behaviour under a Range.**
+
 - `usePeriodSummary` (or a thin wrapper hook) accepts an optional bounds/`PeriodRange` instead of always deriving from `today`; when a Range is active, pass `{ start: from, end: to+1day }` (half-open, matching `listInRange`). The unpaginated summary path stays `listInRange` → `rollup` (reused unchanged).
 - When a Range is active: card **title** shows the Range (e.g. "Jan 3 – Mar 18"), **`BudgetTargetReference` is not rendered**, Cashflow totals + spend-by-category stay.
 - No Range: title "This Period", Budget Target shown — exactly as today.
 
 **List behaviour under a Range.**
+
 - Dashboard passes the Range to PRD A's `useTransactionsInfinite({ from, to })`; with no Range it passes the current-Period bounds (PRD A default). The list heading mirrors the card (Range vs the existing "Recent transactions").
 
-**Two queries, shared bounds.** The card summary totals *every* row in the span (`listInRange` → `rollup`, unpaginated); the list pages (PRD A). They share `from`/`to` but cannot be one query — a correct total can't come from a half-loaded list.
+**Two queries, shared bounds.** The card summary totals _every_ row in the span (`listInRange` → `rollup`, unpaginated); the list pages (PRD A). They share `from`/`to` but cannot be one query — a correct total can't come from a half-loaded list.
 
 **Reuse (don't rebuild):** `rollup()` (`src/features/transactions/summary.ts`); `listInRange()` (repo); `resolvePeriod`/`PeriodRange`/`todayYmd` (`src/shared/period.ts`); `Money`/`MoneyBadge`; the shadcn `Form` + zod + RHF convention.
 

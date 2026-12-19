@@ -12,7 +12,7 @@ conventional-commit messages, and push if asked. Never add AI co-author trailers
 ## Workflow
 
 1. **Survey.** Run `git status` and `git diff` (and `git diff --staged`). Read enough of the diff to
-   understand *what* changed, not just file names.
+   understand _what_ changed, not just file names.
 
 2. **Branch guard.** If on the default branch (`main`/`master`), do **not** commit there — create a
    branch first (`git switch -c <descriptive-name>`) unless the user explicitly said to commit on it.
@@ -25,12 +25,14 @@ conventional-commit messages, and push if asked. Never add AI co-author trailers
    `git add -A` when multiple concerns are mixed.
 
 4. **Message per commit** — conventional commits:
+
    ```
    type(scope): imperative subject, lower-case, no trailing period
 
    Body: what changed and *why* (the reasoning, not a file list). Wrap ~72 cols.
    Bullets for multiple distinct points.
    ```
+
    Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `build`, `ci`, `style`.
    Scope = the feature/area (e.g. `db`, `auth`, `error-handling`). Keep the subject ≤ ~70 chars.
 
@@ -51,4 +53,4 @@ conventional-commit messages, and push if asked. Never add AI co-author trailers
 - Don't run `git add`/`commit`/`push` for unrelated stray changes you didn't intend to include —
   check `git status` is clean of surprises before each commit.
 - If the diff is one cohesive change, a single commit is correct — "separate per concern" means
-  don't *bundle unrelated* work, not artificially split one feature.
+  don't _bundle unrelated_ work, not artificially split one feature.

@@ -34,15 +34,15 @@ File: `src/routes/oauth.consent.tsx`. Put it **outside `_authed`**, the same way
 
 States:
 
-| State | What the page does |
-| --- | --- |
-| Auth still loading | Render nothing or a skeleton. |
-| Signed out | `writePendingOAuth(location.search)`, then `navigate({ to: '/login', replace: true })`. |
-| Signed in, loading details | Call step 4. Show a skeleton. |
-| Details loaded | Show the consent card (below). |
+| State                             | What the page does                                                                                         |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Auth still loading                | Render nothing or a skeleton.                                                                              |
+| Signed out                        | `writePendingOAuth(location.search)`, then `navigate({ to: '/login', replace: true })`.                    |
+| Signed in, loading details        | Call step 4. Show a skeleton.                                                                              |
+| Details loaded                    | Show the consent card (below).                                                                             |
 | Details failed (any problem+json) | Show "This sign-in link is invalid or has expired. Start again from Claude." **Do not redirect anywhere.** |
-| Decision sent | Disable both buttons, then `window.location.assign(redirectTo)`. |
-| Decision failed | Same message as "details failed". No redirect. |
+| Decision sent                     | Disable both buttons, then `window.location.assign(redirectTo)`.                                           |
+| Decision failed                   | Same message as "details failed". No redirect.                                                             |
 
 Onboarding is **not** required for this page (every account already has its Personal household). If you prefer to require it, treat it like the invite flow: park first, then onboarding, then back.
 
@@ -53,12 +53,13 @@ Suggested copy (adjust to the design system):
 > **{clientName ?? "An app"}** wants to access your Budget Tracker
 >
 > It will be able to:
+>
 > - see your households and their categories
 > - add transactions as you
 >
-> Signed in as **{session.user.email}**. Not you? *Switch account* (sign out, keeping the parked request, then back to /login)
+> Signed in as **{session.user.email}**. Not you? _Switch account_ (sign out, keeping the parked request, then back to /login)
 >
-> [ Deny ]  [ Allow ]
+> [ Deny ] [ Allow ]
 
 Also show the host of `redirectUri` in small text (for example "You will be returned to claude.ai"), so a user can spot an unexpected app.
 
@@ -74,7 +75,10 @@ const MAX_AGE_MS = 10 * 60 * 1000
 
 export function writePendingOAuth(search: string): void {
   try {
-    window.sessionStorage.setItem(KEY, JSON.stringify({ search, at: Date.now() }))
+    window.sessionStorage.setItem(
+      KEY,
+      JSON.stringify({ search, at: Date.now() }),
+    )
   } catch {
     // Storage unavailable: the user starts again from Claude.
   }
@@ -182,7 +186,9 @@ Mapping from the query string: `response_type` to `responseType`, `client_id` to
 `200` (`Cache-Control: no-store`):
 
 ```json
-{ "redirectTo": "https://claude.ai/api/mcp/auth_callback?code=...&state=abc123&iss=https%3A%2F%2Fapi.example.com" }
+{
+  "redirectTo": "https://claude.ai/api/mcp/auth_callback?code=...&state=abc123&iss=https%3A%2F%2Fapi.example.com"
+}
 ```
 
 On deny, `redirectTo` carries `error=access_denied` instead of `code`. Either way, navigate to it.
@@ -191,13 +197,13 @@ On deny, `redirectTo` carries `error=access_denied` instead of `code`. Either wa
 
 `application/problem+json` with the usual `code`, all `400`, so the existing mapping already yields the `invalid` DataError:
 
-| `code` | Meaning | UI |
-| --- | --- | --- |
-| `oauth.invalid-client` | Unknown client id | "Invalid or expired link" |
-| `oauth.invalid-redirect-uri` | Redirect not registered for that client | same |
-| `oauth.unsupported-response-type` | Not `response_type=code` | same |
-| `oauth.invalid-request` | PKCE missing or wrong, `state` too long | same |
-| `oauth.invalid-target` | `resource` is not this server's MCP endpoint | same |
+| `code`                            | Meaning                                      | UI                        |
+| --------------------------------- | -------------------------------------------- | ------------------------- |
+| `oauth.invalid-client`            | Unknown client id                            | "Invalid or expired link" |
+| `oauth.invalid-redirect-uri`      | Redirect not registered for that client      | same                      |
+| `oauth.unsupported-response-type` | Not `response_type=code`                     | same                      |
+| `oauth.invalid-request`           | PKCE missing or wrong, `state` too long      | same                      |
+| `oauth.invalid-target`            | `resource` is not this server's MCP endpoint | same                      |
 
 A `401` means the app session ended: the usual refresh and login handling applies, and the parked request brings the user back.
 

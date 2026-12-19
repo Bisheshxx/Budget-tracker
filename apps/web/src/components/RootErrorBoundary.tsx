@@ -18,7 +18,9 @@ export function RootErrorBoundary({ error, reset }: ErrorComponentProps) {
     <main className="mx-auto flex min-h-[70vh] w-full max-w-lg flex-col justify-center px-4 py-10">
       <Card>
         <CardHeader>
-          <CardTitle className="text-destructive">Something went wrong</CardTitle>
+          <CardTitle className="text-destructive">
+            Something went wrong
+          </CardTitle>
           <CardDescription>{getErrorMessage(error)}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
