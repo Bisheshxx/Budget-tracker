@@ -16,6 +16,7 @@ const config = defineConfig({
     // The jsdom form tests (calendar pickers, multi-field forms) take 2-7 s
     // when turbo runs several suites at once; the 5 s default made them flaky.
     testTimeout: 15_000,
+    setupFiles: ['./tests/setup.ts'],
   },
 })
 

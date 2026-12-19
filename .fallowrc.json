@@ -3,7 +3,8 @@
   "entry": [
     "apps/web/src/index.{ts,tsx,js,jsx}",
     "apps/web/src/main.{ts,tsx,js,jsx}",
-    "apps/web/src/lib/utils.ts"
+    "apps/web/src/lib/utils.ts",
+    "apps/web/tests/setup.ts"
   ],
   "ignoreDependencies": [
     "fallow",

@@ -1,6 +1,6 @@
 {
   "extends": "@budget/config/tsconfig.base.json",
-  "include": ["src", "tests", "eslint.config.js"],
+  "include": ["src", "tests", "eslint.config.js", "vitest.config.ts"],
   "compilerOptions": {
     // The DOM lib types fetch and AbortSignal, which React Native has too.
     // Browser-only globals (window, localStorage, ...) are banned by ESLint.

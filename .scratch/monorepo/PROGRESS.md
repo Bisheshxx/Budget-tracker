@@ -113,10 +113,12 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
 
 ## Notes
 
-- Flaky under load: the jsdom form tests `RangeFilter`, `HouseholdSettingsForm`
-  and `CreateHouseholdForm` sometimes fail in a full turbo run and pass alone
-  and on re-run (the 15 s `testTimeout` in `apps/web/vite.config.ts` is the
-  existing mitigation). Worth a look before CI (phase 7).
+- Flaky under load (fixed): `RangeFilter`, `HouseholdSettingsForm` and
+  `CreateHouseholdForm` sometimes failed when other suites or a build ran at
+  the same time. Testing Library's async timeout is now 5 s
+  (`tests/setup.ts` in web and ledger; every wait settles in <150 ms normally),
+  and the calendar test finds day buttons by `data-day` instead of a slow role
+  query (1.3 s → 0.6 s).
 
 - fallow can't follow a service taken from `useServices()` to its class
   members: a moved service needs a test that calls its methods on a

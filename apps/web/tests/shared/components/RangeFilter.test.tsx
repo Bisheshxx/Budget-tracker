@@ -94,11 +94,13 @@ describe('RangeFilter', () => {
     // Pick the 3rd and the 5th of the calendar's current (first) month. Day
     // buttons carry the full date in data-day. Re-query between clicks: the
     // calendar re-renders on selection, so earlier button handles go stale.
+    // Found by attribute, not by role: a role query walks the accessibility
+    // tree of both months' ~80 buttons, which is slow enough in jsdom to time
+    // out under load.
     function dayButton(label: string) {
-      const day = screen
-        .getAllByRole('button')
-        .filter((b) => b.getAttribute('data-day'))
-        .find((b) => b.textContent === label)
+      const day = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('button[data-day]'),
+      ).find((b) => b.textContent === label)
       if (!day) throw new Error(`expected a day button labelled ${label}`)
       return day
     }
