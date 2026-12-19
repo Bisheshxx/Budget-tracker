@@ -111,6 +111,22 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
 - For phase 6: the chart and sidebar tokens are `oklch(...)`, which React
   Native doesn't parse; convert them when the mobile theme first needs them.
 
+## Web finish before phase 6 — done
+
+- Browser check (headless Chrome against `pnpm dev`): `/`, `/login`,
+  `/signup` render with no console errors or hydration warnings;
+  `/dashboard` and `/settings` redirect to `/login` when signed out; the theme
+  menu switches Light → Dark (class, `data-theme`, storage); empty login submit
+  shows the zod messages. A signed-in pass was not run (it needs an account in
+  the local API).
+- Flaky jsdom tests fixed (see Notes).
+- `QuickAddForm` and `RecurringForm` use `DatePicker`; no `<input type="date">`
+  is left.
+- `pnpm check` passes (formatted the files that failed it before).
+- ADRs 0003, 0008, 0009 carry ADR 0016 amendment notes.
+- `docker compose build` + `up`: the image serves `/`, `/login`, `/signup`,
+  `/dashboard` with 200, and its CSS carries the `@budget/tokens` palette.
+
 ## Notes
 
 - Flaky under load (fixed): `RangeFilter`, `HouseholdSettingsForm` and
