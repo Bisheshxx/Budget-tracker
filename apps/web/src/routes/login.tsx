@@ -10,6 +10,7 @@ import { AuthCard } from '#/features/auth/components/AuthCard'
 import { EmailField } from '#/features/auth/components/EmailField'
 import { CheckEmailNotice } from '#/features/auth/components/CheckEmailNotice'
 import { errorMessage } from '#/features/auth/utils/auth.util'
+import { useRedirectIfSignedIn } from '#/features/auth/hooks/use-redirect-if-signed-in'
 import { isDataError } from '@budget/api/data-error'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
@@ -29,6 +30,7 @@ export const Route = createFileRoute('/login')({
 function LoginPage() {
   const { signIn } = useAuth()
   const navigate = useNavigate()
+  useRedirectIfSignedIn()
   // Set when the account exists but its email isn't confirmed yet.
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
   const form = useForm<CredentialsInput>({

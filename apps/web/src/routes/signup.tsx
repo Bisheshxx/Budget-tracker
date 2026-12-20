@@ -10,6 +10,7 @@ import { AuthCard } from '#/features/auth/components/AuthCard'
 import { EmailField } from '#/features/auth/components/EmailField'
 import { CheckEmailNotice } from '#/features/auth/components/CheckEmailNotice'
 import { errorMessage } from '#/features/auth/utils/auth.util'
+import { useRedirectIfSignedIn } from '#/features/auth/hooks/use-redirect-if-signed-in'
 import { PASSWORD_MIN_LENGTH } from '@budget/ledger/auth/auth.constant'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
@@ -29,6 +30,7 @@ export const Route = createFileRoute('/signup')({
 
 function SignupPage() {
   const { signUp } = useAuth()
+  useRedirectIfSignedIn()
   // The address a confirmation link went to, once sign-up succeeds.
   const [sentTo, setSentTo] = useState<string | null>(null)
   const form = useForm<CredentialsInput>({
