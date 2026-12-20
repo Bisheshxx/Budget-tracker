@@ -1,8 +1,9 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useAuth } from '@budget/ledger/auth/auth-context'
 import { useProfile } from '@budget/ledger/profile/use-profile'
 import { OnboardingForm } from '#/features/profile/components/OnboardingForm'
+import { readPendingInvite } from '#/features/households/utils/invite.util'
 import {
   Card,
   CardContent,
@@ -21,15 +22,28 @@ function OnboardingPage() {
   const navigate = useNavigate()
   const loading = authLoading || profileLoading
 
-  // Gate: unauthenticated → login; already onboarded → dashboard.
+  // Where a set-up user goes: back to the invite they arrived with, if any,
+  // else the Dashboard. Both exits below use it; if either went straight to
+  // /dashboard it could land after `_authed`'s own redirect to the invite and
+  // override it.
+  const leave = useCallback(() => {
+    const token = readPendingInvite()
+    if (token) {
+      navigate({ to: '/join/$token', params: { token }, replace: true })
+    } else {
+      navigate({ to: '/dashboard', replace: true })
+    }
+  }, [navigate])
+
+  // Gate: unauthenticated → login; already onboarded → leave.
   useEffect(() => {
     if (loading) return
     if (!session) {
       navigate({ to: '/login', replace: true })
     } else if (isOnboarded) {
-      navigate({ to: '/dashboard', replace: true })
+      leave()
     }
-  }, [loading, session, isOnboarded, navigate])
+  }, [loading, session, isOnboarded, navigate, leave])
 
   // Avoid a flash of the form while we resolve auth/profile or redirect away.
   if (loading || !session || isOnboarded) return null
@@ -45,9 +59,7 @@ function OnboardingPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <OnboardingForm
-            onComplete={() => navigate({ to: '/dashboard', replace: true })}
-          />
+          <OnboardingForm onComplete={leave} />
         </CardContent>
       </Card>
     </main>
