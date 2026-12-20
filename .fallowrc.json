@@ -12,7 +12,13 @@
     "class-variance-authority",
     "radix-ui",
     "eslint-import-resolver-typescript",
-    "zod"
+    "zod",
+    "expo-font",
+    "expo-splash-screen",
+    "expo-system-ui",
+    "expo-web-browser",
+    "react-native-reanimated",
+    "react-native-worklets"
   ],
   "ignorePatterns": [
     "apps/web/src/lib/database.types.ts",

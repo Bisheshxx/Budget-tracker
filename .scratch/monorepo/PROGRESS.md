@@ -147,6 +147,29 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
   dialogs have a `Description`, the preview no longer repeats the title, and
   swatches are labelled by color name; contributors get a role badge.
 
+## Phase 6: `apps/mobile` — in progress
+
+- [x] 6a. Install: `create-expo-app` (SDK 58, Expo Router, TS) in
+      `apps/mobile`, named "Budget" with the `budget://` scheme; template
+      screens, images and unused deps (`@expo/ui`, glass effect, image,
+      symbols, device, gesture handler, react-native-web) removed, and no
+      mobile web target. The catalog pins React 19.3.0 (Expo's choice), so web
+      moved from 19.2.7; `nodeLinker: hoisted` for Metro.
+      `src/expo-types.d.ts` references `expo/types` so `tsc` passes on a clean
+      checkout (`expo-env.d.ts` is gitignored). Runtime-only deps (plugins,
+      router peers, Reanimated) are in fallow's `ignoreDependencies`.
+      Checks: 17/17 turbo tasks uncached (web on React 19.3), `expo-doctor`
+      20/20, `expo install --check`, `expo export` bundles iOS + Android,
+      fallow pass. Not yet run on a device or simulator.
+- [ ] 6b. NativeWind + React Native Reusables, theme from `@budget/tokens`
+      (convert the `oklch` tokens).
+- [ ] 6c. Mobile `Platform` (`expo-secure-store`, `react-native-sse`,
+      `expo-web-browser`), `DevicePreferences`, `src/composition.ts`.
+- [ ] 6d. Sign in, transaction list, quick add, realtime from web.
+- Gotcha: a non-interactive `pnpm install` hung after the linker change
+  (waiting on the purge prompt), and again after printing "Done"; run it with
+  stdin from `/dev/null` (`pnpm install < /dev/null`).
+
 ## Notes
 
 - Flaky under load (fixed): `RangeFilter`, `HouseholdSettingsForm` and
