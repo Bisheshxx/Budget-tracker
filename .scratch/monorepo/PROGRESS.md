@@ -127,6 +127,26 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
 - `docker compose build` + `up`: the image serves `/`, `/login`, `/signup`,
   `/dashboard` with 200, and its CSS carries the `@budget/tokens` palette.
 
+## Signed-in pass (Playwright, 2026-12-20) — done
+
+- Against the local API with three test accounts
+  (`qa-signedin-`, `qa-member-`, `qa-member2-20261220@example.test`; email
+  confirmed by hand in the DB, so the `/confirm-email` page itself is untested).
+- Passed: signup → login → onboarding; dashboard add / edit transaction;
+  reports (Period, Calendar Week); recurring create → server auto-post → Undo;
+  goals (math, ignore the active group); settings profile, custom category;
+  create group, toggle + save permissions, invite link; second account joins
+  via the link and sees the admin's entry with its author; contributor's
+  Groups tab hides settings and invites; full reloads hydrate cleanly.
+- Fixed: an invite parked before signup was lost after onboarding (both
+  `/onboarding` exits went to `/dashboard`, overriding `_authed`'s redirect).
+  `/onboarding` now leaves to the parked invite itself.
+- Then fixed the minor findings: `/signup` and `/login` redirect a signed-in
+  user; zero totals render "$0.00" (no sign); Reports subtitles name the
+  view's window ("this month" / "this week" / "in this range"); category
+  dialogs have a `Description`, the preview no longer repeats the title, and
+  swatches are labelled by color name; contributors get a role badge.
+
 ## Notes
 
 - Flaky under load (fixed): `RangeFilter`, `HouseholdSettingsForm` and
