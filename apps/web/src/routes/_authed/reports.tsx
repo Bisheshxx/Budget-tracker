@@ -5,6 +5,7 @@ import { useLedger } from '@budget/ledger/use-ledger'
 import { PeriodComparisonCard } from '#/features/reports/components/PeriodComparisonCard'
 import { WeeklyCashflowChart } from '#/features/reports/components/WeeklyCashflowChart'
 import { CategorySpendChart } from '#/features/reports/components/CategorySpendChart'
+import { REPORT_WINDOW_PHRASE } from '#/features/reports/constants/reports.constant'
 import { Button } from '#/components/ui/button'
 import { RangeFilter } from '#/shared/components/RangeFilter'
 import { ReportsContentSkeleton } from '#/shared/components/skeleton-loaders/ReportsSkeleton'
@@ -83,10 +84,15 @@ function ReportsPage() {
             />
           </div>
           <div className="flex flex-col gap-6 lg:col-span-7">
-            <WeeklyCashflowChart weeks={report.weeks} currency={currency} />
+            <WeeklyCashflowChart
+              weeks={report.weeks}
+              currency={currency}
+              windowPhrase={REPORT_WINDOW_PHRASE[view]}
+            />
             <CategorySpendChart
               breakdown={report.currentByCategory}
               currency={currency}
+              windowPhrase={REPORT_WINDOW_PHRASE[view]}
             />
           </div>
         </div>

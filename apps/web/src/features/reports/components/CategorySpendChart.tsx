@@ -4,16 +4,19 @@ import { formatMoney } from '@budget/domain/lib/money'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import type { CategorySpend } from '@budget/domain/types/transaction.type'
 
-// Spend-by-category for the current Period as a donut. Each slice is colored by
+// Spend-by-category for the report window as a donut. Each slice is colored by
 // the category's own stored colorHex (runtime data from the DB, not a source
 // literal — so it's fine past the raw-color ESLint guard); a category with no
 // color falls back to the teal accent token.
 export function CategorySpendChart({
   breakdown,
   currency,
+  windowPhrase,
 }: {
   breakdown: CategorySpend[]
   currency: string
+  /** The window the report covers, e.g. "this Period" or "this week". */
+  windowPhrase: string
 }) {
   const { categoryFor } = useCategoryLookup()
 
@@ -34,13 +37,13 @@ export function CategorySpendChart({
       <CardHeader>
         <CardTitle>Spend by category</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Where your money went this Period.
+          Where your money went {windowPhrase}.
         </p>
       </CardHeader>
       <CardContent>
         {data.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No expenses yet this Period.
+            No expenses yet {windowPhrase}.
           </p>
         ) : (
           <ResponsiveContainer width="100%" height={240}>
