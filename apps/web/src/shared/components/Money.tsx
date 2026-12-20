@@ -25,7 +25,8 @@ export function Money({
   cents: number
   currency: string
   tone?: Tone
-  /** Force a leading + on positive amounts (negatives always show a sign). */
+  /** Force a leading + on positive amounts (negatives always show a sign;
+   * zero never does). */
   signed?: boolean
   className?: string
 }) {
@@ -41,7 +42,7 @@ export function Money({
       {formatMoney(
         cents,
         currency,
-        signed ? { signDisplay: 'always' } : undefined,
+        signed ? { signDisplay: 'exceptZero' } : undefined,
       )}
     </span>
   )

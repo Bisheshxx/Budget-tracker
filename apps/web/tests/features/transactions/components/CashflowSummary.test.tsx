@@ -102,7 +102,9 @@ describe('CashflowSummary', () => {
     expect(screen.getByText('Expenses out')).toBeDefined()
     expect(screen.getByText('Remaining from income')).toBeDefined()
     // Totals render through formatMoney.
+    // Money in reads "+", money out "-".
     expect(screen.getByText('+$1,000.00')).toBeDefined()
+    expect(screen.getByText('-$350.00')).toBeDefined()
     expect(screen.getByText('+$650.00')).toBeDefined()
     // Breakdown resolves the category name and the null bucket → Uncategorized.
     expect(screen.getByText('Food')).toBeDefined()

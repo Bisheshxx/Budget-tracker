@@ -57,6 +57,16 @@ describe('money', () => {
       expect(formatMoney(0, 'USD', { signDisplay: 'always' })).toBe('+$0.00')
     })
 
+    it("signs every amount but zero when signDisplay is 'exceptZero'", () => {
+      expect(formatMoney(1250, 'USD', { signDisplay: 'exceptZero' })).toBe(
+        '+$12.50',
+      )
+      expect(formatMoney(-1250, 'USD', { signDisplay: 'exceptZero' })).toBe(
+        '-$12.50',
+      )
+      expect(formatMoney(0, 'USD', { signDisplay: 'exceptZero' })).toBe('$0.00')
+    })
+
     it("drops the sign entirely when signDisplay is 'never'", () => {
       expect(formatMoney(-1250, 'USD', { signDisplay: 'never' })).toBe('$12.50')
     })

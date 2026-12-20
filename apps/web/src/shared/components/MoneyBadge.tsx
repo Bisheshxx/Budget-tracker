@@ -5,6 +5,8 @@ import { cn } from '#/lib/utils'
  * A money-in / money-out pill: tinted background (bg-income-bg / bg-expense-bg)
  * with matching text, wrapping a <Money>. Use for the income/expense chips on
  * cashflow summaries so the green/red money semantics are applied consistently.
+ * Money in reads "+$x" and money out "-$x", whichever sign the expense total
+ * arrives with.
  */
 export function MoneyBadge({
   cents,
@@ -29,7 +31,7 @@ export function MoneyBadge({
     <div className={cn('rounded-xl px-4 py-3', surface, className)}>
       {label && <p className="text-xs font-semibold">{label}</p>}
       <Money
-        cents={cents}
+        cents={tone === 'expense' ? -Math.abs(cents) : cents}
         currency={currency}
         tone={tone}
         signed
