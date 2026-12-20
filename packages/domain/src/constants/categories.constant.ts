@@ -18,6 +18,24 @@ export const CATEGORY_COLORS = [
 
 export const DEFAULT_CATEGORY_COLOR = CATEGORY_COLORS[0]
 
+// What each color is called where people pick one (e.g. a swatch's label for
+// screen readers), so no one has to read a hex code.
+export const CATEGORY_COLOR_NAMES: Record<
+  (typeof CATEGORY_COLORS)[number],
+  string
+> = {
+  '#888780': 'Gray',
+  '#378ADD': 'Blue',
+  '#639922': 'Green',
+  '#BA7517': 'Amber',
+  '#D4537E': 'Pink',
+  '#7F77DD': 'Lavender',
+  '#2BB3A3': 'Teal',
+  '#E0533D': 'Red',
+  '#C9A227': 'Gold',
+  '#5A6ACF': 'Indigo',
+}
+
 // The icons a category may use, stored on it by key (e.g. 'home'). Each app
 // maps the key to its own icon component (web: CategoryIcon's lucide
 // registry, typed against this list so the two can't drift). The first entry

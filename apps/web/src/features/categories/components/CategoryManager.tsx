@@ -173,6 +173,9 @@ function CreateCategoryDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>New category</DialogTitle>
+          <DialogDescription>
+            Pick a name, color and icon. You can change them later.
+          </DialogDescription>
         </DialogHeader>
         <CategoryCreateForm
           onSuccess={() => onOpenChange(false)}
@@ -200,6 +203,9 @@ function EditCategoryDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit category</DialogTitle>
+          <DialogDescription>
+            Changes show on every transaction in this category.
+          </DialogDescription>
         </DialogHeader>
         {category && (
           <CategoryCreateForm

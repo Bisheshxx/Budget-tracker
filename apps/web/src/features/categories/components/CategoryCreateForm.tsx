@@ -12,6 +12,7 @@ import {
 } from '@budget/domain/schemas/category.schema'
 import { CategoryIcon } from '#/shared/components/CategoryIcon'
 import {
+  CATEGORY_COLOR_NAMES,
   CATEGORY_ICON_NAMES,
   isCategoryIconName,
 } from '@budget/domain/constants/categories.constant'
@@ -191,9 +192,11 @@ function CategoryPreview({
         style={{ backgroundColor: colorHex }}
       />
       <CategoryIcon name={icon} className="size-4" />
-      <span className="text-sm">
-        {typeof name === 'string' && name ? name : 'New category'}
-      </span>
+      {typeof name === 'string' && name ? (
+        <span className="text-sm">{name}</span>
+      ) : (
+        <span className="text-sm text-muted-foreground">Preview</span>
+      )}
     </div>
   )
 }
@@ -225,7 +228,8 @@ function ColorField({
             <button
               key={color}
               type="button"
-              aria-label={color}
+              aria-label={CATEGORY_COLOR_NAMES[color]}
+              aria-pressed={field.value === color}
               onClick={() => field.onChange(color)}
               className={cn(
                 'size-7 rounded-full border-2 transition-transform',
@@ -258,6 +262,7 @@ function IconField({
               key={iconName}
               type="button"
               aria-label={iconName}
+              aria-pressed={field.value === iconName}
               onClick={() => field.onChange(iconName)}
               className={cn(
                 'flex items-center justify-center rounded-md border p-2 transition-colors',
