@@ -75,7 +75,7 @@ afterEach(() => {
 })
 
 describe('HouseholdMembers', () => {
-  it('lists the members, marking the admin and the current user', () => {
+  it('lists the members, labelling each role and the current user', () => {
     loaded([me, sam])
 
     render(<HouseholdMembers household={asAdmin} profileId="profile-1" />)
@@ -84,6 +84,7 @@ describe('HouseholdMembers', () => {
     expect(screen.getByText('(you)')).toBeTruthy()
     expect(screen.getByText('Sam')).toBeTruthy()
     expect(screen.getAllByText('Admin')).toHaveLength(1)
+    expect(screen.getAllByText('Contributor')).toHaveLength(1)
     expect(useHouseholdMembers).toHaveBeenCalledWith('flat')
   })
 

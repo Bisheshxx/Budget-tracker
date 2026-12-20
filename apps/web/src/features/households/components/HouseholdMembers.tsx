@@ -146,8 +146,10 @@ export function HouseholdMembers({
                     <span className="text-muted-foreground"> (you)</span>
                   )}
                 </span>
-                {member.role === 'admin' && (
+                {member.role === 'admin' ? (
                   <Badge variant="secondary">Admin</Badge>
+                ) : (
+                  <Badge variant="outline">Contributor</Badge>
                 )}
                 {isAdmin && !isMe && (
                   <DropdownMenu>
