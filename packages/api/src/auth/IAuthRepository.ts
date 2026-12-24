@@ -34,8 +34,12 @@ export interface IAuthRepository {
   /**
    * Finish an OAuth flow: trade the one-time `code` the provider round-trip
    * returned (on the callback page) for a session. Single use, short-lived.
+   * `codeVerifier` is required when the flow started with a `codeChallenge`.
    */
-  exchangeOAuthCode: (code: string) => Promise<AuthSession>
+  exchangeOAuthCode: (
+    code: string,
+    codeVerifier?: string,
+  ) => Promise<AuthSession>
   signOut: () => Promise<void>
   getSession: () => Promise<AuthSession | null>
   /** Subscribe to session changes. Returns an unsubscribe function. */

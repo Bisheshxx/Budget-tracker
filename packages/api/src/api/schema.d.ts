@@ -381,6 +381,7 @@ export interface paths {
         query?: {
           redirectTo?: string
           timeZone?: string
+          codeChallenge?: string
         }
         header?: never
         path?: never
@@ -2507,6 +2508,7 @@ export interface components {
     }
     ExchangeRequest: {
       code: string
+      codeVerifier?: null | string
     }
     /** @enum {unknown} */
     GoalCadence: 'monthly' | 'half-yearly' | 'yearly'

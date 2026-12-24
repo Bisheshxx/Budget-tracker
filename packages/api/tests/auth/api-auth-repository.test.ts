@@ -119,6 +119,32 @@ describe('ApiAuthRepository', () => {
     expect(api.net.requests).toHaveLength(0)
   })
 
+  it('sends the PKCE challenge when the app starts Google sign-in', async () => {
+    await repo.signInWithOAuth('google', {
+      redirectTo: 'budget://auth/callback',
+      timeZone: 'Asia/Kathmandu',
+      codeChallenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+    })
+
+    const url = new URL(navigate.mock.calls[0][0])
+    expect(url.searchParams.get('redirectTo')).toBe('budget://auth/callback')
+    expect(url.searchParams.get('codeChallenge')).toBe(
+      'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+    )
+  })
+
+  it('exchanges a PKCE-bound code with its verifier', async () => {
+    api.net.reply(200, tokens())
+
+    await expect(
+      repo.exchangeOAuthCode('code-1', 'verifier-1'),
+    ).resolves.toEqual(SESSION)
+    expect(api.net.last).toMatchObject({
+      path: '/v1/auth/exchange',
+      body: { code: 'code-1', codeVerifier: 'verifier-1' },
+    })
+  })
+
   it('exchanges the Google code for a session', async () => {
     api.net.reply(200, tokens())
 

@@ -70,17 +70,23 @@ export class ApiAuthRepository implements IAuthRepository {
   // Google and redirects back to `redirectTo?code=…` (or `?error=…`).
   async signInWithOAuth(
     _provider: 'google',
-    { redirectTo, timeZone }: OAuthStart,
+    { redirectTo, timeZone, codeChallenge }: OAuthStart,
   ): Promise<void> {
     const url = new URL(`${this.baseUrl}/v1/auth/google/start`)
     url.searchParams.set('redirectTo', redirectTo)
     url.searchParams.set('timeZone', timeZone)
+    if (codeChallenge) url.searchParams.set('codeChallenge', codeChallenge)
     this.navigate(url.toString())
   }
 
-  async exchangeOAuthCode(code: string): Promise<AuthSession> {
+  async exchangeOAuthCode(
+    code: string,
+    codeVerifier?: string,
+  ): Promise<AuthSession> {
     const tokens = await unwrap(
-      this.client.POST('/v1/auth/exchange', { body: { code } }),
+      this.client.POST('/v1/auth/exchange', {
+        body: codeVerifier ? { code, codeVerifier } : { code },
+      }),
     )
     return this.session.start(tokens)
   }

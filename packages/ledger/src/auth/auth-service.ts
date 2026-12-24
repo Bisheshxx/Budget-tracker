@@ -62,10 +62,14 @@ export class AuthService {
     return this.repo.signInWithOAuth(provider, options)
   }
 
-  // The single-use code Google's redirect brings back (valid 60 seconds).
-  async exchangeOAuthCode(code: string): Promise<AuthSession> {
+  // The single-use code Google's redirect brings back (valid 60 seconds), and
+  // the PKCE verifier when the sign-in started with a challenge (mobile).
+  async exchangeOAuthCode(
+    code: string,
+    codeVerifier?: string,
+  ): Promise<AuthSession> {
     parseOrThrow(emailLinkSchema.shape.token, code)
-    return this.repo.exchangeOAuthCode(code)
+    return this.repo.exchangeOAuthCode(code, codeVerifier)
   }
 
   signOut(): Promise<void> {

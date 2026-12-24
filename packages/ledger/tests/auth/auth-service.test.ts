@@ -22,7 +22,9 @@ function makeFakeRepo(overrides: Partial<IAuthRepository> = {}) {
     requestPasswordReset: vi.fn(async (_email: string) => {}),
     resetPassword: vi.fn(async () => {}),
     signInWithOAuth: vi.fn(async () => {}),
-    exchangeOAuthCode: vi.fn(async (_code: string) => session),
+    exchangeOAuthCode: vi.fn(
+      async (_code: string, _verifier?: string) => session,
+    ),
     signOut: vi.fn(async () => {}),
     getSession: vi.fn(async () => session),
     onAuthStateChange: vi.fn(() => unsubscribe),
@@ -164,7 +166,21 @@ describe('AuthService', () => {
       await expect(service.exchangeOAuthCode('code-1')).resolves.toEqual(
         session,
       )
-      expect(repo.exchangeOAuthCode).toHaveBeenCalledExactlyOnceWith('code-1')
+      expect(repo.exchangeOAuthCode).toHaveBeenCalledExactlyOnceWith(
+        'code-1',
+        undefined,
+      )
+    })
+
+    it('passes the PKCE verifier through with the code', async () => {
+      const repo = makeFakeRepo()
+      const service = new AuthService(repo)
+
+      await service.exchangeOAuthCode('code-1', 'verifier-1')
+      expect(repo.exchangeOAuthCode).toHaveBeenCalledExactlyOnceWith(
+        'code-1',
+        'verifier-1',
+      )
     })
   })
 })

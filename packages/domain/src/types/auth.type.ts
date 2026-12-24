@@ -34,7 +34,11 @@ export interface PasswordReset extends EmailLinkToken {
 
 // Starting a provider sign-in: where the provider sends the browser back to,
 // and the browser's zone (used only if this sign-in creates the account).
+// `codeChallenge` is a PKCE S256 challenge: the mobile app must send one (its
+// `budget://` redirect could be claimed by another app), the web may. With
+// one, finishing the sign-in needs the matching verifier. See docs/adr/0017.
 export interface OAuthStart {
   redirectTo: string
   timeZone: string
+  codeChallenge?: string
 }
