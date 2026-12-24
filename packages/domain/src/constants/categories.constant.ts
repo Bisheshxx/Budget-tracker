@@ -36,6 +36,25 @@ export const CATEGORY_COLOR_NAMES: Record<
   '#5A6ACF': 'Indigo',
 }
 
+// The theme token each swatch is drawn with (docs/adr/0017). The stored hex is
+// the category's identity; the token (`--category-<name>` on the web, the same
+// key in @budget/tokens for mobile) gives the Graphite colour for light or dark.
+export const CATEGORY_COLOR_TOKENS: Record<
+  (typeof CATEGORY_COLORS)[number],
+  `category-${string}`
+> = {
+  '#888780': 'category-gray',
+  '#378ADD': 'category-blue',
+  '#639922': 'category-green',
+  '#BA7517': 'category-amber',
+  '#D4537E': 'category-pink',
+  '#7F77DD': 'category-lavender',
+  '#2BB3A3': 'category-teal',
+  '#E0533D': 'category-red',
+  '#C9A227': 'category-gold',
+  '#5A6ACF': 'category-indigo',
+}
+
 // The icons a category may use, stored on it by key (e.g. 'home'). Each app
 // maps the key to its own icon component (web: CategoryIcon's lucide
 // registry, typed against this list so the two can't drift). The first entry

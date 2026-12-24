@@ -40,6 +40,7 @@ import {
   FormLabel,
   FormMessage,
 } from '#/components/ui/form'
+import { categoryColor } from '#/shared/utils/category-color.util'
 
 function capitalize(s: string): string {
   return s[0].toUpperCase() + s.slice(1)
@@ -209,7 +210,9 @@ export function RecurringForm({
                         <span className="flex items-center gap-2">
                           <span
                             className="size-3 shrink-0 rounded-full"
-                            style={{ backgroundColor: selected.colorHex }}
+                            style={{
+                              backgroundColor: categoryColor(selected.colorHex),
+                            }}
                           />
                           <CategoryIcon
                             name={selected.icon}
@@ -227,7 +230,9 @@ export function RecurringForm({
                           <span className="flex items-center gap-2">
                             <span
                               className="size-3 shrink-0 rounded-full"
-                              style={{ backgroundColor: c.colorHex }}
+                              style={{
+                                backgroundColor: categoryColor(c.colorHex),
+                              }}
                             />
                             <CategoryIcon name={c.icon} className="size-4" />
                             <span>{c.name}</span>

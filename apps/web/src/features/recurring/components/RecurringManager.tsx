@@ -27,6 +27,7 @@ import {
 } from '#/components/ui/dialog'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 import type { Category } from '@budget/domain/types/category.type'
+import { categoryColor } from '#/shared/utils/category-color.util'
 
 // The Recurring screen body: lists the user's templates and drives create, edit,
 // deactivate, and (for already-deactivated templates) hard delete. The form lives
@@ -274,7 +275,11 @@ function CategoryAvatar({ category }: { category: Category | null }) {
   return (
     <span
       className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted"
-      style={category ? { backgroundColor: category.colorHex } : undefined}
+      style={
+        category
+          ? { backgroundColor: categoryColor(category.colorHex) }
+          : undefined
+      }
     >
       <CategoryIcon
         name={category?.icon ?? null}

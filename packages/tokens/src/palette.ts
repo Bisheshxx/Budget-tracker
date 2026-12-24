@@ -1,22 +1,48 @@
-// The paper + teal palette (docs/adr/0005): the single source of truth for
-// every app's colours. Each mode maps a token name (the web CSS variable
-// without its `--`) to a resolved colour, never a `var(...)` reference, so a
-// platform without CSS variables (React Native) can read it directly. The
-// chart and sidebar tokens are still `oklch(...)`, which React Native does not
-// parse: convert them when the mobile app first needs them. The web stylesheet
-// (tokens.css) is generated from this file: run `pnpm --filter @budget/tokens
-// generate` after editing it. See docs/adr/0016.
+// The Graphite palette (docs/adr/0005, as amended by docs/adr/0017): the single
+// source of truth for every app's colours. Neutral greys, a near-black ink and
+// one blue accent for links, progress, selection, focus and charts. Each mode
+// maps a token name (the web CSS variable without its `--`) to a resolved
+// colour, never a `var(...)` or `oklch(...)` value, so React Native can read it
+// directly. The web stylesheet (tokens.css) is generated from this file: run
+// `pnpm --filter @budget/tokens generate` after editing it. See docs/adr/0016.
+//
+// The `paper-*` names are historical (the palette used to be "paper + teal");
+// they keep their meaning: page background, surface, border, text, muted
+// text and accent.
+//
+// Buttons: `primary` is the blue accent, used by the web's buttons and links.
+// The mobile app's main buttons are Graphite's near-black ones, drawn with the
+// inverse pair `foreground` / `background` rather than a token of their own.
 
 // The values other tokens are built from: change the accent here and every
 // token that follows it changes too.
 const lightBase = {
-  paperBg: '#f7f7f5',
+  paperBg: '#f3f3f5',
   paperSurface: '#ffffff',
-  paperBorder: '#d3d1c7',
-  paperText: '#2c2c2a',
-  paperMuted: '#888780',
-  paperAccent: '#0f6e56', // teal: CTAs, links, progress
-  expense: '#791f1f',
+  paperSubtle: '#f1f1f4',
+  paperBorder: '#e3e3e8',
+  paperText: '#111114',
+  paperMuted: '#5f5f68',
+  paperAccent: '#3559e0', // blue: links, progress, selection, charts
+  expense: '#b42318',
+} as const
+
+// Category colours (docs/adr/0017). A category stores one of the swatch hex
+// values in CATEGORY_COLORS (@budget/domain/constants/categories.constant);
+// that value is its identity, not what is drawn. Each swatch maps to one of
+// these named tokens (categoryColorToken in @budget/domain), which give the
+// Graphite colour for the mode.
+const lightCategories = {
+  gray: '#64748b',
+  blue: '#3559e0',
+  green: '#16a34a',
+  amber: '#d97706',
+  pink: '#db2777',
+  lavender: '#8b5cf6',
+  teal: '#0d9488',
+  red: '#dc2626',
+  gold: '#ca8a04',
+  indigo: '#4f46e5',
 } as const
 
 const light = {
@@ -29,11 +55,11 @@ const light = {
 
   // Older names the Header, Footer and card styles in the web CSS use.
   'sea-ink': lightBase.paperText,
-  'sea-ink-soft': '#56554f',
+  'sea-ink-soft': '#3f3f46',
   lagoon: lightBase.paperAccent,
   'lagoon-deep': lightBase.paperAccent,
   palm: lightBase.paperAccent,
-  sand: '#efeee9',
+  sand: '#ececf1',
   foam: lightBase.paperSurface,
   surface: 'rgba(255, 255, 255, 0.74)',
   'surface-strong': 'rgba(255, 255, 255, 0.92)',
@@ -41,18 +67,18 @@ const light = {
   'inset-glint': 'rgba(255, 255, 255, 0.82)',
   kicker: lightBase.paperAccent,
   'bg-base': lightBase.paperBg,
-  'header-bg': 'rgba(247, 247, 245, 0.84)',
+  'header-bg': 'rgba(243, 243, 245, 0.84)',
   'chip-bg': 'rgba(255, 255, 255, 0.8)',
   'chip-line': lightBase.paperBorder,
   'link-bg-hover': 'rgba(255, 255, 255, 0.9)',
-  'hero-a': 'rgba(15, 110, 86, 0.12)',
-  'hero-b': 'rgba(15, 110, 86, 0.07)',
+  'hero-a': 'rgba(53, 89, 224, 0.12)',
+  'hero-b': 'rgba(53, 89, 224, 0.07)',
 
   // Money semantics
-  income: '#27500a',
-  'income-bg': '#eaf3de',
+  income: '#17784c',
+  'income-bg': '#e4f4ea',
   expense: lightBase.expense,
-  'expense-bg': '#fcebeb',
+  'expense-bg': '#fdeceb',
 
   // shadcn semantic tokens
   background: lightBase.paperBg,
@@ -63,40 +89,70 @@ const light = {
   'popover-foreground': lightBase.paperText,
   primary: lightBase.paperAccent,
   'primary-foreground': '#ffffff',
-  secondary: '#edebe5',
+  secondary: lightBase.paperSubtle,
   'secondary-foreground': lightBase.paperText,
-  muted: '#edebe5',
+  muted: lightBase.paperSubtle,
   'muted-foreground': lightBase.paperMuted,
-  accent: '#edebe5',
+  accent: lightBase.paperSubtle,
   'accent-foreground': lightBase.paperText,
   destructive: lightBase.expense,
   'destructive-foreground': '#ffffff',
   border: lightBase.paperBorder,
   input: lightBase.paperBorder,
   ring: lightBase.paperAccent,
-  'chart-1': 'oklch(0.646 0.222 41.116)',
-  'chart-2': 'oklch(0.6 0.118 184.704)',
-  'chart-3': 'oklch(0.398 0.07 227.392)',
-  'chart-4': 'oklch(0.828 0.189 84.429)',
-  'chart-5': 'oklch(0.769 0.188 70.08)',
-  sidebar: 'oklch(0.985 0 0)',
-  'sidebar-foreground': 'oklch(0.141 0.005 285.823)',
-  'sidebar-primary': 'oklch(0.21 0.006 285.885)',
-  'sidebar-primary-foreground': 'oklch(0.985 0 0)',
-  'sidebar-accent': 'oklch(0.967 0.001 286.375)',
-  'sidebar-accent-foreground': 'oklch(0.21 0.006 285.885)',
-  'sidebar-border': 'oklch(0.92 0.004 286.32)',
-  'sidebar-ring': 'oklch(0.871 0.006 286.286)',
+
+  // Progress bars and chart tracks.
+  track: '#ececf1',
+
+  // Charts: 1 = spent, 2 = income, then the category colours.
+  'chart-1': lightBase.paperAccent,
+  'chart-2': '#a9b9f3',
+  'chart-3': lightCategories.lavender,
+  'chart-4': lightCategories.amber,
+  'chart-5': lightCategories.teal,
+  'category-gray': lightCategories.gray,
+  'category-blue': lightCategories.blue,
+  'category-green': lightCategories.green,
+  'category-amber': lightCategories.amber,
+  'category-pink': lightCategories.pink,
+  'category-lavender': lightCategories.lavender,
+  'category-teal': lightCategories.teal,
+  'category-red': lightCategories.red,
+  'category-gold': lightCategories.gold,
+  'category-indigo': lightCategories.indigo,
+
+  sidebar: lightBase.paperSurface,
+  'sidebar-foreground': lightBase.paperText,
+  'sidebar-primary': lightBase.paperAccent,
+  'sidebar-primary-foreground': '#ffffff',
+  'sidebar-accent': lightBase.paperSubtle,
+  'sidebar-accent-foreground': lightBase.paperText,
+  'sidebar-border': lightBase.paperBorder,
+  'sidebar-ring': lightBase.paperAccent,
 }
 
 const darkBase = {
-  paperBg: '#111110',
-  paperSurface: '#1c1c1a',
-  paperBorder: '#2c2c2a',
-  paperText: '#e8e6df',
-  paperMuted: '#888780',
-  paperAccent: '#1d9e75', // teal: CTAs, links, progress
-  expense: '#f09595',
+  paperBg: '#0c0c0e',
+  paperSurface: '#17171a',
+  paperSubtle: '#232327',
+  paperBorder: '#2e2e34',
+  paperText: '#f4f4f6',
+  paperMuted: '#a0a0aa',
+  paperAccent: '#8aa2ff', // blue: links, progress, selection, charts
+  expense: '#f87171',
+} as const
+
+const darkCategories = {
+  gray: '#94a3b8',
+  blue: '#6d8bff',
+  green: '#4ade80',
+  amber: '#fbbf24',
+  pink: '#f472b6',
+  lavender: '#a78bfa',
+  teal: '#2dd4bf',
+  red: '#f87171',
+  gold: '#facc15',
+  indigo: '#818cf8',
 } as const
 
 const dark: Record<TokenName, string> = {
@@ -109,30 +165,30 @@ const dark: Record<TokenName, string> = {
 
   // Older names the Header, Footer and card styles in the web CSS use.
   'sea-ink': darkBase.paperText,
-  'sea-ink-soft': '#a8a69e',
+  'sea-ink-soft': '#c4c4cc',
   lagoon: darkBase.paperAccent,
   'lagoon-deep': darkBase.paperAccent,
   palm: darkBase.paperAccent,
-  sand: '#0f0f0e',
+  sand: '#121215',
   foam: darkBase.paperSurface,
-  surface: 'rgba(28, 28, 26, 0.8)',
-  'surface-strong': 'rgba(28, 28, 26, 0.92)',
+  surface: 'rgba(23, 23, 26, 0.8)',
+  'surface-strong': 'rgba(23, 23, 26, 0.92)',
   line: darkBase.paperBorder,
   'inset-glint': 'rgba(255, 255, 255, 0.06)',
   kicker: darkBase.paperAccent,
   'bg-base': darkBase.paperBg,
-  'header-bg': 'rgba(17, 17, 16, 0.84)',
-  'chip-bg': 'rgba(28, 28, 26, 0.9)',
+  'header-bg': 'rgba(12, 12, 14, 0.84)',
+  'chip-bg': 'rgba(23, 23, 26, 0.9)',
   'chip-line': darkBase.paperBorder,
-  'link-bg-hover': 'rgba(44, 44, 42, 0.8)',
-  'hero-a': 'rgba(29, 158, 117, 0.16)',
-  'hero-b': 'rgba(29, 158, 117, 0.08)',
+  'link-bg-hover': 'rgba(46, 46, 52, 0.8)',
+  'hero-a': 'rgba(138, 162, 255, 0.16)',
+  'hero-b': 'rgba(138, 162, 255, 0.08)',
 
   // Money semantics
-  income: '#5dcaa5',
-  'income-bg': '#1d3d30',
+  income: '#4ade80',
+  'income-bg': '#12301f',
   expense: darkBase.expense,
-  'expense-bg': '#3d1e1e',
+  'expense-bg': '#3a1616',
 
   // shadcn semantic tokens
   background: darkBase.paperBg,
@@ -143,30 +199,44 @@ const dark: Record<TokenName, string> = {
   'popover-foreground': darkBase.paperText,
   primary: darkBase.paperAccent,
   'primary-foreground': darkBase.paperBg,
-  secondary: darkBase.paperBorder,
+  secondary: darkBase.paperSubtle,
   'secondary-foreground': darkBase.paperText,
-  muted: darkBase.paperBorder,
+  muted: darkBase.paperSubtle,
   'muted-foreground': darkBase.paperMuted,
-  accent: darkBase.paperBorder,
+  accent: darkBase.paperSubtle,
   'accent-foreground': darkBase.paperText,
   destructive: darkBase.expense,
   'destructive-foreground': darkBase.paperBg,
   border: darkBase.paperBorder,
   input: darkBase.paperBorder,
   ring: darkBase.paperAccent,
-  'chart-1': 'oklch(0.488 0.243 264.376)',
-  'chart-2': 'oklch(0.696 0.17 162.48)',
-  'chart-3': 'oklch(0.769 0.188 70.08)',
-  'chart-4': 'oklch(0.627 0.265 303.9)',
-  'chart-5': 'oklch(0.645 0.246 16.439)',
-  sidebar: 'oklch(0.21 0.006 285.885)',
-  'sidebar-foreground': 'oklch(0.985 0 0)',
-  'sidebar-primary': 'oklch(0.488 0.243 264.376)',
-  'sidebar-primary-foreground': 'oklch(0.985 0 0)',
-  'sidebar-accent': 'oklch(0.274 0.006 286.033)',
-  'sidebar-accent-foreground': 'oklch(0.985 0 0)',
-  'sidebar-border': 'oklch(0.274 0.006 286.033)',
-  'sidebar-ring': 'oklch(0.442 0.017 285.786)',
+
+  track: '#26262b',
+
+  'chart-1': '#6d8bff',
+  'chart-2': '#33407a',
+  'chart-3': darkCategories.lavender,
+  'chart-4': darkCategories.amber,
+  'chart-5': darkCategories.teal,
+  'category-gray': darkCategories.gray,
+  'category-blue': darkCategories.blue,
+  'category-green': darkCategories.green,
+  'category-amber': darkCategories.amber,
+  'category-pink': darkCategories.pink,
+  'category-lavender': darkCategories.lavender,
+  'category-teal': darkCategories.teal,
+  'category-red': darkCategories.red,
+  'category-gold': darkCategories.gold,
+  'category-indigo': darkCategories.indigo,
+
+  sidebar: darkBase.paperSurface,
+  'sidebar-foreground': darkBase.paperText,
+  'sidebar-primary': darkBase.paperAccent,
+  'sidebar-primary-foreground': darkBase.paperBg,
+  'sidebar-accent': darkBase.paperSubtle,
+  'sidebar-accent-foreground': darkBase.paperText,
+  'sidebar-border': darkBase.paperBorder,
+  'sidebar-ring': darkBase.paperAccent,
 }
 
 /** Every token name; light and dark define the same set. */

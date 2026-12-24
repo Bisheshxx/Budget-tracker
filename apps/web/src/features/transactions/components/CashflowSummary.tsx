@@ -18,6 +18,7 @@ import type {
   CategorySpend,
   PeriodSummary,
 } from '@budget/domain/types/transaction.type'
+import { categoryColor } from '#/shared/utils/category-color.util'
 
 const MONTH_NAMES = [
   'January',
@@ -220,8 +221,8 @@ function CategoryBreakdown({
       category,
       amountCents: spend.amountCents,
       // colorHex is runtime data, not a source literal — it clears the raw-color
-      // ESLint guard; a category with no color falls back to the teal accent.
-      color: category?.colorHex ?? 'var(--primary)',
+      // ESLint guard; a category with no color falls back to the blue accent.
+      color: categoryColor(category?.colorHex) ?? 'var(--primary)',
       pct: Math.round((spend.amountCents / total) * 100),
     }
   })

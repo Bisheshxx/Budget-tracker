@@ -1,6 +1,7 @@
 import { CategoryIcon } from '#/shared/components/CategoryIcon'
 import { cn } from '#/lib/utils'
 import type { Category } from '@budget/domain/types/category.type'
+import { categoryColor } from '#/shared/utils/category-color.util'
 
 // The standard category label: color dot + icon + name. Callers resolve the
 // real Category (including the seeded Uncategorized row) and pass it in; the
@@ -19,7 +20,7 @@ export function CategoryChip({
     <span className={cn('flex items-center gap-2', className)}>
       <span
         className="size-3 shrink-0 rounded-full"
-        style={{ backgroundColor: category.colorHex }}
+        style={{ backgroundColor: categoryColor(category.colorHex) }}
       />
       <CategoryIcon name={category.icon} className="size-4 shrink-0" />
       <span className="truncate">{category.name}</span>

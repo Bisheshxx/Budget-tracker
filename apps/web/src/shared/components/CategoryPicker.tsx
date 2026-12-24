@@ -9,6 +9,7 @@ import {
   SelectMenuTrigger,
 } from '#/components/ui/select-menu'
 import type { Category } from '@budget/domain/types/category.type'
+import { categoryColor } from '#/shared/utils/category-color.util'
 
 // Radix Select disallows an empty-string item value, so Uncategorized uses a
 // sentinel internally and maps back to '' (→ null transaction.category_id).
@@ -78,7 +79,7 @@ function CategoryRow({ category }: { category: Category }) {
     <span className="flex items-center gap-2">
       <span
         className="size-3 shrink-0 rounded-full"
-        style={{ backgroundColor: category.colorHex }}
+        style={{ backgroundColor: categoryColor(category.colorHex) }}
       />
       <CategoryIcon name={category.icon} className="size-4" />
       <span>{category.name}</span>

@@ -5,7 +5,7 @@ import { MoneyBadge } from '#/shared/components/MoneyBadge'
 
 export const Route = createFileRoute('/')({ component: Landing })
 
-// Paper + teal landing. Colors come from the theme tokens in styles.css, so this
+// Graphite landing. Colors come from the theme tokens in styles.css, so this
 // follows light/dark automatically.
 function Landing() {
   const { session, loading } = useAuth()

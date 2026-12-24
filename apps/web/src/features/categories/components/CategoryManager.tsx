@@ -19,6 +19,7 @@ import {
 import { Skeleton } from '#/components/ui/skeleton'
 import { useInfiniteScrollSentinel } from '#/shared/hooks/use-infinite-scroll-sentinel'
 import type { Category } from '@budget/domain/types/category.type'
+import { categoryColor } from '#/shared/utils/category-color.util'
 
 // Manage categories from the Settings page's Categories card. The list is
 // newest-created first and paged; system categories are read-only, while the
@@ -77,7 +78,9 @@ export function CategoryManager() {
                   <span className="flex items-center gap-2">
                     <span
                       className="size-3 shrink-0 rounded-full"
-                      style={{ backgroundColor: category.colorHex }}
+                      style={{
+                        backgroundColor: categoryColor(category.colorHex),
+                      }}
                     />
                     <CategoryIcon name={category.icon} className="size-4" />
                     <span className="text-sm">{category.name}</span>

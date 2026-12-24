@@ -3,11 +3,12 @@ import { useCategoryLookup } from '@budget/ledger/categories/use-category-lookup
 import { formatMoney } from '@budget/domain/lib/money'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import type { CategorySpend } from '@budget/domain/types/transaction.type'
+import { categoryColor } from '#/shared/utils/category-color.util'
 
 // Spend-by-category for the report window as a donut. Each slice is colored by
 // the category's own stored colorHex (runtime data from the DB, not a source
 // literal — so it's fine past the raw-color ESLint guard); a category with no
-// color falls back to the teal accent token.
+// color falls back to the blue accent token.
 export function CategorySpendChart({
   breakdown,
   currency,
@@ -28,7 +29,7 @@ export function CategorySpendChart({
       key: spend.categoryId ?? 'uncategorized',
       name: category?.name ?? 'Uncategorized',
       value: spend.amountCents,
-      color: category?.colorHex ?? 'var(--primary)',
+      color: categoryColor(category?.colorHex) ?? 'var(--primary)',
     }
   })
 

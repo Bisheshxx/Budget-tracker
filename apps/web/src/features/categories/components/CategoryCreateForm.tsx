@@ -32,6 +32,7 @@ import {
   FormLabel,
   FormMessage,
 } from '#/components/ui/form'
+import { categoryColor } from '#/shared/utils/category-color.util'
 
 function defaultValuesFor(category?: Category): CategoryFormValues {
   if (!category) {
@@ -189,7 +190,7 @@ function CategoryPreview({
     <div className="flex items-center gap-2 rounded-md border p-3">
       <span
         className="size-4 shrink-0 rounded-full"
-        style={{ backgroundColor: colorHex }}
+        style={{ backgroundColor: categoryColor(colorHex) }}
       />
       <CategoryIcon name={icon} className="size-4" />
       {typeof name === 'string' && name ? (
@@ -235,7 +236,7 @@ function ColorField({
                 'size-7 rounded-full border-2 transition-transform',
                 selectedColorClass(field.value === color),
               )}
-              style={{ backgroundColor: color }}
+              style={{ backgroundColor: categoryColor(color) }}
             />
           ))}
         </div>

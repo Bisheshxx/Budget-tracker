@@ -22,6 +22,8 @@ describe('tokens.css', () => {
       ...Object.values(palette.dark),
     ]) {
       expect(value).not.toMatch(/var\(/)
+      // React Native can't parse oklch(); every value must be hex or rgba.
+      expect(value).not.toMatch(/oklch\(/)
     }
   })
 })

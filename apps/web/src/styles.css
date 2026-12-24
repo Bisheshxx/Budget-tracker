@@ -4,7 +4,7 @@
 
 @import 'tw-animate-css';
 
-/* The paper + teal palette (light on :root, dark on .dark), generated from
+/* The Graphite palette (light on :root, dark on .dark), generated from
    @budget/tokens. Edit packages/tokens/src/palette.ts, never these values.
    See docs/adr/0005 and docs/adr/0016. */
 @import '@budget/tokens/tokens.css';

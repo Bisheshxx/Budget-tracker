@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted. Amended by [ADR 0016](./0016-monorepo-web-and-mobile.md): the palette's single source is now `packages/tokens/src/palette.ts` (`@budget/tokens`), shared with the mobile app. The web's `:root` / `.dark` variables are generated from it into `packages/tokens/tokens.css`, which `apps/web/src/styles.css` imports.
+accepted. Amended by [ADR 0016](./0016-monorepo-web-and-mobile.md): the palette's single source is now `packages/tokens/src/palette.ts` (`@budget/tokens`), shared with the mobile app. The web's `:root` / `.dark` variables are generated from it into `packages/tokens/tokens.css`, which `apps/web/src/styles.css` imports. Amended by [ADR 0017](./0017-graphite-palette-and-native-google-sign-in.md): the palette is now Graphite (neutral greys, a blue accent), every value is hex or `rgba()`, and category colours are drawn through `category-*` tokens.
 
 ## Context
 
