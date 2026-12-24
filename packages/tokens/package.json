@@ -2,7 +2,7 @@
   "name": "@budget/tokens",
   "private": true,
   "type": "module",
-  "description": "The paper + teal palette as one TS object, shared by every app. The web's CSS variables (tokens.css) are generated from it.",
+  "description": "The Graphite palette as one TS object, shared by every app. The web CSS variables (tokens.css) are generated from it; the mobile NativeWind theme reads it directly.",
   "exports": {
     "./tokens.css": "./tokens.css",
     "./*": "./src/*.ts"

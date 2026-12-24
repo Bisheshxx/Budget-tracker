@@ -1,43 +1,15 @@
 //  @ts-check
 
-import { baseConfig } from '@budget/config/eslint'
+import { baseConfig, noRawColors } from '@budget/config/eslint'
 import boundaries from 'eslint-plugin-boundaries'
 
 export default [
   ...baseConfig,
   {
-    // Design system guard: components must take color from the semantic theme
-    // tokens in src/styles.css (e.g. bg-primary, text-muted-foreground,
-    // bg-income-bg), never raw color literals. `var(--…)` is allowed since it
-    // points at a token. See CLAUDE.md › Design system / docs/adr/0005.
+    // Design system guard: components take color from the semantic theme
+    // tokens, never raw color literals. See CLAUDE.md › Design system.
     files: ['src/**/*.{ts,tsx}'],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            'Literal[value=/#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\\b/]',
-          message:
-            'Use a semantic theme token (see CLAUDE.md › Design system), not a raw hex color.',
-        },
-        {
-          selector: 'Literal[value=/\\brgba?\\(/]',
-          message:
-            'Use a semantic theme token (see CLAUDE.md › Design system), not a raw rgb()/rgba() color.',
-        },
-        {
-          selector:
-            'TemplateElement[value.raw=/#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\\b/]',
-          message:
-            'Use a semantic theme token (see CLAUDE.md › Design system), not a raw hex color.',
-        },
-        {
-          selector: 'TemplateElement[value.raw=/\\brgba?\\(/]',
-          message:
-            'Use a semantic theme token (see CLAUDE.md › Design system), not a raw rgb()/rgba() color.',
-        },
-      ],
-    },
+    rules: noRawColors,
   },
   {
     // Feature isolation: a feature may only import itself or `shared`

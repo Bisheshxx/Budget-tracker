@@ -38,3 +38,29 @@ export const noDomGlobals = {
     })),
   ],
 }
+
+// Design-system guard for the apps: components take colour from the semantic
+// theme tokens (@budget/tokens), never raw colour literals. `var(--…)` is
+// allowed since it points at a token. See docs/adr/0005 and docs/adr/0017.
+const RAW_HEX = '#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\\b'
+const RAW_RGB = '\\brgba?\\('
+const HEX_MESSAGE =
+  'Use a semantic theme token (see CLAUDE.md › Design system), not a raw hex color.'
+const RGB_MESSAGE =
+  'Use a semantic theme token (see CLAUDE.md › Design system), not a raw rgb()/rgba() color.'
+
+export const noRawColors = {
+  'no-restricted-syntax': [
+    'error',
+    { selector: `Literal[value=/${RAW_HEX}/]`, message: HEX_MESSAGE },
+    { selector: `Literal[value=/${RAW_RGB}/]`, message: RGB_MESSAGE },
+    {
+      selector: `TemplateElement[value.raw=/${RAW_HEX}/]`,
+      message: HEX_MESSAGE,
+    },
+    {
+      selector: `TemplateElement[value.raw=/${RAW_RGB}/]`,
+      message: RGB_MESSAGE,
+    },
+  ],
+}

@@ -3,31 +3,45 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "expo": "~58.1.4",
+    "@budget/tokens": "workspace:*",
+    "@rn-primitives/label": "^1.5.2",
+    "@rn-primitives/portal": "^1.5.3",
+    "@rn-primitives/slot": "^1.5.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
-    "expo-linking": "~58.0.17",
-    "expo-router": "~58.1.1",
-    "expo-splash-screen": "~58.0.15",
+    "expo-linking": "~58.0.18",
+    "expo-router": "~58.1.2",
+    "expo-splash-screen": "~58.0.16",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "nativewind": "^4.2.7",
     "react": "catalog:",
     "react-native": "0.88.2",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
-    "react-native-worklets": "0.13.3"
+    "react-native-worklets": "0.13.3",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss": "^3.4.19",
+    "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@budget/config": "workspace:*",
+    "@tanstack/eslint-config": "catalog:",
     "@types/react": "catalog:",
+    "eslint": "catalog:",
     "typescript": "catalog:"
   },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint"
   },
   "private": true
 }

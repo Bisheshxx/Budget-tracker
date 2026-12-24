@@ -4,7 +4,8 @@
     "apps/web/src/index.{ts,tsx,js,jsx}",
     "apps/web/src/main.{ts,tsx,js,jsx}",
     "apps/web/src/lib/utils.ts",
-    "apps/web/tests/setup.ts"
+    "apps/web/tests/setup.ts",
+    "apps/mobile/src/lib/utils.ts"
   ],
   "ignoreDependencies": [
     "fallow",
@@ -18,12 +19,15 @@
     "expo-system-ui",
     "expo-web-browser",
     "react-native-reanimated",
-    "react-native-worklets"
+    "react-native-worklets",
+    "@rn-primitives/label",
+    "@rn-primitives/slot"
   ],
   "ignorePatterns": [
     "apps/web/src/lib/database.types.ts",
     "packages/api/src/api/schema.d.ts",
-    "apps/web/src/components/ui/**"
+    "apps/web/src/components/ui/**",
+    "apps/mobile/src/components/ui/**"
   ],
   "ignoreExports": [
     {

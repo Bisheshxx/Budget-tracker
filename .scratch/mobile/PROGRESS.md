@@ -20,20 +20,34 @@ Each step ends green (typecheck, lint, tests, fallow, `expo-doctor`,
 
 - [x] **1. Install** — `ced0048`. Expo app scaffolded and stripped to a
       placeholder screen; React 19.3.0 in the catalog; `nodeLinker: hoisted`.
-- [ ] **2. Styling: NativeWind + React Native Reusables**
-  - Install NativeWind (check the docs for the version SDK 58 supports, and
-    whether it is on Tailwind v3 or v4), its Babel/Metro config and
-    `global.css`.
-  - Generate the NativeWind theme from `packages/tokens/src/palette.ts`
-    (light + dark), the way `tokens.css` is generated for the web. Convert
-    the `oklch(...)` chart/sidebar tokens to hex, since React Native can't
-    parse them; a test keeps the generated file in sync.
-  - Add React Native Reusables (the shadcn-style kit for RN) and its first
-    components: `Button`, `Input`, `Text`, `Card`, `Label`.
-  - ESLint for the app (`eslint-config-expo` + the shared base) with the same
-    raw-colour guard the web has.
-  - Done when the placeholder screen uses the paper + teal theme in light and
-    dark.
+- [x] **2. Styling: NativeWind + React Native Reusables**
+  - NativeWind **4.2.7** (stable `latest`; Tailwind **v3.4**). v5 is still an
+    RC and its docs only name SDK 57. Root `node_modules` now holds Tailwind
+    3.4 for mobile; the web resolves its own v4 from `apps/web/node_modules`.
+  - Theme: `@budget/tokens/nativewind` (`nativewindColors`, `nativewindBase`,
+    `nativewindRadius`) read by `apps/mobile/tailwind.config.ts` through a
+    plugin's `addBase`. Nothing generated: hex tokens become channel vars
+    (`--primary: 53 89 224`, read as `rgb(var(--primary) / <alpha-value>)`
+    so `bg-primary/90` works), rgba tokens stay whole. Light on `:root`, dark
+    under `@media (prefers-color-scheme: dark)` (css-interop maps that to
+    the system scheme; `colorScheme.set()` overrides). `src/lib/theme.ts`
+    gives resolved values for non-className spots (Stack background).
+  - Reusables `text`, `button`, `input`, `card`, `label` copied from the
+    registry (`https://reactnativereusables.com/r/nativewind/<name>.json`)
+    into `src/components/ui/`; the CLI wasn't used. Button's default
+    variant is Graphite's near-black (`bg-foreground` / `text-background`).
+    `PortalHost` is in the root layout.
+  - ESLint: shared base + `noRawColors`, now exported from `@budget/config`
+    and used by web too. `eslint-config-expo` not added (it redefines the
+    `import` plugin the TanStack base already sets).
+  - `@rn-primitives/*` auto-install `react-native-web` as a peer, which made
+    `expo export` build web: `app.json` now pins `platforms` to iOS/Android.
+  - Icons (`lucide-react-native` + `react-native-svg`) deferred until a
+    screen needs them.
+  - Checks: 17/17 turbo tasks, prettier, fallow, `expo-doctor` 20/20,
+    `expo export` iOS + Android; Tailwind CLI output checked by hand (vars,
+    dark block, `active:bg-foreground/90`). **Not yet seen on a device**: no
+    simulator on this Mac; check light/dark in Expo Go at step 8 (or sooner).
 - [ ] **3. Platform + composition root**
   - `src/platform/mobile-platform.ts`: refresh token in `expo-secure-store`;
     `withLock` just runs `fn` (one process); no `onStorageChange`;
