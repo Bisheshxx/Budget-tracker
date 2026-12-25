@@ -18,9 +18,12 @@ export interface SecureStoreLike {
 
 export function createMobilePlatform({
   secureStore,
+  randomUUID,
   openUrl,
 }: {
   secureStore: SecureStoreLike
+  /** Hermes has no global `crypto` (expo-crypto). */
+  randomUUID: () => string
   /** Opens a page outside the app (expo-web-browser). */
   openUrl: (url: string) => void
 }): Platform {
@@ -35,6 +38,7 @@ export function createMobilePlatform({
     // The session already single-flights refreshes within the process.
     withLock: (_name, fn) => fn(),
     canSchedule: true,
+    randomUUID,
     openUrl,
     openEventStream: readEventStream,
   }

@@ -2221,6 +2221,8 @@ export interface paths {
           from?: string
           to?: string
           type?: components['schemas']['TransactionType']
+          categoryId?: string
+          uncategorized?: boolean
           q?: string
           limit?: number | string
           cursor?: string

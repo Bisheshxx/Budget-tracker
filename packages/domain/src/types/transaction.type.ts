@@ -63,6 +63,8 @@ export interface PeriodSummary {
 /** Narrows a transaction list; a filter left out matches everything. */
 export interface TransactionFilters {
   type?: TransactionType
+  /** One category's entries; null for those without one. */
+  categoryId?: string | null
   /** Part of the note or the category's name, in any letter case. */
   search?: string
 }

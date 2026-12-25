@@ -54,7 +54,11 @@ export const queryKeys = {
             householdId,
             window.from,
             window.to,
-            { type: window.type, search: window.search },
+            {
+              type: window.type,
+              categoryId: window.categoryId,
+              search: window.search,
+            },
           ] as const)
         : (['transactions', 'infinite', householdId] as const),
     /** Omit the range to get the prefix covering every cached range. */
@@ -104,6 +108,9 @@ export const queryKeys = {
     all: (householdId: string) => ['reports', householdId] as const,
     report: (householdId: string, view: string, windowKey: string) =>
       ['reports', householdId, view, windowKey] as const,
+    /** Whether anything was entered before a day. */
+    history: (householdId: string, before: string) =>
+      ['reports', householdId, 'history', before] as const,
     /** Spending per day over a half-open date range. */
     daily: (householdId: string, range: { start: string; end: string }) =>
       ['reports', householdId, 'daily', range.start, range.end] as const,

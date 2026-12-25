@@ -13,12 +13,3 @@ export function num(value: number | string): number {
 export function numOrNull(value: number | string | null): number | null {
   return value === null ? null : num(value)
 }
-
-/**
- * Headers for a create: a fresh `Idempotency-Key` per logical create, so a
- * retried request (the 401-refresh retry, a flaky network) can't post twice.
- * The 401 retry re-sends the same Request, so it carries the same key.
- */
-export function idempotent(): { headers: { 'Idempotency-Key': string } } {
-  return { headers: { 'Idempotency-Key': crypto.randomUUID() } }
-}

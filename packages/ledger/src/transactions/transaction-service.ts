@@ -30,6 +30,12 @@ export class TransactionService {
     return this.repo.listPage(householdId, params)
   }
 
+  // Whether the Household has any entry dated before a day.
+  async hasEntriesBefore(householdId: string, date: string): Promise<boolean> {
+    const page = await this.repo.listPage(householdId, { to: date, limit: 1 })
+    return page.items.length > 0
+  }
+
   // Cashflow summary for a resolved Period range: total income, total expenses,
   // net (income − expenses), and the expense spend-by-category breakdown. The
   // caller resolves the range via the pure Period helpers (@budget/domain/lib/period);

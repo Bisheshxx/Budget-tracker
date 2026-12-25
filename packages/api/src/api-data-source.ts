@@ -30,7 +30,10 @@ export function createApiDataSource({
 }: ApiDataSourceOptions): IDataSource {
   const baseUrl = rawBaseUrl.replace(/\/+$/, '')
   const session = new ApiSession({ baseUrl, platform })
-  const client = createApiClient(session, { baseUrl })
+  const client = createApiClient(session, {
+    baseUrl,
+    randomUUID: platform.randomUUID,
+  })
   return {
     auth: new ApiAuthRepository(client, session, baseUrl, platform.openUrl),
     categories: new ApiCategoryRepository(client),

@@ -21,6 +21,7 @@ describe('createMobilePlatform', () => {
     const secureStore = fakeSecureStore()
     const { storage } = createMobilePlatform({
       secureStore,
+      randomUUID: () => 'id-1',
       openUrl: vi.fn(),
     })
 
@@ -37,11 +38,13 @@ describe('createMobilePlatform', () => {
   it('runs locked work directly, schedules refreshes, and has no other tabs', async () => {
     const platform = createMobilePlatform({
       secureStore: fakeSecureStore(),
+      randomUUID: () => 'id-1',
       openUrl: vi.fn(),
     })
 
     await expect(platform.withLock('refresh', async () => 7)).resolves.toBe(7)
     expect(platform.canSchedule).toBe(true)
+    expect(platform.randomUUID()).toBe('id-1')
     expect(platform.onStorageChange).toBeUndefined()
   })
 
@@ -49,6 +52,7 @@ describe('createMobilePlatform', () => {
     const openUrl = vi.fn()
     const platform = createMobilePlatform({
       secureStore: fakeSecureStore(),
+      randomUUID: () => 'id-1',
       openUrl,
     })
 

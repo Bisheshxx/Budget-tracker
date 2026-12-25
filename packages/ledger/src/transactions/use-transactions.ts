@@ -46,16 +46,24 @@ export function useTransactionsInfinite(
   const from = bounds?.from ?? period.start
   const to = bounds?.to ?? period.end
   const type = bounds?.type
+  const categoryId = bounds?.categoryId
   const search = bounds?.search?.trim() || undefined
   const id = householdId ?? ''
 
   const query = useInfiniteQuery({
-    queryKey: queryKeys.transactions.infinite(id, { from, to, type, search }),
+    queryKey: queryKeys.transactions.infinite(id, {
+      from,
+      to,
+      type,
+      categoryId,
+      search,
+    }),
     queryFn: ({ pageParam }) =>
       transactionService.listPage(id, {
         from,
         to,
         type,
+        categoryId,
         search,
         limit: TRANSACTION_PAGE_SIZE,
         cursor: pageParam,

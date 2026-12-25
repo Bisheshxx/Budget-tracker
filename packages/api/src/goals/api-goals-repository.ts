@@ -1,4 +1,4 @@
-import { idempotent, num } from '../api/api-wire'
+import { num } from '../api/api-wire'
 import { unwrap, unwrapVoid } from '../api/api-error'
 import type { ApiClient } from '../api/api-client'
 import type { components } from '../api/schema'
@@ -58,7 +58,7 @@ export class ApiGoalRepository implements IGoalRepository {
       await unwrap(
         this.client.POST('/v1/goals', {
           body: { cadence, ...terms },
-          ...idempotent(),
+          ...this.client.idempotent(),
         }),
       ),
     )

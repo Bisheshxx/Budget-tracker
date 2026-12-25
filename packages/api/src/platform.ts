@@ -61,6 +61,11 @@ export interface Platform {
    * keep the process alive.
    */
   canSchedule: boolean
+  /**
+   * A new UUID, for the Idempotency-Key of a create. React Native has no
+   * global `crypto`, and browsers offer `randomUUID` only on secure pages.
+   */
+  randomUUID: () => string
   /** Leaves the app for `url` (the Google sign-in page). */
   openUrl: (url: string) => void
   /** Opens a Server-Sent Events stream read with fetch (realtime). */

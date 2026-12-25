@@ -69,6 +69,21 @@ const validExpense: QuickAddInput = {
 }
 
 describe('TransactionService', () => {
+  it('looks for a single entry dated before a day', async () => {
+    const listPage = vi
+      .fn()
+      .mockResolvedValueOnce({ items: [{}], nextCursor: 'more' })
+      .mockResolvedValueOnce({ items: [], nextCursor: null })
+    const service = new TransactionService(makeFakeRepo({ listPage }))
+
+    expect(await service.hasEntriesBefore('house-1', '2026-11-16')).toBe(true)
+    expect(await service.hasEntriesBefore('house-1', '2026-11-16')).toBe(false)
+    expect(listPage).toHaveBeenCalledWith('house-1', {
+      to: '2026-11-16',
+      limit: 1,
+    })
+  })
+
   describe('create', () => {
     it('converts the display-unit amount to integer cents', async () => {
       const repo = makeFakeRepo()

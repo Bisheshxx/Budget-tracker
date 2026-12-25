@@ -8,7 +8,14 @@ import type { paths } from './schema'
 // goes through it. It adds the bearer token, and on a 401 refreshes once and
 // retries, so adapters never deal with tokens.
 
-export type ApiClient = Client<paths>
+export type ApiClient = Client<paths> & {
+  /**
+   * Options for a create: a fresh `Idempotency-Key` per logical create, so a
+   * retried request (the 401-refresh retry, a flaky network) can't post twice.
+   * The 401 retry re-sends the same Request, so it carries the same key.
+   */
+  idempotent: () => { headers: { 'Idempotency-Key': string } }
+}
 
 // The anonymous auth endpoints: never send a bearer token to them, and never
 // treat their 401 (wrong password, used code) as an expired session. The
@@ -26,6 +33,8 @@ export function createApiClient(
   options: {
     /** The API's origin, without a trailing slash. */
     baseUrl: string
+    /** Makes the Idempotency-Key of each create (Platform.randomUUID). */
+    randomUUID: () => string
     /** Defaults to the global fetch, looked up per call (tests stub it). */
     fetch?: (request: Request) => Promise<Response>
   },
@@ -49,8 +58,13 @@ export function createApiClient(
     return send(authorize(retry, renewed))
   }
 
-  return createClient<paths>({
+  const client = createClient<paths>({
     baseUrl: options.baseUrl,
     fetch: authorizedFetch,
+  })
+  return Object.assign(client, {
+    idempotent: () => ({
+      headers: { 'Idempotency-Key': options.randomUUID() },
+    }),
   })
 }

@@ -84,6 +84,18 @@ describe('ApiTransactionRepository', () => {
     })
   })
 
+  it('filters by a category, or by having none', async () => {
+    const empty = { items: [], nextCursor: null }
+
+    api.net.reply(200, empty)
+    await repo.listPage('house-1', { limit: 50, categoryId: 'cat-1' })
+    expect(api.net.last.query).toEqual({ limit: '50', categoryId: 'cat-1' })
+
+    api.net.reply(200, empty)
+    await repo.listPage('house-1', { limit: 50, categoryId: null })
+    expect(api.net.last.query).toEqual({ limit: '50', uncategorized: 'true' })
+  })
+
   it('creates without a household id in the body, with an idempotency key', async () => {
     api.net.reply(201, row)
 

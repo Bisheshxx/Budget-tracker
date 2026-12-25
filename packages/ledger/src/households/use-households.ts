@@ -17,6 +17,7 @@ interface HouseholdsResult {
   /** The Household the app is currently showing, or null until loaded. */
   active: Household | null
   loading: boolean
+  isError: boolean
   /** Switch the active Household (remembered on this device). */
   setActive: (householdId: string) => void
 }
@@ -57,6 +58,7 @@ export function useHouseholds(): HouseholdsResult {
     households,
     active: householdService.resolveActive(households, rememberedId),
     loading: profileLoading || query.isLoading,
+    isError: query.isError,
     setActive,
   }
 }

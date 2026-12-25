@@ -47,6 +47,7 @@ export const webPlatform: Platform = {
     return () => window.removeEventListener('storage', handler)
   },
   canSchedule: isBrowser,
+  randomUUID: () => crypto.randomUUID(),
   openUrl: (url) => {
     window.location.assign(url)
   },

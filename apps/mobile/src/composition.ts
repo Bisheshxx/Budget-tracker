@@ -1,5 +1,6 @@
 import { createApiDataSource } from '@budget/api/api-data-source'
 import { createServices } from '@budget/ledger/services'
+import * as Crypto from 'expo-crypto'
 import * as Linking from 'expo-linking'
 import * as SecureStore from 'expo-secure-store'
 import Storage from 'expo-sqlite/kv-store'
@@ -39,6 +40,7 @@ const dataSource: IDataSource = createApiDataSource({
   baseUrl: API_BASE_URL,
   platform: createMobilePlatform({
     secureStore: SecureStore,
+    randomUUID: Crypto.randomUUID,
     openUrl: authSession.openUrl,
   }),
 })

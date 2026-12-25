@@ -1,4 +1,3 @@
-import { idempotent } from '../api/api-wire'
 import { unwrap, unwrapVoid } from '../api/api-error'
 import type { ApiClient } from '../api/api-client'
 import type { components } from '../api/schema'
@@ -63,7 +62,7 @@ export class ApiCategoryRepository implements ICategoryRepository {
         this.client.POST('/v1/households/{householdId}/categories', {
           params: { path: { householdId } },
           body: { name, colorHex, icon },
-          ...idempotent(),
+          ...this.client.idempotent(),
         }),
       ),
     )

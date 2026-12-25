@@ -33,6 +33,7 @@ export function createTestPlatform(
       return () => window.removeEventListener('storage', handler)
     },
     canSchedule: hasWindow,
+    randomUUID: () => crypto.randomUUID(),
     openUrl: () => undefined,
     openEventStream: fetchEventSource,
     ...overrides,

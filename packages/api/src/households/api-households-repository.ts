@@ -1,4 +1,4 @@
-import { idempotent, num } from '../api/api-wire'
+import { num } from '../api/api-wire'
 import { unwrap, unwrapVoid } from '../api/api-error'
 import type { ApiClient } from '../api/api-client'
 import type { components } from '../api/schema'
@@ -60,7 +60,10 @@ export class ApiHouseholdRepository implements IHouseholdRepository {
 
   async create(input: NewHousehold): Promise<string> {
     const created = await unwrap(
-      this.client.POST('/v1/households', { body: input, ...idempotent() }),
+      this.client.POST('/v1/households', {
+        body: input,
+        ...this.client.idempotent(),
+      }),
     )
     return created.id
   }
@@ -129,7 +132,7 @@ export class ApiHouseholdRepository implements IHouseholdRepository {
     const { id, token, expiresAt } = await unwrap(
       this.client.POST('/v1/households/{householdId}/invites', {
         params: { path: { householdId } },
-        ...idempotent(),
+        ...this.client.idempotent(),
       }),
     )
     return { id, token, expiresAt }

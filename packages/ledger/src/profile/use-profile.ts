@@ -9,6 +9,8 @@ interface ProfileResult {
   profile: UserProfile | null
   /** True until the profile has been resolved for the current session. */
   loading: boolean
+  /** It couldn't be loaded, so `isOnboarded` says nothing. */
+  isError: boolean
   /** Whether the user has finished Onboarding (display name set). */
   isOnboarded: boolean
   /** Re-fetch the profile (e.g. right after completing Onboarding). */
@@ -51,6 +53,7 @@ export function useProfile(): ProfileResult {
     // authLoading covers the "session not resolved yet" window; query.isLoading
     // is false while disabled (logged out), so this resolves to false there.
     loading: authLoading || query.isLoading,
+    isError: query.isError && profile === null,
     isOnboarded: profileService.isOnboarded(profile),
     refresh: async () => {
       // refetch() resolves (doesn't reject) on a failed fetch, so surface the

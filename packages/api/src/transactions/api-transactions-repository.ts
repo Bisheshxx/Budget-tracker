@@ -1,4 +1,4 @@
-import { idempotent, num } from '../api/api-wire'
+import { num } from '../api/api-wire'
 import { unwrap, unwrapVoid } from '../api/api-error'
 import type { ApiClient } from '../api/api-client'
 import type { components } from '../api/schema'
@@ -41,11 +41,19 @@ export class ApiTransactionRepository implements ITransactionRepository {
 
   async listPage(
     householdId: string,
-    { search, ...query }: TransactionPageParams,
+    { search, categoryId, ...query }: TransactionPageParams,
   ): Promise<Page<Transaction>> {
     const page = await unwrap(
       this.client.GET('/v1/households/{householdId}/transactions', {
-        params: { path: { householdId }, query: { ...query, q: search } },
+        params: {
+          path: { householdId },
+          query: {
+            ...query,
+            q: search,
+            categoryId: categoryId ?? undefined,
+            uncategorized: categoryId === null ? true : undefined,
+          },
+        },
       }),
     )
     return {
@@ -79,7 +87,7 @@ export class ApiTransactionRepository implements ITransactionRepository {
         this.client.POST('/v1/households/{householdId}/transactions', {
           params: { path: { householdId } },
           body: fields,
-          ...idempotent(),
+          ...this.client.idempotent(),
         }),
       ),
     )

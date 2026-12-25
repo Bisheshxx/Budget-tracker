@@ -1,4 +1,4 @@
-import { idempotent, num } from '../api/api-wire'
+import { num } from '../api/api-wire'
 import { unwrap, unwrapVoid } from '../api/api-error'
 import { toTransaction } from '../transactions/api-transactions-repository'
 import type { ApiClient } from '../api/api-client'
@@ -99,7 +99,7 @@ export class ApiRecurringTransactionRepository implements IRecurringTransactionR
         this.client.POST('/v1/households/{householdId}/recurring', {
           params: { path: { householdId: input.householdId } },
           body: toBody(input),
-          ...idempotent(),
+          ...this.client.idempotent(),
         }),
       ),
     )

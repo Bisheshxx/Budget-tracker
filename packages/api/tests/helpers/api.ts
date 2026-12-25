@@ -22,7 +22,11 @@ export function createTestApi() {
   const net = createFakeFetch()
   const platform = createTestPlatform()
   const session = new ApiSession({ baseUrl: API, platform, fetch: net.fetch })
-  const client = createApiClient(session, { baseUrl: API, fetch: net.fetch })
+  const client = createApiClient(session, {
+    baseUrl: API,
+    fetch: net.fetch,
+    randomUUID: platform.randomUUID,
+  })
   return {
     net,
     platform,

@@ -1,14 +1,7 @@
-import {
-  previousPeriod,
-  previousRange,
-  previousCalendarMonth,
-  resolveCalendarMonth,
-  resolveCalendarWeek,
-  resolvePeriod,
-} from '@budget/domain/lib/period'
 import type { PeriodRange } from '@budget/domain/lib/period'
 import type { IReportRepository } from '@budget/api/reports/IReportRepository'
 import type { PeriodReport, ReportView } from '@budget/domain/types/report.type'
+import { reportWindows } from './report-window.util'
 
 // Thin service over the report repository. Its only job is to turn the user's
 // "today + Period start day" into the two Period ranges the comparison needs
@@ -24,9 +17,7 @@ export class ReportService {
     today: string,
     startDay: number,
   ): Promise<PeriodReport> {
-    const current = resolvePeriod(today, startDay)
-    const previous = previousPeriod(today, startDay)
-    return this.repo.getPeriodReport(householdId, current, previous)
+    return this.getReport(householdId, today, 'period', startDay)
   }
 
   getReport(
@@ -37,34 +28,13 @@ export class ReportService {
     weekStartDay?: number,
     customRange?: PeriodRange,
   ): Promise<PeriodReport> {
-    if (view === 'period') {
-      return this.getPeriodReport(householdId, today, startDay)
-    }
-
-    if (view === 'calendar-month') {
-      return this.repo.getPeriodReport(
-        householdId,
-        resolveCalendarMonth(today),
-        previousCalendarMonth(today),
-      )
-    }
-
-    if (view === 'custom') {
-      if (!customRange) {
-        throw new Error('custom view requires a customRange')
-      }
-      return this.repo.getPeriodReport(
-        householdId,
-        customRange,
-        previousRange(customRange),
-      )
-    }
-
-    const current = resolveCalendarWeek(today, weekStartDay)
-    return this.repo.getPeriodReport(
-      householdId,
-      current,
-      previousRange(current),
-    )
+    const { current, previous } = reportWindows({
+      view,
+      today,
+      startDay,
+      weekStartDay,
+      customRange,
+    })
+    return this.repo.getPeriodReport(householdId, current, previous)
   }
 }

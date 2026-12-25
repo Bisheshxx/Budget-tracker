@@ -103,9 +103,11 @@ export function previousPeriod(today: string, startDay: number): PeriodRange {
   }
 }
 
-// Whole-day difference between two 'YYYY-MM-DD' dates (b - a), via UTC epoch
-// days so DST never shifts the count.
-function dayDiff(a: string, b: string): number {
+/**
+ * Whole days from one 'YYYY-MM-DD' date to another (b - a), via UTC epoch days
+ * so DST never shifts the count.
+ */
+export function dayDiff(a: string, b: string): number {
   const { year: ay, month: am, day: ad } = parseYmd(a)
   const { year: by, month: bm, day: bd } = parseYmd(b)
   return Math.round(

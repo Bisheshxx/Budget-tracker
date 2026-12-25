@@ -66,6 +66,21 @@ describe('useProfile', () => {
     expect(result.current.loading).toBe(false)
   })
 
+  it('says so when the profile could not be loaded', async () => {
+    useAuth.mockReturnValue({
+      session: { user: { id: 'auth-1' } },
+      loading: false,
+    })
+    getProfile.mockRejectedValue(new Error('offline'))
+
+    const { result } = renderHook(() => useProfile(), {
+      wrapper: createQueryHarness({ profile: profileService }).wrapper,
+    })
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(result.current.loading).toBe(false)
+  })
+
   it('refresh re-fetches, and rejects when the re-fetch fails', async () => {
     useAuth.mockReturnValue({
       session: { user: { id: 'auth-1' } },

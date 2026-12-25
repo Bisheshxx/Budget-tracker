@@ -10,7 +10,7 @@ export interface ITransactionRepository {
   /**
    * One page, newest-first by (transactionDate, id): at most `params.limit`
    * rows within the optional half-open [from, to) window that match the
-   * optional `type` and `search` filters. Pass the returned
+   * optional `type`, `categoryId` and `search` filters. Pass the returned
    * `nextCursor` as `params.cursor` for the next page; null means this was the
    * last. Powers the Dashboard's infinite-scroll list.
    */
