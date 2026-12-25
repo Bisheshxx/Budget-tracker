@@ -1,3 +1,4 @@
+import { formatDateLabel } from '@budget/domain/utils/range.util'
 import { describe, expect, it } from 'vitest'
 import type { RecentlyPostedItem } from '@budget/api/recurring/IRecurringTransactionRepository'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
@@ -20,7 +21,10 @@ describe('templateLines', () => {
   it('shows the schedule, the next date and who added it', () => {
     const lines = templateLines(rent, '2026-11-20', 'Sam')
     expect(lines[0]).toMatch(/Monthly on the 5th/)
-    expect(lines.slice(1)).toEqual(['Next: 2026-12-05', 'Added by Sam'])
+    expect(lines.slice(1)).toEqual([
+      `Next: ${formatDateLabel('2026-12-05')}`,
+      'Added by Sam',
+    ])
   })
 
   it('has no next date once deactivated', () => {
@@ -53,8 +57,9 @@ describe('postedLine', () => {
     }) as RecentlyPostedItem
 
   it('adds the note only when it says more than the name', () => {
-    expect(postedLine(item('Rent'))).toBe('2026-11-05')
-    expect(postedLine(item(null))).toBe('2026-11-05')
-    expect(postedLine(item('Late fee'))).toBe('2026-11-05 · Late fee')
+    const posted = formatDateLabel('2026-11-05')
+    expect(postedLine(item('Rent'))).toBe(posted)
+    expect(postedLine(item(null))).toBe(posted)
+    expect(postedLine(item('Late fee'))).toBe(`${posted} · Late fee`)
   })
 })

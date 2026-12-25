@@ -52,10 +52,11 @@ export function rangeToHookBounds(range: Range | null | undefined) {
  * "3 Jan – 18 Mar 2026". Both ends are inclusive dates ('YYYY-MM-DD').
  */
 export function formatRangeLabel(range: Range): string {
-  return `${formatDate(range.from)} – ${formatDate(range.to)}`
+  return `${formatDateLabel(range.from)} – ${formatDateLabel(range.to)}`
 }
 
-function formatDate(date: string): string {
+/** One date as shown to people, e.g. "3 Jan 2026" (device locale). */
+export function formatDateLabel(date: string): string {
   const { year, month, day } = parseYmd(date)
   return new Intl.DateTimeFormat(undefined, {
     day: 'numeric',

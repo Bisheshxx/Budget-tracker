@@ -19,7 +19,7 @@ export function DeltaText({
 }) {
   if (delta.deltaCents === 0) return <Text variant="muted">No change</Text>
   return (
-    <View className="flex-row items-baseline gap-1">
+    <View className="flex-row flex-wrap items-baseline gap-x-1">
       <Money
         cents={delta.deltaCents}
         currency={currency}

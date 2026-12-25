@@ -202,4 +202,10 @@ describe('describeSchedule', () => {
       expect(describeSchedule({ ...template, ...override })).toBe(expected)
     },
   )
+
+  it('writes the date with the given formatter', () => {
+    expect(describeSchedule(template, () => '5 Jun 2026')).toBe(
+      'Expense · Monthly on the 5th, from 5 Jun 2026',
+    )
+  })
 })

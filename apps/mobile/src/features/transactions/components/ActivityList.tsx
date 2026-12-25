@@ -29,6 +29,9 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh'
 /** How long typing must pause before the list searches. */
 const SEARCH_DELAY_MS = 300
 
+// A style, not a class: NativeWind doesn't map class names onto SectionList.
+const CONTENT_STYLE = { paddingHorizontal: 20, paddingBottom: 48 }
+
 // The Activity list: this Period's entries for the active Household, one card
 // per day, loaded a cursor page at a time as the user scrolls (never one big
 // fetch). Pressing an entry opens it for editing.
@@ -72,7 +75,7 @@ export function ActivityList() {
       <SectionList<Transaction, (typeof sections)[number]>
         sections={sections}
         keyExtractor={(tx) => tx.id}
-        contentContainerClassName="px-5 pb-12"
+        contentContainerStyle={CONTENT_STYLE}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         stickySectionHeadersEnabled={false}

@@ -144,21 +144,25 @@ export function recurringToFormValues(
 }
 
 // Human-readable schedule for a template. Used in the management list.
-export function describeSchedule(rt: RecurringTransaction): string {
+export function describeSchedule(
+  rt: RecurringTransaction,
+  formatDate: (ymd: string) => string = (ymd) => ymd,
+): string {
+  const from = `from ${formatDate(rt.firstDueDate)}`
   const kindLabel = rt.kind === 'income' ? 'Income' : 'Expense'
   if (rt.frequency === 'monthly') {
     const rule = rt.monthlyRule
     if (rule?.type === 'nth-weekday') {
-      return `${kindLabel} · Monthly on the ${nthLabel(rule.nth)} ${weekdayName(rule.weekday)}, from ${rt.firstDueDate}`
+      return `${kindLabel} · Monthly on the ${nthLabel(rule.nth)} ${weekdayName(rule.weekday)}, ${from}`
     }
     const day =
       rule?.type === 'day-of-month'
         ? rule.day
         : Number(rt.firstDueDate.slice(8, 10))
-    return `${kindLabel} · Monthly on the ${ordinal(day)}, from ${rt.firstDueDate}`
+    return `${kindLabel} · Monthly on the ${ordinal(day)}, ${from}`
   }
   const label = rt.frequency === 'weekly' ? 'Weekly' : 'Fortnightly'
-  return `${kindLabel} · ${label} from ${rt.firstDueDate}`
+  return `${kindLabel} · ${label} ${from}`
 }
 
 const WEEKDAY_NAMES = [

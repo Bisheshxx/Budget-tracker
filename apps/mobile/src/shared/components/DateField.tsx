@@ -1,4 +1,5 @@
 import { dateToYmd, ymdToDate } from '@budget/domain/lib/period'
+import { formatDateLabel } from '@budget/domain/utils/range.util'
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker'
@@ -55,7 +56,7 @@ export function DateField({
         })
       }
     >
-      <Text>{value}</Text>
+      <Text>{formatDateLabel(value)}</Text>
     </Button>
   )
 }

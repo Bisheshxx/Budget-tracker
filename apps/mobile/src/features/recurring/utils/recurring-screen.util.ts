@@ -1,5 +1,6 @@
 import { nextOccurrenceOnOrAfter } from '@budget/ledger/recurring/due'
 import { describeSchedule } from '@budget/ledger/recurring/recurring.schema'
+import { formatDateLabel } from '@budget/domain/utils/range.util'
 import type { RecurringFormValues } from '@budget/ledger/recurring/recurring.schema'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 import type { RecentlyPostedItem } from '@budget/api/recurring/IRecurringTransactionRepository'
@@ -10,9 +11,10 @@ export function templateLines(
   today: string,
   owner: string | null,
 ): string[] {
-  const lines = [describeSchedule(template)]
+  const lines = [describeSchedule(template, formatDateLabel)]
   if (template.active) {
-    lines.push(`Next: ${nextOccurrenceOnOrAfter(template, today)}`)
+    const next = nextOccurrenceOnOrAfter(template, today)
+    lines.push(`Next: ${formatDateLabel(next)}`)
   }
   if (owner) lines.push(`Added by ${owner}`)
   return lines
@@ -30,7 +32,7 @@ export function scheduleFields(
 /** The line under an auto-posted entry's name. */
 export function postedLine(item: RecentlyPostedItem): string {
   const { note } = item.transaction
-  const date = item.occurrence.occurrenceDate
+  const date = formatDateLabel(item.occurrence.occurrenceDate)
   return note && note !== item.recurringTransaction.name
     ? `${date} · ${note}`
     : date
