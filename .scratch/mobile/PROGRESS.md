@@ -101,23 +101,25 @@ openUrl })`: refresh token in `expo-secure-store` (null deletes);
   tests ran on 19.2.7. All app/package `node_modules` were moved to the
   session scratchpad and reinstalled; one React 19.3.0 now. If it recurs:
   move those folders aside and `pnpm install < /dev/null`.
-- [ ] **5. Transaction list**
-  - `useTransactionsInfinite` in a `FlatList`/`SectionList` with day headers
-    (`group-by-day.util`), pull to refresh, load more at the end.
-  - **The Activity list must be infinite-scroll pagination**, not one big
-    fetch and not page buttons. The API serves cursor pages
-    (`{ items, nextCursor }`): call `fetchNextPage()` from `onEndReached`
-    (with an `onEndReachedThreshold` of about 0.5) while `hasNextPage` is
-    true, guard against `isFetchingNextPage`, show a small "Loading more…"
-    footer while a page loads, and an end-of-list line once `nextCursor` is
-    null. Search and the All / Spent / Income filters restart from the first
-    page (they're part of the query key). Pull to refresh refetches from the
-    first page. The Graphite design prototype (claude.ai artifact "Budget
-    mobile — dashboard & reports designs") shows the whole list at once only
-    because its sample data is small. Don't copy that.
-  - Period summary card (`usePeriodSummary`), money through a mobile `Money`
-    component that calls `formatMoney`.
-  - Household switcher (from `useHouseholds`) so a group can be viewed.
+- [x] **5. Transaction list**
+  - `(app)/index.tsx`: header (greeting, Settings), `HouseholdSwitcher`
+    (chips; hidden with only Personal), `PeriodSummaryCard`, then
+    `ActivityList`.
+  - `ActivityList`: `SectionList` over `useTransactionsInfinite()` (current
+    Period), day sections from `groupByDay` / `formatDayLabel` with the
+    day's net. Infinite scroll: `onEndReachedThreshold` 0.5, `fetchNextPage`
+    only while `hasNextPage && !isFetchingNextPage`, "Loading more…" footer,
+    end line once `nextCursor` is null. Pull to refresh →
+    `invalidateTransactionViews` (refetches from the first page).
+  - **Search and the All / Spent / Income filters are not built:** the API's
+    list endpoint takes only `from`, `to`, `limit`, `cursor`. Filtering
+    client-side would break the paging, so it needs API query params first
+    (`type`, `q`), then a key change in `queryKeys.transactions.infinite`.
+  - `shared/components/Money` (formatMoney + tones), `CategoryDot`
+    (`categoryColor(hex, scheme)` in `lib/theme.ts`, a style since the token
+    is only known at run time).
+  - Branching lives in `features/transactions/utils/activity.util.ts`
+    (tested); fallow's commit gate scores untested component complexity.
 - [ ] **6. Quick add**
   - Bottom sheet or modal with amount, income/expense, category, date, note;
     `useCreateTransaction` scoped by `useLedger()`.

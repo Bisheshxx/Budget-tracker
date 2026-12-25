@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@budget/api": "workspace:*",
+    "@budget/domain": "workspace:*",
     "@budget/ledger": "workspace:*",
     "@budget/tokens": "workspace:*",
     "@hookform/resolvers": "catalog:",

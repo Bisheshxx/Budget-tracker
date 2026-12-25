@@ -76,6 +76,9 @@ importers:
       '@budget/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@budget/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@budget/ledger':
         specifier: workspace:*
         version: link:../../packages/ledger

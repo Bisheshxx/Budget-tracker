@@ -4,21 +4,31 @@ import { View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
+import { HouseholdSwitcher } from '@/features/households/components/HouseholdSwitcher'
+import { ActivityList } from '@/features/transactions/components/ActivityList'
+import { PeriodSummaryCard } from '@/features/transactions/components/PeriodSummaryCard'
 
-// Home. The Activity list and Period summary replace this placeholder next
-// (see .scratch/mobile/PROGRESS.md, step 5).
+// Home: the active Household's Period at a glance, then its Activity.
 export default function HomeScreen() {
   const { profile } = useProfile()
   return (
-    <SafeAreaView className="flex-1 bg-background p-6">
-      <View className="flex-row items-center justify-between">
-        <Text variant="h3">Hi, {profile?.displayName}</Text>
-        <Link href="/settings" asChild>
-          <Button variant="ghost" size="sm">
-            <Text>Settings</Text>
-          </Button>
-        </Link>
-      </View>
+    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <ActivityList
+        header={
+          <>
+            <View className="flex-row items-center justify-between">
+              <Text variant="h3">Hi, {profile?.displayName}</Text>
+              <Link href="/settings" asChild>
+                <Button variant="ghost" size="sm">
+                  <Text>Settings</Text>
+                </Button>
+              </Link>
+            </View>
+            <HouseholdSwitcher />
+            <PeriodSummaryCard />
+          </>
+        }
+      />
     </SafeAreaView>
   )
 }
