@@ -1,0 +1,39 @@
+{
+  "name": "@budget/ledger",
+  "private": true,
+  "type": "module",
+  "description": "The ledger logic shared by every app: services, TanStack Query hooks, query keys and the ServicesProvider. React, but no DOM.",
+  "exports": {
+    "./*": "./src/*.ts",
+    "./testing/*": "./tests/helpers/*.ts"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@budget/api": "workspace:*",
+    "@budget/domain": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@budget/config": "workspace:*",
+    "@tanstack/eslint-config": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "eslint": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

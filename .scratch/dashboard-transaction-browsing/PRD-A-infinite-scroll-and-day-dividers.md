@@ -6,7 +6,7 @@ Status: done
 
 ## Problem Statement
 
-The Dashboard's transaction list is a flat, fixed top-10 (`useRecentTransactions` → `listRecent(userId, 10)`). I can't see anything older than my last ten entries, the list is an undifferentiated wall of rows with no sense of *when* things happened, and there's no way to keep scrolling into my history. I want to browse all my transactions, grouped by day, loading more as I scroll.
+The Dashboard's transaction list is a flat, fixed top-10 (`useRecentTransactions` → `listRecent(userId, 10)`). I can't see anything older than my last ten entries, the list is an undifferentiated wall of rows with no sense of _when_ things happened, and there's no way to keep scrolling into my history. I want to browse all my transactions, grouped by day, loading more as I scroll.
 
 ## Solution
 
@@ -24,6 +24,7 @@ Replace the fixed top-10 list with an **infinite-scroll** list that loads transa
 ## Implementation Decisions
 
 **Pagination — keyset/cursor, not offset.**
+
 - Sort is `(transaction_date desc, id desc)`; the cursor is the last loaded row's `(transaction_date, id)`. Keyset paging stays stable when transactions are added/removed mid-scroll (offset would skip/duplicate rows).
 - Page size **25**.
 - New repository method on `ITransactionRepository` + Supabase impl:
@@ -34,12 +35,14 @@ Replace the fixed top-10 list with an **infinite-scroll** list that loads transa
 - **Mutation invalidation:** existing create/update/delete mutations must invalidate the new infinite query too; keep the `['transactions', ...]` prefix consistent so prefix-match invalidation still clears every cached page/bound.
 
 **Day grouping & dividers.**
+
 - `RecentTransactions.tsx` consumes the infinite hook, **flattens all loaded pages**, then groups by `transactionDate`. Grouping runs over the **accumulated** flat list, not per-page, so a day split across a page boundary produces a single header (no duplicate divider mid-list).
 - Within a day, rows keep the server order (`created_at`/`id` desc — already the tiebreak).
 - Day header = date label + day net. Net summed client-side from that day's rows (income − expenses), rendered via `Money`. Relative labels for today/yesterday via the existing date helpers (`todayYmd` / `parseYmd` in `#/shared/period`); absolute date otherwise.
 - Bottom **IntersectionObserver sentinel** triggers `fetchNextPage`; render the loader while `isFetchingNextPage`. Keep the existing empty/loading/error states.
 
 **Default bounds.**
+
 - The default (no Range) bounds = the current Period: reuse `resolvePeriod(todayYmd(), profile.budgetPeriodStartDay)` and pass `{ from: range.start, to: range.end }` into `useTransactionsInfinite`. (PRD B threads a Range in here instead when one is active.)
 
 **Reuse (don't rebuild):** `resolvePeriod`/`PeriodRange`/`todayYmd`/`parseYmd` (`src/shared/period.ts`); `Money` (`#/shared/components/Money`); existing `toTransaction` row mapper and query/mutation patterns in `use-transactions.ts`.

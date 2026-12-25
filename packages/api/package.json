@@ -1,0 +1,32 @@
+{
+  "name": "@budget/api",
+  "private": true,
+  "type": "module",
+  "description": "The .NET API data layer shared by every app: repository ports, API adapters, the session and the typed client. No React, no DOM: device specifics come in through Platform.",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "api:types": "openapi-typescript http://localhost:5222/openapi/v1.json -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts"
+  },
+  "dependencies": {
+    "@budget/domain": "workspace:*",
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "@budget/config": "workspace:*",
+    "@microsoft/fetch-event-source": "catalog:",
+    "@tanstack/eslint-config": "catalog:",
+    "eslint": "catalog:",
+    "jsdom": "catalog:",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

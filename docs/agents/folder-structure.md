@@ -5,10 +5,11 @@ Use this as the Budget-tracker source of truth when reorganizing code. The globa
 ## Layers
 
 - `src/routes/` is the TanStack Start app layer. Keep route files, search validation, loaders, layout, and page composition here.
-- `src/features/<feature>/` owns feature-specific UI, hooks, schemas, services, domain types, constants, and utils.
+- `apps/web/src/features/<feature>/components/` owns the feature's web UI. Its logic (service, hooks, schema, constants, utils) lives in `packages/ledger/src/<feature>/`, its port and adapter in `packages/api/src/<feature>/`, and its types in `packages/domain/src/types/` (see `docs/adr/0016`). Paths below without a package are relative to `apps/web`.
 - `src/shared/` owns code reused by 2+ features and has no barrel. Import leaf modules directly.
-- Feature boundaries are ESLint-enforced (`eslint-plugin-boundaries`, see `docs/adr/0009`): a feature may import only itself, `shared`, its own `index.ts`, or (auth only) `#/features/auth/contexts/*` — never another feature's internals. A feature's `types.ts`/`types/**` counts as public too, since `data/<feature>` ports depend on it. If lint flags a cross-feature import, promote the code to `src/shared/` rather than carving out a lint exception.
-- `src/data/<domain>/` stays flat by default: `I<X>Repository.ts`, `supabase-<domain>-repository.ts`, and `index.ts` as the swap point.
+- Feature boundaries are ESLint-enforced (`eslint-plugin-boundaries`, see `docs/adr/0009`): a feature may import only itself, `shared`, or the `@budget/*` packages — never another feature's internals. If lint flags a cross-feature import, promote the code to `src/shared/` (UI) or `@budget/ledger` (logic) rather than carving out a lint exception.
+- `src/composition.ts` is the web app's composition root and backend swap point: it builds the data source (`@budget/api`) and the services (`@budget/ledger`). `src/platform/` holds the web `Platform` and `DevicePreferences`.
+- `packages/api/src/<domain>/` stays flat: `I<X>Repository.ts` and `api-<domain>-repository.ts`. `packages/ledger/src/<feature>/` is flat too.
 - `src/lib/` is shared infrastructure only.
 - `src/components/ui/` stays the shadcn location configured by `components.json`.
 
@@ -49,5 +50,5 @@ Do not create empty folders just for symmetry. Existing flat feature files can s
 2. Move one boundary at a time: feature internals, shared promotions, data ports, or route thinning.
 3. Keep route files and shadcn primitives in their framework/tooling-owned locations.
 4. Update imports, tests, and architecture docs in the same change.
-5. Preserve feature barrels as composition roots only; do not route domain types or components through barrels.
+5. Don't add barrels: features have none, and services are wired in `createServices` and the app's `src/composition.ts`.
 6. Run `pnpm lint`, `pnpm test`, and `pnpm build` after code moves.

@@ -1,0 +1,18 @@
+# Runs the production build of the web app in Docker.
+#   docker compose up --build        -> http://localhost:3000 (or $WEB_PORT)
+#
+# The .NET API and its Postgres are not here: they live in ../Budget-tracker-api
+# (its docker-compose.yml runs the database). Start the API on the host first.
+# The mobile app is not containerised; it ships through EAS (see docs/adr/0016).
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Compiled into the browser bundle: must be reachable from the browser.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:5222}
+    image: budget-tracker-web
+    ports:
+      - '${WEB_PORT:-3000}:3000'
+    restart: unless-stopped

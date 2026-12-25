@@ -1,0 +1,79 @@
+name: Mobile release
+
+# Starts an EAS build. A mobile-vX.Y.Z tag makes a production build; a manual
+# run picks the profile and can also send a production build to the stores.
+# One-time setup: apps/mobile/README.md.
+on:
+  push:
+    tags: ['mobile-v*']
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Build profile
+        type: choice
+        options: [preview, production]
+        default: preview
+      platform:
+        description: Platform
+        type: choice
+        options: [all, ios, android]
+        default: all
+      submit:
+        description: Submit to the stores (production only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      PROFILE: ${{ inputs.profile || 'production' }}
+      PLATFORM: ${{ inputs.platform || 'all' }}
+      SUBMIT: ${{ inputs.submit || false }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check the tag matches the app version
+        if: github.event_name == 'push'
+        run: |
+          VERSION="$(jq -r .expo.version app.json)"
+          if [ "$GITHUB_REF_NAME" != "mobile-v$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $VERSION in apps/mobile/app.json"
+            exit 1
+          fi
+
+      - name: Check submit is only used with production
+        if: env.SUBMIT == 'true' && env.PROFILE != 'production'
+        run: |
+          echo "::error::Only the production profile can be submitted to the stores"
+          exit 1
+
+      # The pnpm version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Start the EAS build
+        run: |
+          ARGS=(--profile "$PROFILE" --platform "$PLATFORM" --non-interactive --no-wait)
+          if [ "$SUBMIT" = "true" ]; then ARGS+=(--auto-submit); fi
+          eas build "${ARGS[@]}"

@@ -1,2 +1,41 @@
+packages:
+  - apps/*
+  - packages/*
+
+# One version of each shared dependency for every app and package (ADR 0016).
+# Reference with "catalog:" in a package.json.
+catalog:
+  '@tanstack/eslint-config': latest
+  '@tanstack/react-query': latest
+  '@hookform/resolvers': ^5.4.0
+  '@microsoft/fetch-event-source': ^2.0.1
+  '@testing-library/react': ^16.3.0
+  '@types/node': ^22.10.2
+  '@types/react': ~19.3.0
+  '@types/react-dom': ^19.2.0
+  eslint: ^9.20.0
+  jsdom: ^28.1.0
+  react: 19.3.0
+  react-hook-form: ^7.78.0
+  react-dom: 19.3.0
+  typescript: ^6.0.2
+  vitest: ^5.1.2
+  zod: ^4.4.3
+
 allowBuilds:
+  esbuild: true
+  lightningcss: true
   unrs-resolver: true
+
+# @hookform/resolvers imports zod (and other validators) without declaring
+# them as peers. Declare zod so pnpm links the app's own copy into it.
+packageExtensions:
+  '@hookform/resolvers':
+    peerDependencies:
+      zod: '*'
+    peerDependenciesMeta:
+      zod:
+        optional: true
+
+# Metro (apps/mobile) needs a flat node_modules (ADR 0016).
+nodeLinker: hoisted

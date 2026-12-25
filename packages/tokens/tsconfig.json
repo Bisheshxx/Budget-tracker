@@ -1,0 +1,8 @@
+{
+  "extends": "@budget/config/tsconfig.base.json",
+  "include": ["src", "scripts", "tests", "eslint.config.js"],
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": { "#/*": ["./src/*"] }
+  }
+}

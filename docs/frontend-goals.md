@@ -15,6 +15,7 @@ A user sets a **Goal** for a window: "keep my spending under $600 this month, an
   - yearly = twelve Periods starting with the one that contains 1 Jan.
 
   Every window fits exactly inside the larger ones.
+
 - **One goal per cadence per window**, for the current window only. A goal covers the whole window, including spending from before it was created. It doesn't roll forward to the next window.
 - **Met** = expenses in the window ≤ limit − reward. Only expenses count, income is ignored, and recurring auto-posts are included.
 - **Goals belong to the user, not to a group.** They always measure the user's **Personal household**, whatever household is active in the header. Group spending never counts.
@@ -39,14 +40,14 @@ export type GoalStatus = 'active' | 'met' | 'missed'
 export interface Goal {
   id: string
   cadence: GoalCadence
-  windowStart: string        // 'YYYY-MM-DD', inclusive
-  windowEnd: string          // 'YYYY-MM-DD', exclusive (the next window's start)
+  windowStart: string // 'YYYY-MM-DD', inclusive
+  windowEnd: string // 'YYYY-MM-DD', exclusive (the next window's start)
   limitCents: number
   rewardName: string
   rewardCents: number
-  currency: string           // the Personal household's currency, at read time
-  spentCents: number         // live: expenses in the Personal household inside the window
-  status: GoalStatus         // active until windowEnd, then met or missed (live)
+  currency: string // the Personal household's currency, at read time
+  spentCents: number // live: expenses in the Personal household inside the window
+  status: GoalStatus // active until windowEnd, then met or missed (live)
   celebratedAt: string | null
   createdAt: string
   updatedAt: string
@@ -66,13 +67,15 @@ export interface GoalTerms {
 }
 
 export interface IGoalRepository {
-  listCurrent: () => Promise<CurrentGoalWindow[]>                       // GET  /v1/goals/current
-  listPage: (cursor?: string) => Promise<{ items: Goal[]; nextCursor: string | null }> // GET /v1/goals
-  create: (cadence: GoalCadence, terms: GoalTerms) => Promise<Goal>     // POST /v1/goals
-  update: (id: string, terms: GoalTerms) => Promise<Goal>               // PATCH /v1/goals/{id}
-  remove: (id: string) => Promise<void>                                 // DELETE /v1/goals/{id}
-  listPendingCelebrations: () => Promise<Goal[]>                        // GET  /v1/goals/pending-celebrations
-  markCelebrated: (ids: string[]) => Promise<void>                      // POST /v1/goals/celebrations
+  listCurrent: () => Promise<CurrentGoalWindow[]> // GET  /v1/goals/current
+  listPage: (
+    cursor?: string,
+  ) => Promise<{ items: Goal[]; nextCursor: string | null }> // GET /v1/goals
+  create: (cadence: GoalCadence, terms: GoalTerms) => Promise<Goal> // POST /v1/goals
+  update: (id: string, terms: GoalTerms) => Promise<Goal> // PATCH /v1/goals/{id}
+  remove: (id: string) => Promise<void> // DELETE /v1/goals/{id}
+  listPendingCelebrations: () => Promise<Goal[]> // GET  /v1/goals/pending-celebrations
+  markCelebrated: (ids: string[]) => Promise<void> // POST /v1/goals/celebrations
 }
 ```
 
@@ -100,7 +103,7 @@ Before saving a goal (create or edit), compare its limit with the other current 
 - half-yearly limit × 2 > yearly limit
 - monthly limit × 12 > yearly limit
 
-If any check is true for goals that exist, show a warning such as *"Your monthly goals add up to more than your yearly one."* with **Save anyway** and **Change**. **Save anyway** sends the request unchanged. The server never rejects goals that don't fit, on purpose: the user may have money coming in from elsewhere.
+If any check is true for goals that exist, show a warning such as _"Your monthly goals add up to more than your yearly one."_ with **Save anyway** and **Change**. **Save anyway** sends the request unchanged. The server never rejects goals that don't fit, on purpose: the user may have money coming in from elsewhere.
 
 ### 4. The congratulation dialog (the main ask)
 
@@ -112,6 +115,7 @@ If any check is true for goals that exist, show a warning such as *"Your monthly
   > You kept your monthly spending under **$600.00**, with **$60.00** to spare for **Beer** ($20.00).
 
   Spare = `limitCents − spentCents`. Use `goal.currency` for formatting. Build the cadence word from `cadence` ("monthly" / "half-yearly" / "yearly").
+
 - **Actions:**
   - **Add reward expense** (one per goal): see section 5. It does **not** dismiss the dialog by itself.
   - **Close** (or a "Nice!" button): calls `markCelebrated(allIdsShown)` and closes the dialog. After that it never shows those goals again, on any device. Repeating the call is harmless.
@@ -122,14 +126,14 @@ If any check is true for goals that exist, show a warning such as *"Your monthly
 
 This opens the **normal add-transaction form**, prefilled with:
 
-| Field | Value |
-| --- | --- |
+| Field     | Value                                                         |
+| --------- | ------------------------------------------------------------- |
 | Household | the user's **Personal household** (even if a group is active) |
-| Type | expense |
-| Amount | `rewardCents` |
-| Note | `rewardName` |
-| Date | today (Personal household zone) |
-| Category | empty: the user picks |
+| Type      | expense                                                       |
+| Amount    | `rewardCents`                                                 |
+| Note      | `rewardName`                                                  |
+| Date      | today (Personal household zone)                               |
+| Category  | empty: the user picks                                         |
 
 The user can change anything and saves it with the usual `POST /v1/households/{personalId}/transactions`. Nothing links the transaction to the goal, and the button stays available afterwards (nothing tracks whether it was used).
 
@@ -155,9 +159,24 @@ Every endpoint needs the usual bearer token. None has a household in the path.
 
 ```json
 [
-  { "cadence": "monthly",     "windowStart": "2026-11-01", "windowEnd": "2026-12-01", "goal": { "...": "Goal" } },
-  { "cadence": "half-yearly", "windowStart": "2026-07-01", "windowEnd": "2027-01-01", "goal": null },
-  { "cadence": "yearly",      "windowStart": "2026-01-01", "windowEnd": "2027-01-01", "goal": null }
+  {
+    "cadence": "monthly",
+    "windowStart": "2026-11-01",
+    "windowEnd": "2026-12-01",
+    "goal": { "...": "Goal" }
+  },
+  {
+    "cadence": "half-yearly",
+    "windowStart": "2026-07-01",
+    "windowEnd": "2027-01-01",
+    "goal": null
+  },
+  {
+    "cadence": "yearly",
+    "windowStart": "2026-01-01",
+    "windowEnd": "2027-01-01",
+    "goal": null
+  }
 ]
 ```
 
@@ -170,7 +189,12 @@ The usual paging: `limit` is 1–200 (default 50) and `cursor` is opaque. Newest
 Send `Idempotency-Key` as on other creates.
 
 ```json
-{ "cadence": "monthly", "limitCents": 60000, "rewardName": "Beer", "rewardCents": 2000 }
+{
+  "cadence": "monthly",
+  "limitCents": 60000,
+  "rewardName": "Beer",
+  "rewardCents": 2000
+}
 ```
 
 ```json
@@ -221,14 +245,14 @@ Send 1–20 ids. Ids that aren't the user's, or are already stamped, are ignored
 
 All are `application/problem+json`. The existing status → `DataError` mapping already covers them.
 
-| Status | `code` | When | UI |
-| --- | --- | --- | --- |
-| 409 | `goal.already-exists` | A goal already exists for that cadence and window (e.g. a second tab) | Refetch `current`; show "You already have a goal for this window." |
-| 404 | `goal.not-found` | Edit or delete of a goal that's gone (deleted elsewhere) or isn't the user's | Refetch and close the form |
-| 422 | `validation.failed` | `limitCents` ≤ 0, `rewardCents` < 0 or ≥ `limitCents`, `rewardName` blank or over 80 characters, empty `goalIds` | Field errors from `errors` |
-| 422 | `request.invalid-cursor` | Stale cursor | Restart the history from the first page |
-| 422 | `request.too-many-ids` | More than 20 ids in `celebrations` | Send them in batches (normally never more than 3) |
-| 400 | `request.malformed` | Unknown `cadence` (e.g. `"weekly"`) | A bug: the form should only offer the three cadences |
+| Status | `code`                   | When                                                                                                             | UI                                                                 |
+| ------ | ------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 409    | `goal.already-exists`    | A goal already exists for that cadence and window (e.g. a second tab)                                            | Refetch `current`; show "You already have a goal for this window." |
+| 404    | `goal.not-found`         | Edit or delete of a goal that's gone (deleted elsewhere) or isn't the user's                                     | Refetch and close the form                                         |
+| 422    | `validation.failed`      | `limitCents` ≤ 0, `rewardCents` < 0 or ≥ `limitCents`, `rewardName` blank or over 80 characters, empty `goalIds` | Field errors from `errors`                                         |
+| 422    | `request.invalid-cursor` | Stale cursor                                                                                                     | Restart the history from the first page                            |
+| 422    | `request.too-many-ids`   | More than 20 ids in `celebrations`                                                                               | Send them in batches (normally never more than 3)                  |
+| 400    | `request.malformed`      | Unknown `cadence` (e.g. `"weekly"`)                                                                              | A bug: the form should only offer the three cadences               |
 
 Validate the same rules client-side in `src/features/goals/schema.ts` (zod), so the form catches them first.
 

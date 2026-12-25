@@ -1,25 +1,31 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": [
-    "src/index.{ts,tsx,js,jsx}",
-    "src/main.{ts,tsx,js,jsx}",
-    "src/lib/utils.ts"
+    "apps/web/src/index.{ts,tsx,js,jsx}",
+    "apps/web/src/main.{ts,tsx,js,jsx}",
+    "apps/web/src/lib/utils.ts",
+    "apps/web/tests/setup.ts",
+    "apps/mobile/src/lib/utils.ts"
   ],
   "ignoreDependencies": [
-    "fallow",
-    "lucide-react",
     "class-variance-authority",
     "radix-ui",
-    "eslint-import-resolver-typescript"
+    "zod",
+    "eslint-import-resolver-typescript",
+    "expo-system-ui",
+    "expo-updates",
+    "react-native-reanimated",
+    "react-native-worklets"
   ],
   "ignorePatterns": [
-    "src/lib/database.types.ts",
-    "src/data/api/schema.d.ts",
-    "src/components/ui/**"
+    "apps/web/src/lib/database.types.ts",
+    "packages/api/src/api/schema.d.ts",
+    "apps/web/src/components/ui/**",
+    "apps/mobile/src/components/ui/**"
   ],
   "ignoreExports": [
     {
-      "file": "src/integrations/tanstack-query/root-provider.tsx",
+      "file": "apps/web/src/integrations/tanstack-query/root-provider.tsx",
       "exports": ["default"]
     }
   ],
@@ -28,7 +34,10 @@
   },
   "health": {
     "maxCrap": 60,
-    "ignore": ["src/components/Header.tsx", "src/routes/index.tsx"]
+    "ignore": [
+      "apps/web/src/components/Header.tsx",
+      "apps/web/src/routes/index.tsx"
+    ]
   },
   "rules": {
     "unused-dependencies": "warn",

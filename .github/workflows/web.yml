@@ -1,0 +1,52 @@
+name: Web
+
+# Everything the web app is built from: the app, the shared packages and the
+# workspace files (ADR 0016).
+on:
+  pull_request:
+    paths: &paths
+      - apps/web/**
+      - packages/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
+      - prettier.config.js
+      - .nvmrc
+      - .github/workflows/web.yml
+  push:
+    branches: [dev, main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The pnpm version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm exec prettier --check apps/web packages
+
+      # "web..." is the web app and every workspace package it depends on.
+      - name: Lint, typecheck, test and build
+        run: pnpm exec turbo run lint typecheck test build --filter=web...

@@ -1,0 +1,27 @@
+{
+  "name": "@budget/tokens",
+  "private": true,
+  "type": "module",
+  "description": "The Graphite palette as one TS object, shared by every app. The web CSS variables (tokens.css) are generated from it; the mobile NativeWind theme reads it directly.",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./*": "./src/*.ts"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.ts && prettier --write tokens.css",
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@budget/config": "workspace:*",
+    "@tanstack/eslint-config": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted
+accepted. Amended by [ADR 0016](./0016-monorepo-web-and-mobile.md): the `feature-public` and `auth-context` elements are gone, because features have no `index.ts` barrels and the auth context lives in `@budget/ledger/auth/auth-context`. `src/data/` is gone too. The web app now has three elements: `feature`, `shared` (`src/shared`, `src/lib`, `src/components`, `src/integrations`, `src/platform`, `src/composition.ts`) and `app`. A feature may import itself, `shared` and the `@budget/*` packages; `shared` may import `shared`; routes may import anything. The packages enforce their own layering (domain ← api ← ledger ← apps) with `no-restricted-imports` in each package's ESLint config.
 
 ## Context
 

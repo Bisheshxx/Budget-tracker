@@ -33,10 +33,10 @@ A personal finance web app focused on **Cashflow awareness**. After a quick onbo
 17. As a user, I want to add an expense with amount, category, date, and note, so that I can record what I spent.
 18. As a user, I want to add income with amount, date, and note, so that my Cashflow reflects money coming in.
 19. As a user, I want to define a Recurring Expense (name, category, default amount, frequency weekly/monthly, anchor day), so that my fixed commitments like rent or gym are first-class objects.
-19a. As a user, I want the Dashboard to prompt me to confirm a Recurring Expense when it's Due (pre-filled, with the amount/date editable), so that logging fixed costs is effortless while I stay in control of the real amount.
-19b. As a user, I want to skip a Due occurrence, so that a month I didn't pay isn't recorded as spending.
-19c. As a user, I want to deactivate a Recurring Expense (with a confirmation) instead of deleting it, so that I stop being prompted but keep all its history for analytics.
-19d. As a user, I want a dedicated Recurring screen with an "Add Recurring Expense" button to manage my templates, so that I can create, edit, and deactivate them in one place.
+    19a. As a user, I want the Dashboard to prompt me to confirm a Recurring Expense when it's Due (pre-filled, with the amount/date editable), so that logging fixed costs is effortless while I stay in control of the real amount.
+    19b. As a user, I want to skip a Due occurrence, so that a month I didn't pay isn't recorded as spending.
+    19c. As a user, I want to deactivate a Recurring Expense (with a confirmation) instead of deleting it, so that I stop being prompted but keep all its history for analytics.
+    19d. As a user, I want a dedicated Recurring screen with an "Add Recurring Expense" button to manage my templates, so that I can create, edit, and deactivate them in one place.
 20. As a user, I want amounts entered in my currency's normal units but stored precisely, so that I never see floating-point rounding errors.
 21. As a user, I want to be prevented from saving a transaction with a zero or negative amount, so that my data stays valid.
 22. As a user, I want a transaction to default to today's date, so that the common case is fast.
@@ -61,12 +61,14 @@ A personal finance web app focused on **Cashflow awareness**. After a quick onbo
 ## Implementation Decisions
 
 **Domain model & semantics** (canonical terms in [CONTEXT.md](../../CONTEXT.md))
+
 - **Period** is the single budgeting unit: a monthly cycle anchored on `user_profiles.budget_period_start_day` (constrained 1–28). All targets, reports, and comparisons key off the Period.
 - **Cashflow** (income in, expenses out, net) is the headline signal. **Budget Target** is a soft reference, never a pass/fail verdict.
 - **Savings is not a tracked transaction.** The seeded `Savings` system category is **removed**. "What you saved" is derived from net Cashflow.
 - **Recurring Expenses are first-class templates** (expenses only), not a per-transaction label. They use prompt-to-confirm and generate-on-read occurrences (no scheduler), are deactivated-not-deleted, and retain history for analytics. See [ADR 0006](../../docs/adr/0006-recurring-expenses-templates-and-data-retention.md). The old per-transaction `is_recurring` boolean is dropped; "recurring" is derived from `transactions.recurring_expense_id`.
 
 **Schema** — use the schema from the project plan, with two amendments:
+
 - Drop the `Savings` row from the seeded system categories. Seeded categories: Housing, Food, Transport, Health, Entertainment, Uncategorized.
 - "Onboarded" is the dedicated `user_profiles.onboarding_completed_at` timestamp (nullable; signup trigger leaves it null, completing Onboarding stamps it). It is the canonical completion flag — `display_name` stays optional and is never used to gate Onboarding.
 - Money stored as integer cents (`amount_cents`), converted to/from display units at the edges only.
@@ -74,6 +76,7 @@ A personal finance web app focused on **Cashflow awareness**. After a quick onbo
 - **Recurring Expenses** (delivered last, in issues 09–11): drop the `transactions.is_recurring` boolean and add a `transactions.recurring_expense_id` FK; add a `recurring_expenses` table (name, category FK, default `amount_cents`, `frequency` weekly/monthly, single `anchor_day` with a frequency-keyed CHECK, `active`, `created_at`, `deactivated_at`) and a `recurring_expense_occurrences` table holding only resolved rows (`confirmed`/`skipped`). RLS mirrors `transactions`.
 
 **Architecture** (per [ADR 0001](../../docs/adr/0001-client-side-swappable-repositories.md))
+
 - Layering: **UI components → Services → Repositories (interfaces) → data source**. Components call services only; they never touch a data client directly.
 - **Repositories run client-side** for V1 (browser Supabase JS client carries the user's session; RLS enforces ownership). A single wiring container is acceptable because each browser serves one user.
 - **Data renders client-side** via TanStack Query wrapping services. SSR for app data is **deferred** (functionality over SEO for V1); the chosen architecture does not block adding SSR later.
@@ -81,6 +84,7 @@ A personal finance web app focused on **Cashflow awareness**. After a quick onbo
 - **No AI in V1.** No Anthropic SDK, no secret keys in the client. `report_snapshots` may exist for cached numeric reports, but `ai_summary` regeneration is out of scope. (When AI lands, it runs server-side / in the future backend.)
 
 **Modules to build**
+
 - Repository interfaces: `ITransactionRepository`, `ICategoryRepository`, `IReportRepository`, `IRecurringExpenseRepository` (+ an auth abstraction so the future auth swap is contained).
 - Supabase repository implementations behind those interfaces.
 - Services holding business logic: transaction add/edit/delete + Cashflow summary; category create/delete with system-category protection; report/Period-comparison computation.
@@ -89,6 +93,7 @@ A personal finance web app focused on **Cashflow awareness**. After a quick onbo
 - Routes/surfaces: Login, Signup, Onboarding (gated), Dashboard (primary), Reports (charts + comparison), Settings.
 
 **Key behaviours**
+
 - **Onboarding is gated**: after first signup the user must complete Onboarding (required: currency + Period start day) before the Dashboard is reachable; an onboarded-but-unconfigured user is routed to Onboarding; an unauthenticated user is routed to Login.
 - **Period Comparison** reports this Period vs. previous Period as both % change and absolute amount, overall and per category.
 - Deleting a custom category sets affected transactions' `category_id` to null (treated as Uncategorized in the UI). System categories cannot be deleted.
@@ -106,7 +111,7 @@ A personal finance web app focused on **Cashflow awareness**. After a quick onbo
 
 - AI-generated spending overviews (Anthropic), the prompt builder, and `ai_summary` regeneration — deferred to the future backend.
 - Server-side rendering of app data / SEO — deferred until SEO matters.
-- Auto-generated recurring transactions (silent creation without confirmation), a backend scheduler/cron, yearly frequency, and recurring *income* — Recurring Expenses use client-side generate-on-read with prompt-to-confirm; see [ADR 0006](../../docs/adr/0006-recurring-expenses-templates-and-data-retention.md).
+- Auto-generated recurring transactions (silent creation without confirmation), a backend scheduler/cron, yearly frequency, and recurring _income_ — Recurring Expenses use client-side generate-on-read with prompt-to-confirm; see [ADR 0006](../../docs/adr/0006-recurring-expenses-templates-and-data-retention.md).
 - Tracking savings transfers or a Savings category/input.
 - OAuth (Google/GitHub) sign-in — email/password only in V1 (OAuth is a later add).
 - The own-backend migration itself (axios repository implementations, auth swap, dropping RLS) — architecture is prepared for it, but it is not built in V1.

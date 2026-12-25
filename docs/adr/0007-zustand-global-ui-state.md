@@ -19,7 +19,7 @@ dialog open at a time. A reusable `<Dialog name>` component (store-connected via
 (overlay/Esc/X) clears it. Dialog names are a `const`-union (`DIALOG`), not a TS `enum`
 (enums emit runtime code and clash with `verbatimModuleSyntax`).
 
-The store is **name-only**: it globalizes *which* dialog is open, not its data. Data-carrying
+The store is **name-only**: it globalizes _which_ dialog is open, not its data. Data-carrying
 dialogs get their data from where they are rendered (row props / TanStack Query / route
 params). A typed payload channel can be added later **only if** a remote, data-carrying
 trigger actually needs one.

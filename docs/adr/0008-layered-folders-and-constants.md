@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted
+accepted. Amended by [ADR 0016](./0016-monorepo-web-and-mobile.md): the layers now span the workspace. `@budget/domain` is the bottom of the global foundation (types, schemas, cross-app constants in `packages/domain/src/constants/`), and a feature's logic (`hooks/`, `schemas/`, `services/`, `constants/`) lives in `packages/ledger/src/<feature>/`. In `apps/web` the routes and shadcn decisions are unchanged, `src/shared/` holds only cross-feature UI, and a feature folder holds only `components/`. Paths below are relative to `apps/web`.
 
 ## Context
 
