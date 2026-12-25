@@ -10,14 +10,18 @@ export function CategoryChips({
   value,
   onChange,
   labelId,
+  allowNone = true,
 }: {
   value: string
   onChange: (categoryId: string) => void
   labelId?: string
+  /** Offer Uncategorized; off where a category is required. */
+  allowNone?: boolean
 }) {
   const { categories } = useCategories()
-  const options = [
-    { id: '', name: 'Uncategorized', colorHex: null as string | null },
+  const none = { id: '', name: 'Uncategorized', colorHex: null }
+  const options: { id: string; name: string; colorHex: string | null }[] = [
+    ...(allowNone ? [none] : []),
     ...categories.filter((c) => !(c.isSystem && c.name === 'Uncategorized')),
   ]
 

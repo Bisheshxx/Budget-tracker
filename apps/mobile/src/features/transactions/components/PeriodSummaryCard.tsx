@@ -15,10 +15,10 @@ export function PeriodSummaryCard() {
   const totals = periodTotals(summary)
 
   return (
-    <Card className="py-4">
-      <CardContent className="gap-3 px-4">
+    <Card>
+      <CardContent className="gap-3">
         <View className="flex-row items-baseline justify-between">
-          <Text variant="muted">This period</Text>
+          <Text variant="muted">Left this Period</Text>
           <Text variant="muted">Day {daysIntoPeriod}</Text>
         </View>
         {isError ? (
@@ -30,8 +30,7 @@ export function PeriodSummaryCard() {
             <Money
               cents={totals.netCents}
               currency={currency}
-              signed
-              className={cn('text-3xl', loading && 'opacity-40')}
+              className={cn('text-4xl font-semibold', loading && 'opacity-40')}
             />
             <View className="flex-row gap-6">
               <Total

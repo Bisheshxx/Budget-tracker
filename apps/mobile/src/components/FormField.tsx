@@ -16,16 +16,20 @@ import { Text } from '@/components/ui/text'
 // the control to its label.
 export function FormField<
   TValues extends FieldValues,
+  TOutput,
   TName extends FieldPath<TValues>,
 >({
   control,
   name,
   label,
+  description,
   render,
 }: {
-  control: Control<TValues>
+  control: Control<TValues, unknown, TOutput>
   name: TName
   label: string
+  /** A line of help under the control. */
+  description?: string
   render: (
     field: ControllerRenderProps<TValues, TName>,
     labelId: string,
@@ -40,6 +44,7 @@ export function FormField<
         <View className="gap-2">
           <Label nativeID={labelId}>{label}</Label>
           {render(field, labelId)}
+          {description ? <Text variant="muted">{description}</Text> : null}
           {fieldState.error?.message ? (
             <Text className="text-sm text-destructive">
               {fieldState.error.message}

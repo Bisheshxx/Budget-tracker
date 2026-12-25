@@ -37,16 +37,39 @@ export function toDaySections(transactions: Transaction[], today: string) {
 export function rowDisplay(
   transaction: Transaction,
   category: Category | null,
+  author: string | null = null,
 ) {
   const categoryName = category?.name ?? 'Uncategorized'
   const income = transaction.type === 'income'
   return {
     title: transaction.note || categoryName,
-    subtitle: transaction.note ? categoryName : null,
+    subtitle: joinParts([
+      transaction.note ? categoryName : null,
+      entryOrigin(transaction, author),
+    ]),
     cents: income ? transaction.amountCents : -transaction.amountCents,
     tone: income ? ('income' as const) : ('neutral' as const),
     signed: income,
   }
+}
+
+/** Who added it in a group; "Recurring" for one the server posted. */
+function entryOrigin(transaction: Transaction, author: string | null) {
+  if (author) return author
+  return transaction.createdBy === null ? 'Recurring' : null
+}
+
+function joinParts(parts: (string | null)[]): string | null {
+  return parts.filter(Boolean).join(' · ') || null
+}
+
+/** The biggest spending categories, each with its share of all spending. */
+export function topSpending(summary: PeriodSummary | null, count: number) {
+  if (!summary || summary.expensesCents === 0) return []
+  return summary.byCategory.slice(0, count).map((spend) => ({
+    ...spend,
+    share: spend.amountCents / summary.expensesCents,
+  }))
 }
 
 /** The line shown when the list is empty. */

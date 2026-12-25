@@ -7,6 +7,7 @@ import {
   periodTotals,
   rowDisplay,
   toDaySections,
+  topSpending,
 } from '@/features/transactions/utils/activity.util'
 
 function tx(overrides: Partial<Transaction> = {}): Transaction {
@@ -88,6 +89,44 @@ describe('rowDisplay', () => {
       tone: 'income',
       signed: true,
     })
+  })
+})
+
+describe('entry origin', () => {
+  it('names the author in a group, and marks what the server posted', () => {
+    expect(rowDisplay(tx({ note: 'Milk' }), groceries, 'Sam').subtitle).toBe(
+      'Groceries · Sam',
+    )
+    expect(rowDisplay(tx({ createdBy: null }), groceries).subtitle).toBe(
+      'Recurring',
+    )
+  })
+})
+
+describe('topSpending', () => {
+  const byCategory = [
+    { categoryId: 'a', amountCents: 600 },
+    { categoryId: 'b', amountCents: 300 },
+    { categoryId: null, amountCents: 100 },
+  ]
+
+  it('gives the first few with their share of all spending', () => {
+    const summary = {
+      incomeCents: 0,
+      expensesCents: 1000,
+      netCents: -1000,
+      byCategory,
+    }
+    expect(topSpending(summary, 2).map((s) => [s.categoryId, s.share])).toEqual(
+      [
+        ['a', 0.6],
+        ['b', 0.3],
+      ],
+    )
+  })
+
+  it('is empty before anything is spent', () => {
+    expect(topSpending(null, 3)).toEqual([])
   })
 })
 
