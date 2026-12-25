@@ -12,7 +12,7 @@ import { PeriodSummaryCard } from '@/features/transactions/components/PeriodSumm
 export default function HomeScreen() {
   const { profile } = useProfile()
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
       <ActivityList
         header={
           <>
@@ -29,6 +29,13 @@ export default function HomeScreen() {
           </>
         }
       />
+      <View className="absolute bottom-8 left-0 right-0 items-center">
+        <Link href="/add" asChild>
+          <Button size="lg" className="rounded-full px-8 shadow-md">
+            <Text>Add entry</Text>
+          </Button>
+        </Link>
+      </View>
     </SafeAreaView>
   )
 }

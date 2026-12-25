@@ -63,7 +63,7 @@ export function ActivityList({ header }: { header: ReactElement }) {
     <SectionList<Transaction, (typeof sections)[number]>
       sections={sections}
       keyExtractor={(tx) => tx.id}
-      contentContainerClassName="pb-12"
+      contentContainerClassName="pb-28"
       ListHeaderComponent={<View className="gap-4 p-4">{header}</View>}
       stickySectionHeadersEnabled={false}
       renderSectionHeader={({ section }) => (

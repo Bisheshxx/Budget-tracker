@@ -120,11 +120,19 @@ openUrl })`: refresh token in `expo-secure-store` (null deletes);
     is only known at run time).
   - Branching lives in `features/transactions/utils/activity.util.ts`
     (tested); fallow's commit gate scores untested component complexity.
-- [ ] **6. Quick add**
-  - Bottom sheet or modal with amount, income/expense, category, date, note;
-    `useCreateTransaction` scoped by `useLedger()`.
-  - Native date picker and a category picker built from the Reusables
-    primitives.
+- [x] **6. Quick add**
+  - `(app)/add.tsx`, presented as a modal sheet (`(app)/_layout.tsx`),
+    opened from a floating "Add entry" button on Home.
+  - `features/transactions/components/QuickAddForm`: `quickAddSchema` +
+    `useCreateTransaction()` (scoped by `useLedger()`); date defaults to
+    `useLedger().today` and can't be in the future. Type as two buttons,
+    amount (decimal pad), note (required, ≤280), category, date.
+  - `shared/components/DateField`: `@react-native-community/datetimepicker`
+    (in Expo Go): iOS compact inline picker, Android dialog via
+    `DateTimePickerAndroid.open`; values stay `YYYY-MM-DD`.
+  - `shared/components/CategoryChips`: horizontal chips with `CategoryDot`;
+    '' = Uncategorized.
+  - Creating a category from the phone isn't offered (web only for now).
 - [x] **7. Realtime**
   - `features/households/components/HouseholdEvents` (mounted in
     `(app)/_layout.tsx`) runs `useHouseholdEvents` only while

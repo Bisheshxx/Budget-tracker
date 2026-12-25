@@ -8,6 +8,7 @@
     "@budget/ledger": "workspace:*",
     "@budget/tokens": "workspace:*",
     "@hookform/resolvers": "catalog:",
+    "@react-native-community/datetimepicker": "9.2.1",
     "@rn-primitives/label": "^1.5.2",
     "@rn-primitives/portal": "^1.5.3",
     "@rn-primitives/slot": "^1.5.2",

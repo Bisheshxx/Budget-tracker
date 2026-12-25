@@ -14,7 +14,9 @@ export default function AppLayout() {
   return (
     <>
       <HouseholdEvents />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="add" options={{ presentation: 'modal' }} />
+      </Stack>
     </>
   )
 }
