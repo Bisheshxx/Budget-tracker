@@ -19,6 +19,10 @@ import { createMobilePreferences } from '@/platform/mobile-preferences'
 // LAN address (e.g. http://192.168.1.20:5222) in apps/mobile/.env.local.
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5222'
 
+// The web app's address, for the invite links people open to join a group.
+export const WEB_URL =
+  process.env.EXPO_PUBLIC_WEB_URL || 'http://localhost:3000'
+
 // Where Google sends the user back to: budget://auth/callback in a build,
 // an exp://…/--/auth/callback link in Expo Go (list it in the API's
 // Auth:NativeRedirectUris). See docs/adr/0017.
