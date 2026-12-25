@@ -1,0 +1,60 @@
+name: Mobile
+
+# Checks only; no EAS build. Store builds are mobile-release.yml and
+# over-the-air updates are mobile-update.yml (ADR 0016).
+on:
+  pull_request:
+    paths: &paths
+      - apps/mobile/**
+      - packages/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
+      - prettier.config.js
+      - .nvmrc
+      - .github/workflows/mobile.yml
+  push:
+    branches: [dev, main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The pnpm version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm exec prettier --check apps/mobile packages
+
+      # "mobile..." is the app and every workspace package it depends on.
+      - name: Lint, typecheck and test
+        run: pnpm exec turbo run lint typecheck test --filter=mobile...
+
+      - name: Check the native setup
+        working-directory: apps/mobile
+        run: npx --yes expo-doctor
+
+      - name: Bundle for iOS and Android
+        working-directory: apps/mobile
+        run: npx expo export --platform ios --platform android

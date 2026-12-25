@@ -22,15 +22,15 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # The pnpm version comes from packageManager in package.json; naming
+      # another one here makes the action fail.
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 11
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
 
       - name: Install dependencies
