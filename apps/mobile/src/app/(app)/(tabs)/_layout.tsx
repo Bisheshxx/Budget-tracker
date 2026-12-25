@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs'
 import { ChartColumn, House, List, Settings, Target } from 'lucide-react-native'
 import { useThemeColors } from '@/lib/use-theme-colors'
+import { FloatingTabBar } from '@/shared/components/FloatingTabBar'
 
 // The five main screens. Everything else is pushed on top of them by the
 // stack in (app)/_layout.tsx.
@@ -8,14 +9,9 @@ export default function TabsLayout() {
   const colors = useThemeColors()
   return (
     <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.foreground,
-        tabBarInactiveTintColor: colors['muted-foreground'],
-        tabBarStyle: {
-          backgroundColor: colors.card,
-          borderTopColor: colors.border,
-        },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >

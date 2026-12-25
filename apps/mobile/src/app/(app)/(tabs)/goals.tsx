@@ -10,6 +10,7 @@ import { GoalSheet } from '@/features/goals/components/GoalSheet'
 import { RewardExpenseForm } from '@/features/goals/components/RewardExpenseForm'
 import { ScreenHeader } from '@/shared/components/ScreenHeader'
 import { Sheet } from '@/shared/components/Sheet'
+import { useBottomSpace } from '@/shared/hooks/use-bottom-space'
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh'
 
 // Goals are the user's own and always measure the Personal household, so
@@ -18,6 +19,7 @@ export default function GoalsScreen() {
   const current = useCurrentGoals()
   const history = useGoalHistory()
   const refresh = usePullToRefresh()
+  const paddingBottom = useBottomSpace()
   const [open, setOpen] = useState<CurrentGoalWindow | null>(null)
   const [rewardGoal, setRewardGoal] = useState<Goal | null>(null)
 
@@ -26,7 +28,12 @@ export default function GoalsScreen() {
       <FlatList
         data={history.goals}
         keyExtractor={(goal) => goal.id}
-        contentContainerClassName="gap-3 px-5 pb-12 pt-3"
+        contentContainerStyle={{
+          gap: 12,
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          paddingBottom,
+        }}
         refreshControl={<RefreshControl {...refresh} />}
         ListHeaderComponent={
           <View className="gap-4 pb-2">

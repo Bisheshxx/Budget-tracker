@@ -51,6 +51,7 @@
   --input: #e3e3e8;
   --ring: #3559e0;
   --track: #ececf1;
+  --floating-shadow: rgba(17, 17, 20, 0.1);
   --chart-1: #3559e0;
   --chart-2: #a9b9f3;
   --chart-3: #8b5cf6;
@@ -127,6 +128,7 @@
   --input: #2e2e34;
   --ring: #8aa2ff;
   --track: #26262b;
+  --floating-shadow: rgba(0, 0, 0, 0.5);
   --chart-1: #6d8bff;
   --chart-2: #33407a;
   --chart-3: #a78bfa;

@@ -104,6 +104,9 @@ const light = {
   // Progress bars and chart tracks.
   track: '#ececf1',
 
+  // The shadow under a floating bar.
+  'floating-shadow': 'rgba(17, 17, 20, 0.1)',
+
   // Charts: 1 = spent, 2 = income, then the category colours.
   'chart-1': lightBase.paperAccent,
   'chart-2': '#a9b9f3',
@@ -212,6 +215,7 @@ const dark: Record<TokenName, string> = {
   ring: darkBase.paperAccent,
 
   track: '#26262b',
+  'floating-shadow': 'rgba(0, 0, 0, 0.5)',
 
   'chart-1': '#6d8bff',
   'chart-2': '#33407a',

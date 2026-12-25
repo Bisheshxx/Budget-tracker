@@ -23,14 +23,12 @@ import {
 } from '@/features/transactions/utils/activity.util'
 import { cn } from '@/lib/utils'
 import { Money } from '@/shared/components/Money'
+import { useBottomSpace } from '@/shared/hooks/use-bottom-space'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh'
 
 /** How long typing must pause before the list searches. */
 const SEARCH_DELAY_MS = 300
-
-// A style, not a class: NativeWind doesn't map class names onto SectionList.
-const CONTENT_STYLE = { paddingHorizontal: 20, paddingBottom: 48 }
 
 // The Activity list: this Period's entries for the active Household, one card
 // per day, loaded a cursor page at a time as the user scrolls (never one big
@@ -41,6 +39,7 @@ export function ActivityList() {
   const { categoryFor } = useCategoryLookup()
   const { authorOf } = useEntryAuthors()
   const refresh = usePullToRefresh()
+  const paddingBottom = useBottomSpace()
   const [editing, setEditing] = useState<Transaction | null>(null)
   const [search, setSearch] = useState('')
   const [type, setType] = useState<TypeFilter>('all')
@@ -75,7 +74,7 @@ export function ActivityList() {
       <SectionList<Transaction, (typeof sections)[number]>
         sections={sections}
         keyExtractor={(tx) => tx.id}
-        contentContainerStyle={CONTENT_STYLE}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         stickySectionHeadersEnabled={false}
