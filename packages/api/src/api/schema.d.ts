@@ -2220,6 +2220,8 @@ export interface paths {
         query?: {
           from?: string
           to?: string
+          type?: components['schemas']['TransactionType']
+          q?: string
           limit?: number | string
           cursor?: string
         }

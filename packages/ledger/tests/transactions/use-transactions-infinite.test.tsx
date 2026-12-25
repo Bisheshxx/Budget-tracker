@@ -2,7 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { resolvePeriod, todayYmd } from '@budget/domain/lib/period'
-import type { Transaction } from '@budget/domain/types/transaction.type'
+import type {
+  Transaction,
+  TransactionFilters,
+} from '@budget/domain/types/transaction.type'
 import { ledgerLoaded, ledgerPending } from '../helpers/ledger.ts'
 import { freshQueryWrapper } from '../helpers/query-client.ts'
 
@@ -98,6 +101,35 @@ describe('useTransactionsInfinite', () => {
       limit: PAGE_SIZE,
       cursor: undefined,
     })
+  })
+
+  it('sends the filters, trimmed, and caches each combination apart', async () => {
+    mockProfile()
+    listPage.mockResolvedValue({ items: [], nextCursor: null })
+
+    const { rerender } = renderHook(
+      (filters: TransactionFilters) => useTransactionsInfinite(filters),
+      {
+        wrapper,
+        initialProps: {
+          type: 'expense',
+          search: ' coffee ',
+        },
+      },
+    )
+    await waitFor(() => expect(listPage).toHaveBeenCalledTimes(1))
+    expect(listPage).toHaveBeenLastCalledWith(
+      'house-1',
+      expect.objectContaining({ type: 'expense', search: 'coffee' }),
+    )
+
+    // Blank text is no filter at all.
+    rerender({ search: '   ' })
+    await waitFor(() => expect(listPage).toHaveBeenCalledTimes(2))
+    expect(listPage).toHaveBeenLastCalledWith(
+      'house-1',
+      expect.objectContaining({ type: undefined, search: undefined }),
+    )
   })
 
   it("passes each page's opaque cursor to the next request and flattens pages", async () => {

@@ -60,11 +60,18 @@ export interface PeriodSummary {
   byCategory: CategorySpend[]
 }
 
+/** Narrows a transaction list; a filter left out matches everything. */
+export interface TransactionFilters {
+  type?: TransactionType
+  /** Part of the note or the category's name, in any letter case. */
+  search?: string
+}
+
 // Params for one page of transactions. `from`/`to` are an optional half-open
 // date window [from, to) on transactionDate (same shape as listInRange); omit
 // both to page across the whole ledger. Omit `cursor` for the first page; pass
-// the previous page's opaque `nextCursor` to continue.
-export interface TransactionPageParams {
+// the previous page's opaque `nextCursor` to continue, with the same filters.
+export interface TransactionPageParams extends TransactionFilters {
   from?: string
   to?: string
   limit: number

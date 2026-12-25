@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { HouseholdResource } from '@budget/domain/types/realtime.type'
+import type { TransactionFilters } from '@budget/domain/types/transaction.type'
 
 // Query Key Factory: the single definition of every TanStack Query cache key in
 // the app. Hooks build keys here instead of writing array literals, so a query
@@ -38,8 +39,14 @@ export const queryKeys = {
       ['categories', 'infinite', householdId] as const,
   },
   transactions: {
-    /** Omit the window to get the prefix covering every cached window. */
-    infinite: (householdId: string, window?: { from: string; to: string }) =>
+    /**
+     * Omit the window to get the prefix covering every cached window and
+     * filter.
+     */
+    infinite: (
+      householdId: string,
+      window?: { from: string; to: string } & TransactionFilters,
+    ) =>
       window
         ? ([
             'transactions',
@@ -47,6 +54,7 @@ export const queryKeys = {
             householdId,
             window.from,
             window.to,
+            { type: window.type, search: window.search },
           ] as const)
         : (['transactions', 'infinite', householdId] as const),
     /** Omit the range to get the prefix covering every cached range. */

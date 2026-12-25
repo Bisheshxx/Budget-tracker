@@ -10,17 +10,24 @@ import {
   View,
 } from 'react-native'
 import type { Transaction } from '@budget/domain/types/transaction.type'
+import type { TypeFilter } from '@/features/transactions/utils/activity.util'
 import { Text } from '@/components/ui/text'
+import { ActivityFilters } from '@/features/transactions/components/ActivityFilters'
 import { TransactionRow } from '@/features/transactions/components/TransactionRow'
 import { TransactionSheet } from '@/features/transactions/components/TransactionSheet'
 import {
   emptyMessage,
   listFooter,
   toDaySections,
+  toFilters,
 } from '@/features/transactions/utils/activity.util'
 import { cn } from '@/lib/utils'
 import { Money } from '@/shared/components/Money'
+import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh'
+
+/** How long typing must pause before the list searches. */
+const SEARCH_DELAY_MS = 300
 
 // The Activity list: this Period's entries for the active Household, one card
 // per day, loaded a cursor page at a time as the user scrolls (never one big
@@ -32,6 +39,9 @@ export function ActivityList() {
   const { authorOf } = useEntryAuthors()
   const refresh = usePullToRefresh()
   const [editing, setEditing] = useState<Transaction | null>(null)
+  const [search, setSearch] = useState('')
+  const [type, setType] = useState<TypeFilter>('all')
+  const filters = toFilters(type, useDebouncedValue(search, SEARCH_DELAY_MS))
   const {
     transactions,
     loading,
@@ -39,7 +49,7 @@ export function ActivityList() {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useTransactionsInfinite()
+  } = useTransactionsInfinite(filters)
 
   const sections = useMemo(
     () => toDaySections(transactions, today),
@@ -53,6 +63,12 @@ export function ActivityList() {
 
   return (
     <>
+      <ActivityFilters
+        search={search}
+        onSearchChange={setSearch}
+        type={type}
+        onTypeChange={setType}
+      />
       <SectionList<Transaction, (typeof sections)[number]>
         sections={sections}
         keyExtractor={(tx) => tx.id}
@@ -96,7 +112,9 @@ export function ActivityList() {
         }}
         refreshControl={<RefreshControl {...refresh} />}
         ListEmptyComponent={
-          <ListMessage>{emptyMessage({ loading, isError })}</ListMessage>
+          <ListMessage>
+            {emptyMessage({ loading, isError, filters })}
+          </ListMessage>
         }
         ListFooterComponent={<ListFooter state={footer} />}
       />

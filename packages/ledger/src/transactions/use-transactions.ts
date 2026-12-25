@@ -13,6 +13,7 @@ import type { PeriodRange } from '@budget/domain/lib/period'
 import type {
   PeriodSummary,
   Transaction,
+  TransactionFilters,
 } from '@budget/domain/types/transaction.type'
 
 interface InfiniteTransactionsResult {
@@ -30,11 +31,12 @@ interface InfiniteTransactionsResult {
 // optional `bounds` is a half-open [from, to) date window; when omitted the list
 // defaults to the current Period (so it matches the "This Period" card). PRD B
 // passes an explicit Range here to re-scope both. Disabled until the Household
-// resolves; the date window is part of the cache key so each Range caches apart.
-export function useTransactionsInfinite(bounds?: {
-  from?: string
-  to?: string
-}): InfiniteTransactionsResult {
+// resolves; the date window and the filters are part of the cache key, so each
+// combination caches apart. The server does the filtering, because the client only
+// ever holds the pages it has scrolled through.
+export function useTransactionsInfinite(
+  bounds?: { from?: string; to?: string } & TransactionFilters,
+): InfiniteTransactionsResult {
   const { transactions: transactionService } = useServices()
   const { ledger, today, loading: ledgerLoading } = useLedger()
   const householdId = ledger?.householdId ?? null
@@ -43,14 +45,18 @@ export function useTransactionsInfinite(bounds?: {
   const period = resolvePeriod(today, startDay)
   const from = bounds?.from ?? period.start
   const to = bounds?.to ?? period.end
+  const type = bounds?.type
+  const search = bounds?.search?.trim() || undefined
   const id = householdId ?? ''
 
   const query = useInfiniteQuery({
-    queryKey: queryKeys.transactions.infinite(id, { from, to }),
+    queryKey: queryKeys.transactions.infinite(id, { from, to, type, search }),
     queryFn: ({ pageParam }) =>
       transactionService.listPage(id, {
         from,
         to,
+        type,
+        search,
         limit: TRANSACTION_PAGE_SIZE,
         cursor: pageParam,
       }),

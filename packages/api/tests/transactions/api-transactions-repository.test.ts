@@ -49,6 +49,21 @@ describe('ApiTransactionRepository', () => {
     })
   })
 
+  it('filters by type and search text', async () => {
+    api.net.reply(200, { items: [], nextCursor: null })
+
+    await repo.listPage('house-1', {
+      limit: 50,
+      type: 'expense',
+      search: 'coffee & cake',
+    })
+    expect(api.net.last.query).toEqual({
+      limit: '50',
+      type: 'expense',
+      q: 'coffee & cake',
+    })
+  })
+
   it('leaves out filters that are not set', async () => {
     api.net.reply(200, { items: [], nextCursor: null })
 

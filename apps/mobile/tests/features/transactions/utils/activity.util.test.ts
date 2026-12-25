@@ -7,6 +7,7 @@ import {
   periodTotals,
   rowDisplay,
   toDaySections,
+  toFilters,
   topSpending,
 } from '@/features/transactions/utils/activity.util'
 
@@ -139,6 +140,32 @@ describe('emptyMessage', () => {
     expect(emptyMessage({ loading: false, isError: false })).toBe(
       'Nothing yet this period.',
     )
+  })
+
+  it('names the filter that left nothing', () => {
+    const empty = { loading: false, isError: false }
+    expect(
+      emptyMessage({ ...empty, filters: { type: 'income', search: 'rent' } }),
+    ).toBe('Nothing matches “rent” this period.')
+    expect(emptyMessage({ ...empty, filters: { type: 'income' } })).toBe(
+      'No income this period.',
+    )
+    expect(emptyMessage({ ...empty, filters: { type: 'expense' } })).toBe(
+      'No spending this period.',
+    )
+  })
+})
+
+describe('toFilters', () => {
+  it('drops "All" and blank text', () => {
+    expect(toFilters('all', '  ')).toEqual({})
+  })
+
+  it('keeps a type and trimmed text', () => {
+    expect(toFilters('expense', ' coffee ')).toEqual({
+      type: 'expense',
+      search: 'coffee',
+    })
   })
 })
 

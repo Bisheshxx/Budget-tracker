@@ -41,11 +41,11 @@ export class ApiTransactionRepository implements ITransactionRepository {
 
   async listPage(
     householdId: string,
-    { from, to, limit, cursor }: TransactionPageParams,
+    { search, ...query }: TransactionPageParams,
   ): Promise<Page<Transaction>> {
     const page = await unwrap(
       this.client.GET('/v1/households/{householdId}/transactions', {
-        params: { path: { householdId }, query: { from, to, limit, cursor } },
+        params: { path: { householdId }, query: { ...query, q: search } },
       }),
     )
     return {

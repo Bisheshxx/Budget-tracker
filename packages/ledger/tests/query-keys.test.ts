@@ -94,6 +94,7 @@ describe('invalidation helpers', () => {
   it('invalidateTransactionViews hits every window of that user only', async () => {
     const mine = [
       queryKeys.transactions.infinite('u1', june),
+      queryKeys.transactions.infinite('u1', { ...june, search: 'rent' }),
       queryKeys.transactions.periodSummary('u1', juneRange),
     ]
     const untouched = [
