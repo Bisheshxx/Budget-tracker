@@ -14,7 +14,7 @@ const { useInvitePreview, useAcceptInvite, mutateAsync } = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
 }))
 
-vi.mock('#/features/households/hooks/use-household-invites', () => ({
+vi.mock('@budget/ledger/households/use-household-invites', () => ({
   useInvitePreview,
   useAcceptInvite,
 }))

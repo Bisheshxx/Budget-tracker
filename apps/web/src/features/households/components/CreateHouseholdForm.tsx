@@ -6,7 +6,7 @@ import type {
   CreateHouseholdFormValues,
   CreateHouseholdInput,
 } from '@budget/ledger/households/household.schema'
-import { useCreateHousehold } from '#/features/households/hooks/use-create-household'
+import { useCreateHousehold } from '@budget/ledger/households/use-create-household'
 import {
   listTimeZones,
   timeZoneLabel,

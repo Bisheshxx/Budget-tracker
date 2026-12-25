@@ -6,9 +6,14 @@ import {
   useUpdateRecurring,
 } from '@budget/ledger/recurring/use-recurring'
 import {
-  MONTHLY_RULE_TYPES,
-  RECURRING_FREQUENCIES,
-  RECURRING_KINDS,
+  BLANK_RECURRING,
+  FREQUENCY_OPTIONS,
+  KIND_OPTIONS,
+  MONTHLY_RULE_OPTIONS,
+  NTH_OPTIONS,
+  WEEKDAY_OPTIONS,
+} from '@budget/ledger/recurring/recurring-form.util'
+import {
   recurringSchema,
   recurringToFormValues,
 } from '@budget/ledger/recurring/recurring.schema'
@@ -42,55 +47,6 @@ import {
 } from '#/components/ui/form'
 import { categoryColor } from '#/shared/utils/category-color.util'
 
-function capitalize(s: string): string {
-  return s[0].toUpperCase() + s.slice(1)
-}
-
-const KIND_OPTIONS = RECURRING_KINDS.map((k) => ({
-  value: k,
-  label: capitalize(k),
-}))
-
-const FREQUENCY_OPTIONS = RECURRING_FREQUENCIES.map((f) => ({
-  value: f,
-  label: capitalize(f),
-}))
-
-const MONTHLY_RULE_OPTIONS = MONTHLY_RULE_TYPES.map((t) => ({
-  value: t,
-  label: t === 'day-of-month' ? 'A day of the month' : 'A weekday of the month',
-}))
-
-const WEEKDAY_OPTIONS = [
-  { value: '0', label: 'Sunday' },
-  { value: '1', label: 'Monday' },
-  { value: '2', label: 'Tuesday' },
-  { value: '3', label: 'Wednesday' },
-  { value: '4', label: 'Thursday' },
-  { value: '5', label: 'Friday' },
-  { value: '6', label: 'Saturday' },
-]
-
-const NTH_OPTIONS = [
-  { value: '1', label: '1st' },
-  { value: '2', label: '2nd' },
-  { value: '3', label: '3rd' },
-  { value: '4', label: '4th' },
-  { value: '-1', label: 'Last' },
-]
-
-const BLANK: RecurringFormValues = {
-  name: '',
-  categoryId: '',
-  amount: '',
-  kind: 'expense',
-  frequency: 'monthly',
-  monthlyRuleType: 'day-of-month',
-  firstDueDate: '',
-  monthlyWeekday: '',
-  monthlyNth: '',
-}
-
 // Create a Recurring Transaction template, or edit one when `recurringTransaction`
 // is passed. Lives inside the Recurring dialog; on success it persists via the
 // create/update mutation (which refreshes the list) then calls `onSuccess` to
@@ -119,7 +75,7 @@ export function RecurringForm({
     resolver: zodResolver(recurringSchema),
     defaultValues: recurringTransaction
       ? recurringToFormValues(recurringTransaction)
-      : BLANK,
+      : BLANK_RECURRING,
   })
   const { control, handleSubmit, formState, setError, watch } = form
   const frequency = watch('frequency')

@@ -1,7 +1,7 @@
-import { useServices } from '@budget/ledger/services-context'
+import { useServices } from '../services-context'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { queryKeys } from '@budget/ledger/query-keys'
-import type { HouseholdSettingsInput } from '@budget/ledger/households/household.schema'
+import { queryKeys } from '../query-keys'
+import type { HouseholdSettingsInput } from './household.schema'
 
 // Save a group's settings. The Household list carries them (currency, Period
 // start day and time zone drive every ledger screen through useLedger), so

@@ -16,7 +16,7 @@ const { useHouseholdInvites, create, revoke, toast } = vi.hoisted(() => ({
 }))
 
 vi.mock('sonner', () => ({ toast }))
-vi.mock('#/features/households/hooks/use-household-invites', () => ({
+vi.mock('@budget/ledger/households/use-household-invites', () => ({
   useHouseholdInvites,
 }))
 

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { createQueryHarness } from '../../../helpers/query-client.ts'
-import { member } from '@budget/ledger/testing/household'
+import { queryKeys } from '#/query-keys'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import { member } from '../helpers/household.ts'
 
 const { householdService } = vi.hoisted(() => ({
   householdService: {
@@ -16,7 +16,7 @@ const { householdService } = vi.hoisted(() => ({
 }))
 
 const { useHouseholdMembers, useMembershipMutations } =
-  await import('#/features/households/hooks/use-household-members.ts')
+  await import('#/households/use-household-members.ts')
 
 const peopleKey = queryKeys.households.people('house-1')
 const otherPeopleKey = queryKeys.households.people('house-2')

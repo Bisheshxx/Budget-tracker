@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { Control } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CONTRIBUTOR_PERMISSIONS } from '@budget/ledger/households/household.constant'
 import { householdSettingsSchema } from '@budget/ledger/households/household.schema'
 import type {
   HouseholdSettingsFormValues,
   HouseholdSettingsInput,
 } from '@budget/ledger/households/household.schema'
-import { useUpdateHouseholdSettings } from '#/features/households/hooks/use-update-household-settings'
+import { useUpdateHouseholdSettings } from '@budget/ledger/households/use-update-household-settings'
 import {
   listTimeZones,
   timeZoneLabel,
@@ -34,33 +35,6 @@ import {
 const CURRENCY_OPTIONS = CURRENCIES.map((c) => ({ value: c, label: c }))
 
 type PermissionName = keyof HouseholdSettingsInput['permissions']
-
-const PERMISSIONS: readonly {
-  name: PermissionName
-  label: string
-  description: string
-}[] = [
-  {
-    name: 'contributorsCanEditOthers',
-    label: "Edit other people's entries",
-    description: 'Everyone can always edit their own.',
-  },
-  {
-    name: 'contributorsCanDeleteOthers',
-    label: "Delete other people's entries",
-    description: 'Everyone can always delete their own.',
-  },
-  {
-    name: 'contributorsCanManageCategories',
-    label: 'Add and edit categories',
-    description: "Applies to this group's custom categories.",
-  },
-  {
-    name: 'contributorsCanInvite',
-    label: 'Invite people',
-    description: 'Lets contributors create invite links.',
-  },
-]
 
 function toFormValues(household: Household): HouseholdSettingsFormValues {
   return {
@@ -192,7 +166,7 @@ export function HouseholdSettingsForm({ household }: { household: Household }) {
 
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-3 text-sm font-medium">Contributors can</legend>
-          {PERMISSIONS.map((permission) => (
+          {CONTRIBUTOR_PERMISSIONS.map((permission) => (
             <PermissionSwitch
               key={permission.name}
               control={control}

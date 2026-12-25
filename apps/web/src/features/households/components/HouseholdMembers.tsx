@@ -4,8 +4,12 @@ import { toast } from 'sonner'
 import {
   useHouseholdMembers,
   useMembershipMutations,
-} from '#/features/households/hooks/use-household-members'
-import type { HouseholdMember } from '@budget/domain/types/household-member.type'
+} from '@budget/ledger/households/use-household-members'
+import {
+  memberActionCopy,
+  memberName,
+} from '@budget/ledger/households/member-action.util'
+import type { MemberAction } from '@budget/ledger/households/member-action.util'
 import type { Household } from '@budget/domain/types/household.type'
 import { notifyError } from '#/lib/errors'
 import { Dialog } from '#/shared/components/Dialog'
@@ -22,55 +26,6 @@ import {
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
 
-type PendingAction =
-  | { kind: 'leave' }
-  | { kind: 'remove'; member: HouseholdMember }
-  | { kind: 'transfer'; member: HouseholdMember }
-
-function nameOf(member: HouseholdMember): string {
-  return member.displayName?.trim() || 'Unnamed member'
-}
-
-// What the confirmation says, per action. Leaving as the only member deletes
-// the group, so that case spells out the consequence.
-function confirmCopy(
-  action: PendingAction,
-  household: Household,
-  isLastMember: boolean,
-): { title: string; description: string; confirm: string } {
-  if (action.kind === 'remove') {
-    return {
-      title: `Remove ${nameOf(action.member)}?`,
-      description: `They lose access to ${household.name}. Entries they added stay in the group.`,
-      confirm: 'Remove',
-    }
-  }
-  if (action.kind === 'transfer') {
-    return {
-      title: `Make ${nameOf(action.member)} the admin?`,
-      description:
-        'A group has one admin. You become a contributor and can no longer change group settings or remove people.',
-      confirm: 'Make admin',
-    }
-  }
-  if (isLastMember) {
-    return {
-      title: `Delete ${household.name}?`,
-      description:
-        'You are the only member, so leaving deletes this group and every entry, category and recurring item in it. This cannot be undone.',
-      confirm: 'Leave and delete group',
-    }
-  }
-  return {
-    title: `Leave ${household.name}?`,
-    description:
-      household.role === 'admin'
-        ? 'Entries you added stay in the group. The longest-standing member becomes the admin.'
-        : 'Entries you added stay in the group. You need a new invite to come back.',
-    confirm: 'Leave group',
-  }
-}
-
 // Who is in the group. The Admin can remove people or hand the role over;
 // anyone can leave. Every change is confirmed first.
 export function HouseholdMembers({
@@ -83,14 +38,14 @@ export function HouseholdMembers({
   const members = useHouseholdMembers(household.id)
   const { remove, transferAdmin, leave } = useMembershipMutations(household.id)
   const confirm = useDialog(DIALOG.confirmHouseholdMemberAction)
-  const [action, setAction] = useState<PendingAction | null>(null)
+  const [action, setAction] = useState<MemberAction | null>(null)
 
   const isAdmin = household.role === 'admin'
   const list = members.data ?? []
   const isLastMember = list.length <= 1
   const busy = remove.isPending || transferAdmin.isPending || leave.isPending
 
-  function ask(next: PendingAction) {
+  function ask(next: MemberAction) {
     setAction(next)
     confirm.open()
   }
@@ -100,10 +55,10 @@ export function HouseholdMembers({
     try {
       if (action.kind === 'remove') {
         await remove.mutateAsync(action.member.profileId)
-        toast.success(`${nameOf(action.member)} removed`)
+        toast.success(`${memberName(action.member)} removed`)
       } else if (action.kind === 'transfer') {
         await transferAdmin.mutateAsync(action.member.profileId)
-        toast.success(`${nameOf(action.member)} is now the admin`)
+        toast.success(`${memberName(action.member)} is now the admin`)
       } else {
         await leave.mutateAsync(isLastMember)
         toast.success(
@@ -118,7 +73,7 @@ export function HouseholdMembers({
     }
   }
 
-  const copy = action ? confirmCopy(action, household, isLastMember) : null
+  const copy = action ? memberActionCopy(action, household, isLastMember) : null
 
   return (
     <div className="flex flex-col gap-4">
@@ -141,7 +96,7 @@ export function HouseholdMembers({
                   size="sm"
                 />
                 <span className="min-w-0 flex-1 truncate text-sm">
-                  {nameOf(member)}
+                  {memberName(member)}
                   {isMe && (
                     <span className="text-muted-foreground"> (you)</span>
                   )}
@@ -157,7 +112,7 @@ export function HouseholdMembers({
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Actions for ${nameOf(member)}`}
+                        aria-label={`Actions for ${memberName(member)}`}
                       >
                         <MoreHorizontal />
                       </Button>

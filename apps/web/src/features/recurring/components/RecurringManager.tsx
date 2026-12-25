@@ -8,6 +8,8 @@ import {
   useSkipUpcoming,
 } from '@budget/ledger/recurring/use-recurring'
 import { describeSchedule } from '@budget/ledger/recurring/recurring.schema'
+import { recurringActionCopy } from '@budget/ledger/recurring/recurring-form.util'
+import type { RecurringAction } from '@budget/ledger/recurring/recurring-form.util'
 import { nextOccurrenceOnOrAfter } from '@budget/ledger/recurring/due'
 import { RecurringForm } from '#/features/recurring/components/RecurringForm'
 import { useCategoryLookup } from '@budget/ledger/categories/use-category-lookup'
@@ -133,7 +135,7 @@ function RecurringRow({
   const deactivate = useDeactivateRecurring()
   const del = useDeleteRecurring()
   const skipUpcoming = useSkipUpcoming()
-  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
+  const [confirm, setConfirm] = useState<RecurringAction | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { data: hasConfirmedHistory = false } = useHasConfirmedHistory(rt.id)
 
@@ -142,7 +144,7 @@ function RecurringRow({
   const pending = deactivate.isPending || del.isPending
   const nextOccurrence = rt.active ? nextOccurrenceOnOrAfter(rt, today) : null
 
-  function ask(action: ConfirmAction) {
+  function ask(action: RecurringAction) {
     setError(null)
     setConfirm(action)
   }
@@ -227,7 +229,7 @@ function RecurringRowActions({
   onSkip: () => void
   skipPending: boolean
   onEdit?: () => void
-  onAsk: (action: ConfirmAction) => void
+  onAsk: (action: RecurringAction) => void
 }) {
   return (
     <>
@@ -289,31 +291,6 @@ function CategoryAvatar({ category }: { category: Category | null }) {
   )
 }
 
-type ConfirmAction = 'deactivate' | 'delete'
-
-// The dialog's title/body copy for the action being confirmed. Split out of
-// ConfirmActionDialog so the component itself only has the (isDelete, pending)
-// button branching to worry about.
-function describeConfirmAction(
-  action: ConfirmAction,
-  name: string,
-  hasConfirmedHistory: boolean,
-): { title: string; description: string } {
-  if (action === 'delete') {
-    return {
-      title: `Delete ${name}?`,
-      description: hasConfirmedHistory
-        ? 'This permanently removes the template. Transactions it already posted are kept, unlinked from the template, and still count in your Cashflow.'
-        : 'This permanently removes the template.',
-    }
-  }
-  return {
-    title: `Deactivate ${name}?`,
-    description:
-      "This stops it from posting upcoming occurrences. Its history is kept for your reports — you won't lose any past spending.",
-  }
-}
-
 // Confirmation dialog for deactivating (history retained) or hard-deleting a
 // template. Closed when `action` is null. Kept separate so RecurringRow stays
 // focused on the row itself.
@@ -326,7 +303,7 @@ function ConfirmActionDialog({
   onCancel,
   onConfirm,
 }: {
-  action: ConfirmAction | null
+  action: RecurringAction | null
   name: string
   hasConfirmedHistory: boolean
   pending: boolean
@@ -336,7 +313,7 @@ function ConfirmActionDialog({
 }) {
   const isDelete = action === 'delete'
   const { title, description } = action
-    ? describeConfirmAction(action, name, hasConfirmedHistory)
+    ? recurringActionCopy(action, name, hasConfirmedHistory)
     : { title: '', description: '' }
 
   return (

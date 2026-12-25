@@ -7,14 +7,16 @@ import {
 } from '@budget/ledger/categories/use-categories'
 import {
   CATEGORY_COLORS,
-  DEFAULT_CATEGORY_COLOR,
   categorySchema,
 } from '@budget/domain/schemas/category.schema'
+import {
+  categoryNameExists,
+  categoryToFormValues,
+} from '@budget/ledger/categories/category-form.util'
 import { CategoryIcon } from '#/shared/components/CategoryIcon'
 import {
   CATEGORY_COLOR_NAMES,
   CATEGORY_ICON_NAMES,
-  isCategoryIconName,
 } from '@budget/domain/constants/categories.constant'
 import type {
   CategoryCreateInput,
@@ -33,38 +35,6 @@ import {
   FormMessage,
 } from '#/components/ui/form'
 import { categoryColor } from '#/shared/utils/category-color.util'
-
-function defaultValuesFor(category?: Category): CategoryFormValues {
-  if (!category) {
-    return {
-      name: '',
-      colorHex: DEFAULT_CATEGORY_COLOR,
-      icon: CATEGORY_ICON_NAMES[0],
-    }
-  }
-  return {
-    name: category.name,
-    // Stored as a plain string on the domain type, but always one of
-    // CATEGORY_COLORS in practice — the create/update schema is the only writer.
-    colorHex: category.colorHex as CategoryFormValues['colorHex'],
-    // An icon this app doesn't know (e.g. removed from the list) falls back to
-    // the default rather than failing validation on a field the user can't see.
-    icon: isCategoryIconName(category.icon)
-      ? category.icon
-      : CATEGORY_ICON_NAMES[0],
-  }
-}
-
-function categoryNameExists(
-  categories: Category[],
-  category: Category | undefined,
-  name: string,
-): boolean {
-  const normalizedName = name.trim().toLowerCase()
-  return categories.some(
-    (c) => c.id !== category?.id && c.name.toLowerCase() === normalizedName,
-  )
-}
 
 function submitLabel(isSubmitting: boolean, isEdit: boolean): string {
   if (isSubmitting) return 'Saving…'
@@ -89,7 +59,7 @@ export function CategoryCreateForm({
 
   const form = useForm<CategoryFormValues, unknown, CategoryCreateInput>({
     resolver: zodResolver(categorySchema),
-    defaultValues: defaultValuesFor(category),
+    defaultValues: categoryToFormValues(category),
   })
   const { control, handleSubmit, formState, setError, watch } = form
 

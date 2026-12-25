@@ -1,7 +1,7 @@
 import {
   useAcceptInvite,
   useInvitePreview,
-} from '#/features/households/hooks/use-household-invites'
+} from '@budget/ledger/households/use-household-invites'
 import { getErrorMessage } from '#/lib/errors'
 import { Button } from '#/components/ui/button'
 import { Skeleton } from '#/components/ui/skeleton'

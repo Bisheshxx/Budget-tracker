@@ -17,7 +17,7 @@ const { mutateAsync, useUpdateHouseholdSettings } = vi.hoisted(() => {
   }
 })
 
-vi.mock('#/features/households/hooks/use-update-household-settings', () => ({
+vi.mock('@budget/ledger/households/use-update-household-settings', () => ({
   useUpdateHouseholdSettings,
 }))
 

@@ -1,9 +1,9 @@
-import { useServices } from '@budget/ledger/services-context'
+import { useServices } from '../services-context'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { queryKeys } from '@budget/ledger/query-keys'
+import { queryKeys } from '../query-keys'
 
 // The active members of a Household. Reads the same cached "people" list the
-// author names use (#/shared/hooks/use-entry-authors) and narrows it here.
+// author names use (./use-entry-authors) and narrows it here.
 export function useHouseholdMembers(householdId: string) {
   const { households: householdService } = useServices()
   return useQuery({

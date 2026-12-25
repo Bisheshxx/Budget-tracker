@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
-import { useHouseholdInvites } from '#/features/households/hooks/use-household-invites'
+import { useHouseholdInvites } from '@budget/ledger/households/use-household-invites'
 import {
   formatMomentDate,
   inviteUrl,
-} from '#/features/households/utils/invite.util'
+} from '@budget/ledger/households/invite.util'
 import type { CreatedInvite } from '@budget/domain/types/household-member.type'
 import { notifyError } from '#/lib/errors'
 import { Button } from '#/components/ui/button'

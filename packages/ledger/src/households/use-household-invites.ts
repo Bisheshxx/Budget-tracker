@@ -1,8 +1,8 @@
-import { useServices } from '@budget/ledger/services-context'
+import { useServices } from '../services-context'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { useProfile } from '@budget/ledger/profile/use-profile'
-import { writeActiveHouseholdId } from '@budget/ledger/households/active-household'
+import { queryKeys } from '../query-keys'
+import { useProfile } from '../profile/use-profile'
+import { writeActiveHouseholdId } from './active-household'
 
 /** Invite links for a Household that can still be used, and their mutations. */
 export function useHouseholdInvites(householdId: string) {

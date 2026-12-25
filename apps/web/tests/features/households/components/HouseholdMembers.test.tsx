@@ -21,7 +21,7 @@ const { useHouseholdMembers, remove, transferAdmin, leave, toast } = vi.hoisted(
 )
 
 vi.mock('sonner', () => ({ toast }))
-vi.mock('#/features/households/hooks/use-household-members', () => ({
+vi.mock('@budget/ledger/households/use-household-members', () => ({
   useHouseholdMembers,
   useMembershipMutations: () => ({
     remove: { mutateAsync: remove, isPending: false },

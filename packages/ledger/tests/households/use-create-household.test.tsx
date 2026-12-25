@@ -1,19 +1,20 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { createQueryHarness } from '../../../helpers/query-client.ts'
-import type { CreateHouseholdInput } from '@budget/ledger/households/household.schema'
+import { queryKeys } from '#/query-keys'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import { memoryPreferences } from '#/preferences.ts'
+import type { CreateHouseholdInput } from '#/households/household.schema'
 
 const { useProfile, create } = vi.hoisted(() => ({
   useProfile: vi.fn(),
   create: vi.fn(),
 }))
 
-vi.mock('@budget/ledger/profile/use-profile', () => ({ useProfile }))
+vi.mock('#/profile/use-profile', () => ({ useProfile }))
 
 const { useCreateHousehold } =
-  await import('#/features/households/hooks/use-create-household.ts')
+  await import('#/households/use-create-household.ts')
 
 const input: CreateHouseholdInput = {
   name: 'Flat',
@@ -22,19 +23,19 @@ const input: CreateHouseholdInput = {
   timeZone: 'Pacific/Auckland',
 }
 const listKey = queryKeys.households.list('profile-1')
-const storedActive = () =>
-  window.localStorage.getItem('budget:active-household:profile-1')
+let preferences = memoryPreferences()
+const storedActive = () => preferences.get('budget:active-household:profile-1')
 
 afterEach(() => {
   vi.clearAllMocks()
-  window.localStorage.clear()
+  preferences = memoryPreferences()
 })
 
 describe('useCreateHousehold', () => {
   it('creates the group, refreshes the list and switches to it', async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     create.mockResolvedValue('house-9')
-    const harness = createQueryHarness({ households: { create } })
+    const harness = createQueryHarness({ households: { create }, preferences })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useCreateHousehold(), {
@@ -50,7 +51,7 @@ describe('useCreateHousehold', () => {
   it("leaves other profiles' lists alone", async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     create.mockResolvedValue('house-9')
-    const harness = createQueryHarness({ households: { create } })
+    const harness = createQueryHarness({ households: { create }, preferences })
     const otherKey = queryKeys.households.list('profile-2')
     harness.seed(otherKey)
 
@@ -65,7 +66,7 @@ describe('useCreateHousehold', () => {
   it('does not switch or refresh when creation fails', async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     create.mockRejectedValue(new Error('Unknown time zone'))
-    const harness = createQueryHarness({ households: { create } })
+    const harness = createQueryHarness({ households: { create }, preferences })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useCreateHousehold(), {

@@ -1,4 +1,8 @@
 import { Money } from '#/shared/components/Money'
+import {
+  deltaPercentLabel,
+  deltaTone,
+} from '@budget/ledger/reports/report.util'
 import { cn } from '#/lib/utils'
 import type { Delta } from '@budget/domain/types/report.type'
 
@@ -19,23 +23,6 @@ export function DeltaDisplay({
   direction: 'spend' | 'earn'
   className?: string
 }) {
-  const { deltaCents, deltaPercent } = delta
-
-  // No change at all — keep it neutral and quiet.
-  const isFlat = deltaCents === 0
-  const isUp = deltaCents > 0
-  // For spending, up is the "bad" (expense) tone; for earning, up is income.
-  const tone = isFlat
-    ? 'neutral'
-    : (isUp ? direction === 'spend' : direction === 'earn')
-      ? 'expense'
-      : 'income'
-
-  const percentLabel =
-    deltaPercent === null
-      ? 'new'
-      : `${deltaPercent > 0 ? '+' : ''}${Math.round(deltaPercent * 100)}%`
-
   return (
     <span
       className={cn(
@@ -43,9 +30,14 @@ export function DeltaDisplay({
         className,
       )}
     >
-      <Money cents={deltaCents} currency={currency} tone={tone} signed />
+      <Money
+        cents={delta.deltaCents}
+        currency={currency}
+        tone={deltaTone(delta, direction)}
+        signed
+      />
       <span className="whitespace-nowrap text-xs text-muted-foreground">
-        ({percentLabel})
+        ({deltaPercentLabel(delta)})
       </span>
     </span>
   )

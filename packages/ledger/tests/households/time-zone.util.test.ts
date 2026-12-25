@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   isKnownTimeZone,
   listTimeZones,
@@ -37,5 +37,22 @@ describe('listTimeZones', () => {
 describe('timeZoneLabel', () => {
   it('shows underscores as spaces', () => {
     expect(timeZoneLabel('America/New_York')).toBe('America/New York')
+  })
+})
+
+describe('listTimeZones without Intl.supportedValuesOf (phones)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('offers common zones plus the ones it is given', () => {
+    vi.stubGlobal('Intl', {
+      DateTimeFormat: Intl.DateTimeFormat,
+      supportedValuesOf: undefined,
+    })
+
+    const zones = listTimeZones(['Pacific/Port_Moresby'])
+
+    expect(zones).toContain('Pacific/Port_Moresby')
+    expect(zones).toContain('Asia/Kathmandu')
+    expect(zones).toContain('UTC')
   })
 })

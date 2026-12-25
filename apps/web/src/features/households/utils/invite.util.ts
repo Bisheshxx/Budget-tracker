@@ -1,17 +1,4 @@
-// Invite links and the invite a signed-out visitor arrived with.
-
-/** The link a person opens to join: `<origin>/join/<token>`. */
-export function inviteUrl(origin: string, token: string): string {
-  return `${origin}/join/${encodeURIComponent(token)}`
-}
-
-/** A UTC moment as a short local date, e.g. "20 Nov". */
-export function formatMomentDate(iso: string, locale?: string): string {
-  return new Date(iso).toLocaleDateString(locale, {
-    day: 'numeric',
-    month: 'short',
-  })
-}
+// The invite a signed-out visitor arrived with.
 
 // Someone who opens an invite link signed out has to log in or sign up first,
 // which loses the URL. The token is parked here (this device only) and picked

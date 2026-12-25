@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { createQueryHarness } from '../../../helpers/query-client.ts'
+import { queryKeys } from '#/query-keys'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import { memoryPreferences } from '#/preferences.ts'
 
 const { useProfile, householdService } = vi.hoisted(() => ({
   useProfile: vi.fn(),
@@ -15,15 +16,15 @@ const { useProfile, householdService } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@budget/ledger/profile/use-profile', () => ({ useProfile }))
+vi.mock('#/profile/use-profile', () => ({ useProfile }))
 
 const { useAcceptInvite, useHouseholdInvites, useInvitePreview } =
-  await import('#/features/households/hooks/use-household-invites.ts')
+  await import('#/households/use-household-invites.ts')
 
 const invitesKey = queryKeys.households.invites('house-1')
 const listKey = queryKeys.households.list('profile-1')
-const storedActive = () =>
-  window.localStorage.getItem('budget:active-household:profile-1')
+let preferences = memoryPreferences()
+const storedActive = () => preferences.get('budget:active-household:profile-1')
 
 const pendingInvite = {
   id: 'invite-1',
@@ -33,11 +34,14 @@ const pendingInvite = {
 
 afterEach(() => {
   vi.clearAllMocks()
-  window.localStorage.clear()
+  preferences = memoryPreferences()
 })
 
 function renderInvites() {
-  const harness = createQueryHarness({ households: householdService })
+  const harness = createQueryHarness({
+    households: householdService,
+    preferences,
+  })
   const rendered = renderHook(() => useHouseholdInvites('house-1'), {
     wrapper: harness.wrapper,
   })
@@ -100,7 +104,10 @@ describe('useInvitePreview', () => {
       expiresAt: '2026-11-19T00:00:00.000Z',
     }
     householdService.previewInvite.mockResolvedValue(preview)
-    const harness = createQueryHarness({ households: householdService })
+    const harness = createQueryHarness({
+      households: householdService,
+      preferences,
+    })
 
     const { result } = renderHook(() => useInvitePreview('secret'), {
       wrapper: harness.wrapper,
@@ -112,7 +119,10 @@ describe('useInvitePreview', () => {
 
   it('reports a dead link without retrying', async () => {
     householdService.previewInvite.mockRejectedValue(new Error('expired'))
-    const harness = createQueryHarness({ households: householdService })
+    const harness = createQueryHarness({
+      households: householdService,
+      preferences,
+    })
 
     const { result } = renderHook(() => useInvitePreview('secret'), {
       wrapper: harness.wrapper,
@@ -127,7 +137,10 @@ describe('useAcceptInvite', () => {
   it('joins, refreshes the Household list and switches to the group', async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     householdService.acceptInvite.mockResolvedValue('house-9')
-    const harness = createQueryHarness({ households: householdService })
+    const harness = createQueryHarness({
+      households: householdService,
+      preferences,
+    })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useAcceptInvite(), {
@@ -143,7 +156,10 @@ describe('useAcceptInvite', () => {
   it('does not switch when joining fails', async () => {
     useProfile.mockReturnValue({ profile: { id: 'profile-1' } })
     householdService.acceptInvite.mockRejectedValue(new Error('expired'))
-    const harness = createQueryHarness({ households: householdService })
+    const harness = createQueryHarness({
+      households: householdService,
+      preferences,
+    })
     harness.seed(listKey)
 
     const { result } = renderHook(() => useAcceptInvite(), {

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import { queryKeys } from '@budget/ledger/query-keys'
-import { createQueryHarness } from '../../../helpers/query-client.ts'
-import { defaultPermissions } from '@budget/ledger/testing/household'
+import { queryKeys } from '#/query-keys'
+import { createQueryHarness } from '../helpers/query-client.ts'
+import { defaultPermissions } from '../helpers/household.ts'
 
 const { updateSettings } = vi.hoisted(() => ({ updateSettings: vi.fn() }))
 
 const { useUpdateHouseholdSettings } =
-  await import('#/features/households/hooks/use-update-household-settings.ts')
+  await import('#/households/use-update-household-settings.ts')
 
 const settings = {
   name: 'Flat',

@@ -15,7 +15,7 @@ const { useProfile, mutateAsync } = vi.hoisted(() => ({
 }))
 
 vi.mock('@budget/ledger/profile/use-profile', () => ({ useProfile }))
-vi.mock('#/features/households/hooks/use-create-household', () => ({
+vi.mock('@budget/ledger/households/use-create-household', () => ({
   useCreateHousehold: () => ({ mutateAsync }),
 }))
 // Pin the device zone so the default does not depend on the test machine.
