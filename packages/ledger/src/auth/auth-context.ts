@@ -32,10 +32,19 @@ interface AuthContextValue {
   /** Email a reset link (always succeeds, so accounts can't be probed). */
   requestPasswordReset: (email: string) => Promise<void>
   resetPassword: (input: PasswordReset) => Promise<void>
-  /** Kick off the Google OAuth redirect, returning to `oauthRedirectUrl`. */
-  signInWithGoogle: () => Promise<void>
-  /** Finish Google sign-in with the code from the redirect. */
-  exchangeOAuthCode: (code: string) => Promise<AuthSession>
+  /**
+   * Kick off the Google OAuth redirect, returning to `oauthRedirectUrl`. The
+   * mobile app passes a PKCE `codeChallenge` (ADR 0017).
+   */
+  signInWithGoogle: (options?: { codeChallenge?: string }) => Promise<void>
+  /**
+   * Finish Google sign-in with the code from the redirect, and the PKCE
+   * verifier when the sign-in started with a challenge.
+   */
+  exchangeOAuthCode: (
+    code: string,
+    codeVerifier?: string,
+  ) => Promise<AuthSession>
   signOut: () => Promise<void>
 }
 
@@ -92,12 +101,16 @@ export function AuthProvider({
       signIn: (c) => authService.signIn(c),
       requestPasswordReset: (email) => authService.requestPasswordReset(email),
       resetPassword: (input) => authService.resetPassword(input),
-      signInWithGoogle: () =>
+      signInWithGoogle: (options) =>
         authService.signInWithOAuth('google', {
           redirectTo: oauthRedirectUrl(),
           timeZone: deviceTimeZone(),
+          ...(options?.codeChallenge
+            ? { codeChallenge: options.codeChallenge }
+            : {}),
         }),
-      exchangeOAuthCode: (code) => authService.exchangeOAuthCode(code),
+      exchangeOAuthCode: (code, codeVerifier) =>
+        authService.exchangeOAuthCode(code, codeVerifier),
       signOut: () => authService.signOut(),
     }),
     [authService, oauthRedirectUrl, session, loading],

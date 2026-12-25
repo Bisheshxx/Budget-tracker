@@ -15,6 +15,7 @@ const service = {
   signUp: vi.fn(),
   signIn: vi.fn(),
   signInWithOAuth: vi.fn(),
+  exchangeOAuthCode: vi.fn(),
   signOut: vi.fn(),
 }
 const Services = withServices({ auth: service })
@@ -126,6 +127,26 @@ describe('AuthProvider', () => {
       redirectTo: `${window.location.origin}/auth/callback`,
       timeZone: deviceTimeZone(),
     })
+  })
+
+  it('carries a PKCE challenge and verifier through Google sign-in', async () => {
+    arrange(Promise.resolve(null))
+    service.signInWithOAuth.mockResolvedValue(undefined)
+    service.exchangeOAuthCode.mockResolvedValue(session)
+    const { result } = renderHook(() => useAuth(), { wrapper })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    await result.current.signInWithGoogle({ codeChallenge: 'challenge-1' })
+    await result.current.exchangeOAuthCode('code-1', 'verifier-1')
+
+    expect(service.signInWithOAuth).toHaveBeenCalledWith(
+      'google',
+      expect.objectContaining({ codeChallenge: 'challenge-1' }),
+    )
+    expect(service.exchangeOAuthCode).toHaveBeenCalledWith(
+      'code-1',
+      'verifier-1',
+    )
   })
 })
 

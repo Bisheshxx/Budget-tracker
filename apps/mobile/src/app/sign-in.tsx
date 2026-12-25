@@ -1,6 +1,7 @@
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '@/components/ui/text'
+import { GoogleButton } from '@/features/auth/components/GoogleButton'
 import { SignInForm } from '@/features/auth/components/SignInForm'
 
 export default function SignInScreen() {
@@ -20,7 +21,15 @@ export default function SignInScreen() {
             </Text>
             <Text variant="muted">Welcome back. Enter your details.</Text>
           </View>
-          <SignInForm />
+          <View className="gap-4">
+            <GoogleButton />
+            <View className="flex-row items-center gap-3">
+              <View className="h-px flex-1 bg-border" />
+              <Text variant="muted">or</Text>
+              <View className="h-px flex-1 bg-border" />
+            </View>
+            <SignInForm />
+          </View>
           <Text variant="muted" className="text-center">
             New here? Create your account on the web app, then sign in.
           </Text>

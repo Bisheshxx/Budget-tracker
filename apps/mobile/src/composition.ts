@@ -6,6 +6,7 @@ import Storage from 'expo-sqlite/kv-store'
 import * as WebBrowser from 'expo-web-browser'
 import type { IDataSource } from '@budget/api/IDataSource'
 import type { Services } from '@budget/ledger/services'
+import { createAuthSessionBridge } from '@/platform/auth-session'
 import { createMobilePlatform } from '@/platform/mobile-platform'
 import { createMobilePreferences } from '@/platform/mobile-preferences'
 
@@ -18,23 +19,26 @@ import { createMobilePreferences } from '@/platform/mobile-preferences'
 // LAN address (e.g. http://192.168.1.20:5222) in apps/mobile/.env.local.
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5222'
 
-const platform = createMobilePlatform({
-  secureStore: SecureStore,
-  openUrl: (url) => {
-    void WebBrowser.openBrowserAsync(url)
-  },
+// Where Google sends the user back to: budget://auth/callback in a build,
+// an exp://…/--/auth/callback link in Expo Go (list it in the API's
+// Auth:NativeRedirectUris). See docs/adr/0017.
+export const oauthRedirectUrl = () => Linking.createURL('auth/callback')
+
+// The only page the app opens through the Platform is Google sign-in: it
+// runs in an auth session, whose result useGoogleSignIn reads from here.
+export const authSession = createAuthSessionBridge(async (url) => {
+  const result = await WebBrowser.openAuthSessionAsync(url, oauthRedirectUrl())
+  return result.type === 'success' ? result.url : null
 })
 
 const dataSource: IDataSource = createApiDataSource({
   baseUrl: API_BASE_URL,
-  platform,
+  platform: createMobilePlatform({
+    secureStore: SecureStore,
+    openUrl: authSession.openUrl,
+  }),
 })
 
 export const services: Services = createServices(dataSource, {
   preferences: createMobilePreferences(Storage),
 })
-
-// Where Google sends the user back to: budget://auth/callback in a build,
-// an exp://…/--/auth/callback link in Expo Go (list it in the API's
-// Auth:NativeRedirectUris). See docs/adr/0017.
-export const oauthRedirectUrl = () => Linking.createURL('auth/callback')

@@ -50,7 +50,7 @@ Each step ends green (typecheck, lint, tests, fallow, `expo-doctor`,
     simulator on this Mac; check light/dark in Expo Go at step 8 (or sooner).
 - [x] **3. Platform + composition root**
   - `src/platform/mobile-platform.ts`: `createMobilePlatform({ secureStore,
-    openUrl })`: refresh token in `expo-secure-store` (null deletes);
+openUrl })`: refresh token in `expo-secure-store` (null deletes);
     `withLock` runs `fn`; no `onStorageChange`; `canSchedule: true`;
     `openUrl` → `WebBrowser.openBrowserAsync` (Google sign-in will use
     `openAuthSessionAsync` instead, step 4); `openEventStream` →
@@ -74,12 +74,33 @@ Each step ends green (typecheck, lint, tests, fallow, `expo-doctor`,
     native modules passed in as fakes (no `vi.mock`). jest-expo / RNTL not
     added.
   - Checks: 18/18 turbo tasks, prettier, fallow, `expo export` iOS + Android.
-- [ ] **4. Sign in (email)**
-  - `(auth)/sign-in` screen: react-hook-form + `credentialsSchema` from
-    `@budget/ledger/auth/auth.schema`, the same rules as the web form.
-  - Route guard: signed out → sign in; signed in without a profile → a
-    message to finish onboarding on the web for now.
-  - Sign out from a simple settings screen.
+- [x] **4. Sign in (email + Google)**
+  - Email: `src/app/sign-in.tsx` + `features/auth/components/SignInForm`
+    (react-hook-form + `credentialsSchema`; RHF and `@hookform/resolvers` are
+    now catalog deps of both apps). `src/components/FormField.tsx` is the
+    mobile twin of the web's `FormField` (Label, control, zod message).
+    Unconfirmed email → notice with "Send the link again".
+  - Guard: root `RootNavigator` uses `Stack.Protected` (signed in → `(app)`,
+    signed out → `sign-in`) and holds the splash screen until the session
+    resolves. `(app)/_layout.tsx` shows `FinishOnboarding` (do it on the web)
+    to a user without a display name.
+  - `(app)/index.tsx` placeholder home ("Hi, name" + Settings link);
+    `(app)/settings.tsx` shows the email and signs out.
+  - Google (ADR 0017): `useGoogleSignIn` makes a PKCE pair
+    (`features/auth/utils/pkce.util.ts`, tested against RFC 7636 appendix B),
+    calls `signInWithGoogle({ codeChallenge })`, reads the result URL from
+    `authSession` (`src/platform/auth-session.ts`: Platform.openUrl →
+    `WebBrowser.openAuthSessionAsync`, result handed to the waiting hook),
+    then `exchangeOAuthCode(code, verifier)`. `AuthProvider` now passes
+    both through. **Expo Go**: add the `exp://<LAN-IP>:8081/--/auth/callback`
+    link to the API's `Auth:NativeRedirectUris` in user-secrets.
+  - Not run on a device yet (no simulator here).
+- **Fixed: two Reacts.** `packages/ledger/node_modules` and
+  `apps/web/node_modules` still held React 19.2.7 from before the hoisted
+  linker (pnpm never cleared them), so expo-doctor found duplicates and web
+  tests ran on 19.2.7. All app/package `node_modules` were moved to the
+  session scratchpad and reinstalled; one React 19.3.0 now. If it recurs:
+  move those folders aside and `pnpm install < /dev/null`.
 - [ ] **5. Transaction list**
   - `useTransactionsInfinite` in a `FlatList`/`SectionList` with day headers
     (`group-by-day.util`), pull to refresh, load more at the end.
