@@ -6,19 +6,23 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { View } from 'react-native'
 import type { CredentialsInput } from '@budget/ledger/auth/auth.schema'
-import { FormField } from '@/components/FormField'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
+import { CheckEmailNotice } from '@/features/auth/components/CheckEmailNotice'
+import {
+  EmailField,
+  PasswordField,
+} from '@/features/auth/components/CredentialFields'
+import { errorMessage } from '@/lib/errors'
+import { FormError } from '@/shared/components/FormError'
 
 // Email sign-in, validated by the same credentialsSchema as the web form and
 // AuthService. Signing in changes the session, and the root navigator moves
 // to the app on its own.
 export function SignInForm() {
-  const { signIn, resendConfirmation } = useAuth()
+  const { signIn } = useAuth()
   // Set when the account exists but its email isn't confirmed yet.
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
-  const [resent, setResent] = useState(false)
   const form = useForm<CredentialsInput>({
     resolver: zodResolver(credentialsSchema),
     defaultValues: { email: '', password: '' },
@@ -27,7 +31,6 @@ export function SignInForm() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setUnconfirmedEmail(null)
-    setResent(false)
     try {
       await signIn(values)
     } catch (err) {
@@ -37,75 +40,17 @@ export function SignInForm() {
       }
       // DataError messages are the API's problem `detail`, written for users.
       form.setError('root', {
-        message:
-          err instanceof Error && err.message
-            ? err.message
-            : 'Could not sign in',
+        message: errorMessage(err, 'Could not sign in'),
       })
     }
   })
 
   return (
     <View className="gap-4">
-      {unconfirmedEmail ? (
-        <View className="gap-2 rounded-md border border-border bg-card p-3">
-          <Text className="text-sm">
-            Confirm your email first: we sent a link to {unconfirmedEmail}.
-          </Text>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={resent}
-            onPress={() => {
-              void resendConfirmation(unconfirmedEmail).then(() =>
-                setResent(true),
-              )
-            }}
-          >
-            <Text>{resent ? 'Sent' : 'Send the link again'}</Text>
-          </Button>
-        </View>
-      ) : null}
-
-      <FormField
-        control={form.control}
-        name="email"
-        label="Email"
-        render={(field, labelId) => (
-          <Input
-            aria-labelledby={labelId}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            placeholder="you@example.com"
-          />
-        )}
-      />
-      <FormField
-        control={form.control}
-        name="password"
-        label="Password"
-        render={(field, labelId) => (
-          <Input
-            aria-labelledby={labelId}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            secureTextEntry
-            autoComplete="current-password"
-            textContentType="password"
-            onSubmitEditing={() => void onSubmit()}
-          />
-        )}
-      />
-
-      {errors.root?.message ? (
-        <Text className="text-sm text-destructive">{errors.root.message}</Text>
-      ) : null}
+      {unconfirmedEmail ? <CheckEmailNotice email={unconfirmedEmail} /> : null}
+      <EmailField control={form.control} />
+      <PasswordField control={form.control} onSubmit={() => void onSubmit()} />
+      <FormError message={errors.root?.message} />
 
       <Button disabled={isSubmitting} onPress={() => void onSubmit()}>
         <Text>{isSubmitting ? 'Signing in…' : 'Sign in'}</Text>
