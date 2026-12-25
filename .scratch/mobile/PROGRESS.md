@@ -111,10 +111,7 @@ openUrl })`: refresh token in `expo-secure-store` (null deletes);
     only while `hasNextPage && !isFetchingNextPage`, "Loading more…" footer,
     end line once `nextCursor` is null. Pull to refresh →
     `invalidateTransactionViews` (refetches from the first page).
-  - **Search and the All / Spent / Income filters are not built:** the API's
-    list endpoint takes only `from`, `to`, `limit`, `cursor`. Filtering
-    client-side would break the paging, so it needs API query params first
-    (`type`, `q`), then a key change in `queryKeys.transactions.infinite`.
+  - Search and the All / Spent / Income filters came later, in step 9.
   - `shared/components/Money` (formatMoney + tones), `CategoryDot`
     (`categoryColor(hex, scheme)` in `lib/theme.ts`, a style since the token
     is only known at run time).
@@ -143,10 +140,21 @@ openUrl })`: refresh token in `expo-secure-store` (null deletes);
   - Not tried against the live API yet (it wasn't running and needs a
     confirmed account): check at step 8 that a web entry appears on the
     phone without a refresh.
+- [x] **9. The remaining screens**
+  - Tabs (Home, Activity, Reports, Goals, Settings) plus recurring,
+    categories, profile, groups/members/invites, sign-up, forgot password and
+    onboarding, one commit per feature.
+  - Search and type filter on Activity: server-side (`type`, `q` on the
+    API's list endpoint), in the key of `queryKeys.transactions.infinite`.
+    The API change is in `../Budget-tracker-api`'s working tree, uncommitted.
+  - Every screen and the main edit sheets were rendered once in Chrome from a throwaway
+    react-native-web copy with canned API data (light, some dark): no page
+    errors. That says nothing about native pickers, the keyboard, secure
+    storage, Google sign-in or realtime.
 - [ ] **8. Wrap-up**
   - Run on a real phone through Expo Go against the local API; record the
     pass here.
-  - Update `CLAUDE.md` (mobile commands and layout) and ADR 0016's status.
+  - `CLAUDE.md` and ADR 0016's status are updated.
 
 ## Decisions to make
 
@@ -168,8 +176,7 @@ openUrl })`: refresh token in `expo-secure-store` (null deletes);
   apps; every token is hex/rgba (no `oklch`), and categories draw through
   `category-*` tokens via `categoryColorToken`. Mobile main buttons use the
   inverse `foreground` / `background` pair.
-- **Onboarding on mobile.** Out of the first slice: a new account finishes
-  onboarding on the web. Add it after the slice if wanted.
+- **Onboarding on mobile — built** (step 9).
 - **Mobile tests.** The logic is already tested in the packages. For the app:
   `jest-expo` + React Native Testing Library for screens, or keep to plain
   unit tests of the platform adapters for now.

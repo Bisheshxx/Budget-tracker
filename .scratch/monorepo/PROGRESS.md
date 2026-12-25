@@ -168,6 +168,8 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       (`expo-sqlite/kv-store`), `src/composition.ts`.
 - [x] 6d. Sign in (email + Google/PKCE), Activity list, quick add, realtime.
       Details per step in `.scratch/mobile/PROGRESS.md`.
+- [x] 6f. Every remaining screen, and search/filters on Activity (step 9 of
+      `.scratch/mobile/PROGRESS.md`).
 - [ ] 6e. Run on a phone in Expo Go against the local API (not done: no
       simulator on this Mac).
 - Gotcha: a non-interactive `pnpm install` hung after the linker change
@@ -182,7 +184,8 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
 - [x] `mobile-release.yml`, `mobile-update.yml`, `apps/mobile/eas.json`,
       `expo-updates` with the `fingerprint` runtime version.
 - [x] Release guard: `apps/mobile/scripts/check-release-env.ts` stops a build or
-      update whose `EXPO_PUBLIC_API_URL` is missing or not `https`.
+      update whose `EXPO_PUBLIC_API_URL` or `EXPO_PUBLIC_WEB_URL` is missing or
+      not `https`.
 - [x] `fallow-duplicates.yml`: dropped `version: 11`, which conflicts with
       `packageManager` (`pnpm@11.10.0`) in `pnpm/action-setup`.
 - [ ] Push and see the workflows pass on GitHub.
