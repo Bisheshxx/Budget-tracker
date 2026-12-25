@@ -9,6 +9,8 @@ export interface Toast {
   text: string
   /** Offered as an "Undo" button. */
   undo?: () => void
+  /** It tells of a failure. */
+  isError?: boolean
 }
 
 let current: Toast | null = null
@@ -21,9 +23,17 @@ function set(toast: Toast | null) {
   listeners.forEach((listener) => listener())
 }
 
-export function showToast(text: string, undo?: () => void) {
-  set({ text, undo })
+function show(toast: Toast) {
+  set(toast)
   timer = setTimeout(() => set(null), TOAST_MS)
+}
+
+export function showToast(text: string, undo?: () => void) {
+  show({ text, undo })
+}
+
+export function showErrorToast(text: string) {
+  show({ text, isError: true })
 }
 
 export function hideToast() {

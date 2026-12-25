@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { AuthTitle } from '@/features/auth/components/AuthScreen'
-import { alertError } from '@/lib/dialogs'
+import { showError } from '@/lib/notify-error'
 import { showToast } from '@/lib/toast-store'
 import { Icon } from '@/shared/components/Icon'
 
@@ -30,7 +30,7 @@ export function InboxNotice({
       await resend()
       showToast(`Sent again to ${email}`)
     } catch (err) {
-      alertError(err, 'Could not send the email')
+      showError(err, 'Could not send the email')
     } finally {
       setSending(false)
     }

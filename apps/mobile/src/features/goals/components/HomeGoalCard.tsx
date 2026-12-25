@@ -5,11 +5,15 @@ import { Text } from '@/components/ui/text'
 import { GoalIcon } from '@/features/goals/components/GoalIcon'
 import { homeGoal } from '@/features/goals/utils/goal-screen.util'
 import { Icon } from '@/shared/components/Icon'
+import { SkeletonRows } from '@/shared/components/Skeleton'
 import { ProgressBar } from '@/shared/components/ProgressBar'
 
 /** The nearest goal on Home, or a nudge to set one. */
 export function HomeGoalCard({ onPress }: { onPress: () => void }) {
-  const { windows } = useCurrentGoals()
+  const { windows, loading } = useCurrentGoals()
+  if (loading) return <SkeletonRows count={1} />
+  // Never a nudge to set a goal when there may be one.
+  if (windows.length === 0) return null
   const { cadence, title, line, progress } = homeGoal(windows)
   return (
     <Card>

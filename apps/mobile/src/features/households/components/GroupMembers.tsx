@@ -15,7 +15,8 @@ import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
 import { MemberRow } from '@/features/households/components/MemberRow'
 import { confirmAction } from '@/lib/dialogs'
-import { FormError } from '@/shared/components/FormError'
+import { LoadError } from '@/shared/components/ErrorState'
+import { SkeletonRows } from '@/shared/components/Skeleton'
 import { Sheet, SheetHeader, useCloseSheet } from '@/shared/components/Sheet'
 
 type Ask = (action: MemberAction, done?: () => void) => void
@@ -61,22 +62,23 @@ export function GroupMembers({
 
   return (
     <>
-      {members.isError ? (
-        <FormError message="Could not load the members." />
+      {members.isLoading ? <SkeletonRows count={2} /> : null}
+      {members.isError && list.length === 0 ? <LoadError /> : null}
+      {list.length > 0 ? (
+        <Card className="px-4 py-1">
+          {list.map((member) => {
+            const isMe = member.profileId === profileId
+            return (
+              <MemberRow
+                key={member.profileId}
+                member={member}
+                isMe={isMe}
+                onPress={isAdmin && !isMe ? () => setOpen(member) : undefined}
+              />
+            )
+          })}
+        </Card>
       ) : null}
-      <Card className="px-4 py-1">
-        {list.map((member) => {
-          const isMe = member.profileId === profileId
-          return (
-            <MemberRow
-              key={member.profileId}
-              member={member}
-              isMe={isMe}
-              onPress={isAdmin && !isMe ? () => setOpen(member) : undefined}
-            />
-          )
-        })}
-      </Card>
       {/* Whether this deletes the group depends on the list, so wait for it. */}
       <Button
         variant="outline"

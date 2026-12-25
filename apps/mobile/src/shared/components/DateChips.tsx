@@ -20,7 +20,12 @@ export function DateChips({
   maximumDate?: string
   labelId?: string
 }) {
-  const picker = useDatePicker({ value, onChange, minimumDate, maximumDate })
+  const { picker, open } = useDatePicker({
+    value,
+    onChange,
+    minimumDate,
+    maximumDate,
+  })
   const isOther = !options.some((option) => option.value === value)
 
   return (
@@ -35,16 +40,13 @@ export function DateChips({
             key={option.value}
             label={option.label}
             selected={option.value === value}
-            onPress={() => {
-              picker.close()
-              onChange(option.value)
-            }}
+            onPress={() => onChange(option.value)}
           />
         ))}
         <Chip
           label={isOther ? shortDate(value) : 'Pick a date'}
           selected={isOther}
-          onPress={picker.toggle}
+          onPress={open}
           icon={() => (
             <Icon
               name="calendar"
@@ -55,7 +57,7 @@ export function DateChips({
           )}
         />
       </View>
-      {picker.calendar}
+      {picker}
     </View>
   )
 }

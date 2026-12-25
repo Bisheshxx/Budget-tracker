@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
 import { settingsOf } from '@/features/households/utils/group-form.util'
-import { alertError } from '@/lib/dialogs'
+import { showError } from '@/lib/notify-error'
 import { errorMessage } from '@/lib/errors'
 import { showToast } from '@/lib/toast-store'
 import { FormError } from '@/shared/components/FormError'
@@ -39,7 +39,7 @@ export function GroupSettings({ household }: { household: Household }) {
 
   const setPermission = (name: keyof HouseholdPermissions, value: boolean) => {
     save({ permissions: { ...settings.permissions, [name]: value } }).catch(
-      (err: unknown) => alertError(err, 'Could not save that'),
+      (err: unknown) => showError(err, 'Could not save that'),
     )
   }
 

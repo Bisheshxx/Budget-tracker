@@ -7,6 +7,7 @@ import {
   resolvePeriod,
   ymdToDate,
 } from '@budget/domain/lib/period'
+import { shortDate, shortPeriod } from '@/shared/utils/date-text.util'
 import { rangeToBounds } from '@budget/domain/utils/range.util'
 import type { PeriodRange } from '@budget/domain/lib/period'
 import type { ReportView, WeekSlice } from '@budget/domain/types/report.type'
@@ -104,6 +105,8 @@ function scaleTo(amounts: readonly number[]) {
 export interface ChartBar {
   key: string
   label: string
+  /** The days it covers, for when it is opened. */
+  days: string
   /** The bar that is this window's spending. */
   spentCents: number
   spentHeight: number
@@ -113,13 +116,17 @@ export interface ChartBar {
 }
 
 /** A pair of bars per week: what came in and what was spent. */
-export function weekBars(weeks: readonly WeekSlice[]): ChartBar[] {
+export function weekBars(
+  weeks: readonly WeekSlice[],
+  locale?: string,
+): ChartBar[] {
   const height = scaleTo(
     weeks.flatMap((week) => [week.incomeCents, week.expensesCents]),
   )
   return weeks.map((week, index) => ({
     key: week.weekStart,
     label: `Wk ${index + 1}`,
+    days: shortPeriod({ start: week.weekStart, end: week.weekEnd }, locale),
     spentCents: week.expensesCents,
     spentHeight: height(week.expensesCents),
     otherCents: week.incomeCents,
@@ -150,6 +157,7 @@ export function dayBars(
   return days.map(({ date, spent, other }) => ({
     key: date,
     label: weekday.format(ymdToDate(date)),
+    days: shortDate(date, locale),
     spentCents: spent,
     spentHeight: height(spent),
     otherCents: other,
@@ -183,6 +191,25 @@ export function donutSlices(
     start += share * circumference
     return slice
   })
+}
+
+/** Which slice a point is on, measured from the donut's centre; null for none. */
+export function sliceAt<TSlice extends { offset: number; share: number }>(
+  slices: readonly TSlice[],
+  point: { x: number; y: number },
+  ring: { circumference: number; inner: number; outer: number },
+): TSlice | null {
+  const distance = Math.hypot(point.x, point.y)
+  if (distance < ring.inner || distance > ring.outer) return null
+  // Clockwise from twelve o'clock, as the slices are drawn.
+  const turn = Math.atan2(point.x, -point.y) / (2 * Math.PI)
+  const along = (turn < 0 ? turn + 1 : turn) * ring.circumference
+  return (
+    slices.find(
+      ({ offset, share }) =>
+        along >= offset && along < offset + share * ring.circumference,
+    ) ?? null
+  )
 }
 
 /** "23%", or "<1%" for a sliver that would otherwise read as nothing. */

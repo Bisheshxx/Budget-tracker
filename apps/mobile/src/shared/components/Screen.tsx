@@ -15,13 +15,16 @@ export const SCREEN_TOP = 8
 // SectionList / FlatList instead.
 export function Screen({
   gap = SCREEN_GAP,
+  fab,
   children,
 }: {
   gap?: number
+  /** Its floating button, a Fab. */
+  fab?: ReactNode
   children: ReactNode
 }) {
   const refresh = usePullToRefresh()
-  const paddingBottom = useBottomSpace()
+  const paddingBottom = useBottomSpace({ fab: !!fab })
   const colors = useThemeColors()
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
@@ -40,6 +43,7 @@ export function Screen({
       >
         {children}
       </ScrollView>
+      {fab}
     </SafeAreaView>
   )
 }

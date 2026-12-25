@@ -3,10 +3,14 @@ import type { Category } from '@budget/domain/types/category.type'
 import type { PeriodReport } from '@budget/domain/types/report.type'
 import type { Transaction } from '@budget/domain/types/transaction.type'
 import {
+  activityParams,
+  activityWindow,
   allTime,
   emptyMessage,
   entryFacts,
   entryPermissions,
+  isFiltered,
+  parseActivityParams,
   restoreInput,
   rowDisplay,
   toDays,
@@ -170,24 +174,51 @@ describe('allTime', () => {
 })
 
 describe('emptyMessage', () => {
-  it('says loading, failed, or empty', () => {
-    expect(emptyMessage({ loading: true, isError: false })).toBe('Loading…')
-    expect(emptyMessage({ loading: false, isError: true })).toMatch(
-      /Couldn't load/,
-    )
-    expect(emptyMessage({ loading: false, isError: false })).toBe(
-      'Nothing here yet.',
-    )
+  it('blames the filter when there is one', () => {
+    expect(emptyMessage()).toBe('Nothing here yet.')
+    expect(emptyMessage(true)).toBe('Nothing matches.')
+  })
+})
+
+describe('what the list asks for', () => {
+  const category = {
+    categoryId: null,
+    days: { start: '2026-12-01', end: '2027-01-01' },
+  }
+
+  it('is everything, or one category over its days', () => {
+    expect(activityWindow(null, '2026-12-25')).toEqual(allTime('2026-12-25'))
+    expect(activityWindow(category, '2026-12-25')).toEqual({
+      from: '2026-12-01',
+      to: '2027-01-01',
+      categoryId: null,
+    })
   })
 
-  it('blames the filter when there is one', () => {
+  it('counts as filtered by a category, a type or a search', () => {
+    expect(isFiltered(null, {})).toBe(false)
+    expect(isFiltered(category, {})).toBe(true)
+    expect(isFiltered(null, { type: 'income' })).toBe(true)
+    expect(isFiltered(null, { search: 'rent' })).toBe(true)
+  })
+})
+
+describe('the address of one category', () => {
+  const days = { start: '2026-12-01', end: '2027-01-01' }
+
+  it('reads back as it was written', () => {
+    for (const categoryId of ['c1', null]) {
+      const params = activityParams(categoryId, days, 'h1')
+      expect(parseActivityParams(params, 'h1')).toEqual({ categoryId, days })
+    }
+  })
+
+  it('means nothing in another Household, or when incomplete', () => {
     expect(
-      emptyMessage({
-        loading: false,
-        isError: false,
-        filters: { search: 'rent' },
-      }),
-    ).toBe('Nothing matches.')
+      parseActivityParams(activityParams('c1', days, 'h1'), 'h2'),
+    ).toBeNull()
+    expect(parseActivityParams({ category: 'c1' }, 'h1')).toBeNull()
+    expect(parseActivityParams({}, 'h1')).toBeNull()
   })
 })
 

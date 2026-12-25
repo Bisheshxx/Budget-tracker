@@ -73,13 +73,14 @@ export function HouseholdCard({
           />
         )}
       </Card>
-      <HouseholdAction household={household} onOpen={setSheet} />
+      <InviteButton household={household} onOpen={setSheet} />
       <HouseholdSheet open={sheet} onClose={() => setSheet(null)} />
     </View>
   )
 }
 
-function HouseholdAction({
+/** Inviting to the group; creating one is the screen's floating button. */
+function InviteButton({
   household,
   onOpen,
 }: {
@@ -87,13 +88,6 @@ function HouseholdAction({
   onOpen: (view: HouseholdView) => void
 }) {
   const { households: householdService } = useServices()
-  if (household.isPersonal) {
-    return (
-      <Button variant="outline" onPress={() => onOpen('create')}>
-        <Text>Create a group</Text>
-      </Button>
-    )
-  }
   if (!householdService.canInvite(household)) return null
   return (
     <Button variant="outline" onPress={() => onOpen('invite')}>

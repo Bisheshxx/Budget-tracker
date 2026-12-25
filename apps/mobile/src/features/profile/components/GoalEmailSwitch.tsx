@@ -1,7 +1,7 @@
 import { useProfile } from '@budget/ledger/profile/use-profile'
 import { useServices } from '@budget/ledger/services-context'
 import { useState } from 'react'
-import { alertError } from '@/lib/dialogs'
+import { showError } from '@/lib/notify-error'
 import { SwitchRow } from '@/shared/components/SwitchRow'
 
 /** The opt-in Goals email (docs/adr/0015), saved as soon as it is flipped. */
@@ -16,7 +16,7 @@ export function GoalEmailSwitch() {
       await profileService.setGoalEmails(enabled)
       await refresh()
     } catch (err) {
-      alertError(err, 'Could not save that')
+      showError(err, 'Could not save that')
     } finally {
       setSaving(false)
     }

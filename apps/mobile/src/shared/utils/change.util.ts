@@ -34,7 +34,9 @@ export function spendingChange(
   const percent = Math.round(delta.deltaPercent * 100)
   const [up, down] = MARKS[style]
   return {
-    text: `${percent >= 0 ? up : down} ${Math.abs(percent)}%`,
+    // No arrow when it came out the same.
+    text:
+      percent === 0 ? '0%' : `${percent > 0 ? up : down} ${Math.abs(percent)}%`,
     tone: changeTone(percent),
     compared: true,
   }

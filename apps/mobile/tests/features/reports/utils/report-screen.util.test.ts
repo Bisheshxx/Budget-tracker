@@ -7,6 +7,7 @@ import {
   donutSlices,
   moveRange,
   reportWindow,
+  sliceAt,
   weekBars,
 } from '@/features/reports/utils/report-screen.util'
 
@@ -35,8 +36,8 @@ describe('custom range', () => {
 
 describe('weekBars', () => {
   const week = (incomeCents: number, expensesCents: number) => ({
-    weekStart: `w-${incomeCents}`,
-    weekEnd: '',
+    weekStart: '2026-12-01',
+    weekEnd: '2026-12-08',
     incomeCents,
     expensesCents,
   })
@@ -48,6 +49,10 @@ describe('weekBars', () => {
       // A sliver still shows.
       ['Wk 2', 0, 6],
     ])
+  })
+
+  it('says which days it covers', () => {
+    expect(weekBars([week(0, 0)], 'en-US')[0].days).toBe('Dec 1 – Dec 7')
   })
 
   it('draws nothing when nothing happened', () => {
@@ -166,5 +171,25 @@ describe('donutSlices', () => {
     expect(
       donutSlices([{ categoryId: 'a', amountCents: 0 }], 100)[0].share,
     ).toBe(0)
+  })
+})
+
+describe('sliceAt', () => {
+  const ring = { circumference: 100, inner: 40, outer: 70 }
+  const slices = [
+    { key: 'first', offset: 0, share: 0.25 },
+    { key: 'second', offset: 25, share: 0.75 },
+  ]
+  const at = (x: number, y: number) => sliceAt(slices, { x, y }, ring)?.key
+
+  it('goes clockwise from the top', () => {
+    expect(at(30, -40)).toBe('first')
+    expect(at(30, 40)).toBe('second')
+    expect(at(-30, -40)).toBe('second')
+  })
+
+  it('is nothing in the middle or outside the ring', () => {
+    expect(at(0, 10)).toBeUndefined()
+    expect(at(80, 0)).toBeUndefined()
   })
 })

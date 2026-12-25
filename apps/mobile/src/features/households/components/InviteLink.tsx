@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
 import { WEB_URL } from '@/composition'
-import { alertError } from '@/lib/dialogs'
+import { showError } from '@/lib/notify-error'
 import { showToast } from '@/lib/toast-store'
 import { Icon } from '@/shared/components/Icon'
 import { SheetHeader } from '@/shared/components/Sheet'
@@ -36,7 +36,7 @@ function GroupInvite({ household }: { household: Household }) {
     try {
       setCreated(await create.mutateAsync())
     } catch (err) {
-      alertError(err, 'Could not make an invite link')
+      showError(err, 'Could not make an invite link')
     }
   }
   const copy = async (text: string) => {
@@ -44,7 +44,7 @@ function GroupInvite({ household }: { household: Household }) {
       await Clipboard.setStringAsync(text)
       showToast('Invite link copied')
     } catch (err) {
-      alertError(err, 'Could not copy the link')
+      showError(err, 'Could not copy the link')
     }
   }
 

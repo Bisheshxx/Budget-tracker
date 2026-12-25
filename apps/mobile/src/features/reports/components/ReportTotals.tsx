@@ -7,29 +7,22 @@ import { cn } from '@/lib/utils'
 import { Money } from '@/shared/components/Money'
 import { CHANGE_CLASS, spendingChange } from '@/shared/utils/change.util'
 
-const NO_CHANGE = {
-  currentCents: 0,
-  previousCents: 0,
-  deltaCents: 0,
-  deltaPercent: null,
-}
-const NOTHING = { expenses: NO_CHANGE, income: NO_CHANGE, net: NO_CHANGE }
-
 /** The window's spending against the one before, then income and what's left. */
 export function ReportTotals({
   heading,
   currency,
-  comparison,
+  comparison: { expenses, income, net },
+  hasTrend,
   children,
 }: {
   heading: string
   currency: string
-  /** Null while it loads. */
-  comparison: PeriodComparison | null
+  comparison: PeriodComparison
+  /** There is enough history for the change to mean something. */
+  hasTrend: boolean
   /** The line under the total: which days it covers. */
   children: ReactNode
 }) {
-  const { expenses, income, net } = comparison ?? NOTHING
   const change = spendingChange(expenses, 'total')
   return (
     <>
@@ -39,12 +32,9 @@ export function ReportTotals({
           <Money
             cents={expenses.currentCents}
             currency={currency}
-            className={cn(
-              'font-extrabold text-[40px] leading-[44px] tracking-[-1.2px]',
-              !comparison && 'opacity-40',
-            )}
+            className="font-extrabold text-[40px] leading-[44px] tracking-[-1.2px]"
           />
-          {comparison ? (
+          {hasTrend ? (
             <Text className={cn('font-extrabold', CHANGE_CLASS[change.tone])}>
               {change.text}
             </Text>

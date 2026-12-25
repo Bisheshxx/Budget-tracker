@@ -2,6 +2,7 @@
 // prototype. Category icons are separate: see CategoryIcon.
 export const ICON_PATHS = {
   plus: 'M12 5v14M5 12h14',
+  alert: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 7.5v5M12 16.2h.01',
   close: 'M18 6 6 18M6 6l12 12',
   check: 'M20 6 9 17l-5-5',
   'chevron-down': 'm6 9 6 6 6-6',

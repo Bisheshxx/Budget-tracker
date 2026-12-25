@@ -134,7 +134,10 @@ describe('spendingChange', () => {
       text: '↘\uFE0E 50%',
       tone: 'income',
     })
-    expect(spendingChange(delta(1, 0)).tone).toBe('muted-foreground')
+    expect(spendingChange(delta(1, 0.004))).toMatchObject({
+      text: '0%',
+      tone: 'muted-foreground',
+    })
   })
 
   it('has nothing to compare with the first time', () => {

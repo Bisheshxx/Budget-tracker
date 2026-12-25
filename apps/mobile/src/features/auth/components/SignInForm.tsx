@@ -40,7 +40,6 @@ export function SignInForm({
         onUnconfirmed(values.email)
         return
       }
-      // DataError messages are the API's problem `detail`, written for users.
       form.setError('root', {
         message: errorMessage(err, 'Could not sign in'),
       })

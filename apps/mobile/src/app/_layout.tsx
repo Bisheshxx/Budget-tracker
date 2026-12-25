@@ -13,10 +13,12 @@ import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useColorScheme } from 'nativewind'
 import { useEffect } from 'react'
+import type { ErrorBoundaryProps } from 'expo-router'
 import { oauthRedirectUrl, services } from '@/composition'
 import { applyStoredAppearance } from '@/lib/appearance'
 import { queryClient } from '@/lib/query-client'
 import { themeColors } from '@/lib/theme'
+import { ErrorScreen } from '@/shared/components/ErrorState'
 import { ToastHost } from '@/shared/components/ToastHost'
 
 // Keep the splash screen up until the stored session has been resolved, so a
@@ -34,6 +36,11 @@ const FONTS = {
 
 // Before the first render, so the app never flashes the other scheme.
 applyStoredAppearance(services.preferences)
+
+/** A screen that crashed while drawing; Expo Router shows this instead. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return <ErrorScreen onRetry={() => void retry()} />
+}
 
 export default function RootLayout() {
   return (

@@ -7,6 +7,8 @@ import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
 import { templateLine } from '@/features/recurring/utils/recurring-screen.util'
 import { CategoryAvatar } from '@/shared/components/CategoryIcon'
+import { LoadError } from '@/shared/components/ErrorState'
+import { SkeletonRows } from '@/shared/components/Skeleton'
 import { ListRow } from '@/shared/components/ListRow'
 import { Money } from '@/shared/components/Money'
 import { SectionTitle } from '@/shared/components/SectionTitle'
@@ -20,10 +22,14 @@ export function RecurringList({ onOpen }: { onOpen: Open }) {
   const active = recurringTransactions.filter((r) => r.active)
   const stopped = recurringTransactions.filter((r) => !r.active)
 
+  if (loading) return <SkeletonRows count={4} />
   if (recurringTransactions.length === 0) {
+    if (isError) return <LoadError />
     return (
       <Card className="p-[18px]">
-        <Text variant="muted">{emptyText(loading, isError)}</Text>
+        <Text variant="muted">
+          Nothing repeats yet. Add rent, a membership or your salary.
+        </Text>
       </Card>
     )
   }
@@ -40,13 +46,6 @@ export function RecurringList({ onOpen }: { onOpen: Open }) {
       ) : null}
     </>
   )
-}
-
-function emptyText(loading: boolean, isError: boolean) {
-  if (loading) return 'Loading…'
-  return isError
-    ? "Couldn't load your recurring transactions. Pull to try again."
-    : 'Nothing repeats yet. Add rent, a membership or your salary.'
 }
 
 function Templates({

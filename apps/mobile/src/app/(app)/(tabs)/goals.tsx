@@ -9,7 +9,9 @@ import { GoalSheet } from '@/features/goals/components/GoalSheet'
 import { GoalSummary } from '@/features/goals/components/GoalSummary'
 import { NewGoalSheet } from '@/features/goals/components/NewGoalSheet'
 import { PastGoals } from '@/features/goals/components/PastGoals'
-import { FormError } from '@/shared/components/FormError'
+import { LoadError } from '@/shared/components/ErrorState'
+import { Fab } from '@/shared/components/Fab'
+import { Bone, RowBones, Skeleton } from '@/shared/components/Skeleton'
 import { Icon } from '@/shared/components/Icon'
 import { IconCircle } from '@/shared/components/IconCircle'
 import { Screen } from '@/shared/components/Screen'
@@ -25,28 +27,25 @@ export default function GoalsScreen() {
   const goals = windows.flatMap((window) => window.goal ?? [])
 
   return (
-    <Screen>
-      <ScreenHeader title="Goals">
-        <Button
-          variant="pill"
-          disabled={windows.length === 0}
-          onPress={() => setCreating(true)}
-        >
-          <Icon name="plus" size={18} />
-          <Text>New goal</Text>
-        </Button>
-      </ScreenHeader>
+    <Screen
+      fab={
+        windows.length > 0 ? (
+          <Fab label="New goal" onPress={() => setCreating(true)} />
+        ) : null
+      }
+    >
+      <ScreenHeader title="Goals" />
       <Text variant="muted" className="-mt-1.5">
         Goals are yours and always measure your Personal household, whichever
         group you're viewing.
       </Text>
-      {isError ? (
-        <FormError message="Your goals couldn't be loaded. Pull to try again." />
-      ) : null}
-      {goals.length > 0 ? <GoalSummary windows={windows} /> : null}
-      {goals.length === 0 && !loading && !isError ? (
+      {windows.length === 0 ? (
+        <GoalsPending loading={loading} isError={isError} />
+      ) : goals.length === 0 ? (
         <NoGoals onCreate={() => setCreating(true)} />
-      ) : null}
+      ) : (
+        <GoalSummary windows={windows} />
+      )}
       {goals.map((goal) => (
         <GoalCard key={goal.id} goal={goal} onOpen={() => setOpen(goal)} />
       ))}
@@ -59,6 +58,25 @@ export default function GoalsScreen() {
         onClose={() => setCreating(false)}
       />
     </Screen>
+  )
+}
+
+/** In place of the goals until they arrive. */
+function GoalsPending({
+  loading,
+  isError,
+}: {
+  loading: boolean
+  isError: boolean
+}) {
+  if (isError) return <LoadError />
+  if (!loading) return null
+  return (
+    <Skeleton gap={18}>
+      <Bone className="h-[132px] rounded-[22px]" />
+      <RowBones count={1} />
+      <RowBones count={1} />
+    </Skeleton>
   )
 }
 

@@ -7,7 +7,7 @@ import { HouseholdSheet } from '@/features/households/components/HouseholdSheet'
 import { Icon } from '@/shared/components/Icon'
 
 /** Which ledger the screen shows; pressing it offers the others. */
-export function HouseholdPill({ dot = true }: { dot?: boolean }) {
+export function HouseholdPill() {
   const { active } = useHouseholds()
   const [open, setOpen] = useState(false)
   if (!active) return null
@@ -19,7 +19,7 @@ export function HouseholdPill({ dot = true }: { dot?: boolean }) {
         aria-label={`Switch household, current: ${active.name}`}
         onPress={() => setOpen(true)}
       >
-        {dot ? <View className="h-2 w-2 rounded-full bg-primary" /> : null}
+        <View className="h-2 w-2 rounded-full bg-primary" />
         <Text className="shrink" numberOfLines={1}>
           {active.name}
         </Text>

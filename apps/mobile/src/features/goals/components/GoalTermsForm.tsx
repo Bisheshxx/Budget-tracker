@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
 import { goalPreview } from '@/features/goals/utils/goal-screen.util'
+import { isUnexpected } from '@/lib/errors'
 import { FormError } from '@/shared/components/FormError'
 import { AmountField, TextField } from '@/shared/components/TextField'
 
@@ -68,7 +69,11 @@ export function GoalTermsForm({
     try {
       await onSave(values)
     } catch (err) {
-      form.setError('root', { message: goalErrorMessage(err) })
+      form.setError('root', {
+        message: isUnexpected(err)
+          ? 'Could not save your goal'
+          : goalErrorMessage(err),
+      })
     }
   }
   const saveIfItFits = async (values: GoalTermsInput) => {

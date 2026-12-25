@@ -112,6 +112,10 @@ const light = {
   segment: '#e8e8ed',
   'segment-active': '#ffffff',
 
+  // The mobile app's cards shade gently from top to bottom.
+  'card-from': '#ffffff',
+  'card-to': '#f8f8fb',
+
   // What dims the screen behind a sheet.
   scrim: 'rgba(17, 17, 20, 0.35)',
 
@@ -234,6 +238,8 @@ const dark: Record<TokenName, string> = {
   'ink-foreground': '#111114',
   segment: '#1b1b1f',
   'segment-active': '#2c2c33',
+  'card-from': '#212127',
+  'card-to': '#131316',
   scrim: 'rgba(0, 0, 0, 0.6)',
   'card-shadow-near': 'rgba(0, 0, 0, 0.3)',
   'card-shadow-far': 'rgba(0, 0, 0, 0)',

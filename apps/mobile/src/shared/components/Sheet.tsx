@@ -111,7 +111,7 @@ function OpenSheet({
             <SheetBody onPullDown={close}>{children}</SheetBody>
           </Animated.View>
         </KeyboardAvoidingView>
-        <ToastHost />
+        <ToastHost overSheet />
       </CloseContext.Provider>
     </Modal>
   )

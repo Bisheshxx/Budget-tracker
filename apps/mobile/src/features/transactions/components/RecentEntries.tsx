@@ -11,6 +11,8 @@ import {
   allTime,
   emptyMessage,
 } from '@/features/transactions/utils/activity.util'
+import { LoadError } from '@/shared/components/ErrorState'
+import { SkeletonRows } from '@/shared/components/Skeleton'
 import { SectionTitle } from '@/shared/components/SectionTitle'
 
 const RECENT_COUNT = 3
@@ -29,9 +31,13 @@ export function RecentEntries({ onSeeAll }: { onSeeAll: () => void }) {
       <SectionTitle title="Recent" action="See all" onAction={onSeeAll} />
       {recent.length > 0 ? (
         <EntryRows transactions={recent} onOpen={setOpen} />
+      ) : loading ? (
+        <SkeletonRows />
+      ) : isError ? (
+        <LoadError />
       ) : (
         <Card className="p-[18px]">
-          <Text variant="muted">{emptyMessage({ loading, isError })}</Text>
+          <Text variant="muted">{emptyMessage()}</Text>
         </Card>
       )}
       <TransactionSheet transaction={open} onClose={() => setOpen(null)} />

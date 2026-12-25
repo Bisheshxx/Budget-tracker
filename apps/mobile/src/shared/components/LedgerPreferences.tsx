@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { CurrencyCode } from '@/shared/constants/currency.constant'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
-import { alertError } from '@/lib/dialogs'
+import { showError } from '@/lib/notify-error'
 import { showToast } from '@/lib/toast-store'
 import { CurrencyList } from '@/shared/components/CurrencyList'
 import { DayGrid } from '@/shared/components/DayGrid'
@@ -95,7 +95,7 @@ function usePick<T>(saved: T, save: (value: T) => Promise<void>) {
       return true
     } catch (err) {
       setPicked(null)
-      alertError(err, 'Could not save that')
+      showError(err, 'Could not save that')
       return false
     }
   }
@@ -135,7 +135,7 @@ function PeriodSheet({ settings, onSave }: LedgerPreferencesProps) {
       showToast(`Period now starts on the ${ordinal(day)}`)
       close()
     } catch (err) {
-      alertError(err, 'Could not save that')
+      showError(err, 'Could not save that')
     } finally {
       setSaving(false)
     }

@@ -4,12 +4,14 @@ import {
   useInvitePreview,
 } from '@budget/ledger/households/use-household-invites'
 import { useState } from 'react'
-import { ActivityIndicator } from 'react-native'
+import type { InvitePreview as InviteDetails } from '@budget/domain/types/household-member.type'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
-import { errorMessage } from '@/lib/errors'
+import { LoadError } from '@/shared/components/ErrorState'
+import { Bone, Skeleton } from '@/shared/components/Skeleton'
+import { errorMessage, isUnexpected } from '@/lib/errors'
 import { showToast } from '@/lib/toast-store'
 import { FormError } from '@/shared/components/FormError'
 import { SheetHeader, useCloseSheet } from '@/shared/components/Sheet'
@@ -43,17 +45,31 @@ export function JoinGroup() {
 
 function InvitePreview({ token }: { token: string }) {
   const preview = useInvitePreview(token)
-  const accept = useAcceptInvite()
-  const close = useCloseSheet()
-
-  if (preview.isLoading) return <ActivityIndicator />
+  if (preview.isLoading) {
+    return (
+      <Skeleton>
+        <Bone className="h-24 rounded-[22px]" />
+        <Bone className="h-[52px] rounded-full" />
+      </Skeleton>
+    )
+  }
+  if (preview.isError && isUnexpected(preview.error)) return <LoadError />
   if (!preview.data) {
     return (
       <FormError message="This invite can't be used. It may have expired, been revoked, or already been used. Ask for a new link." />
     )
   }
 
-  const { householdName, invitedBy } = preview.data
+  return <Invite token={token} {...preview.data} />
+}
+
+function Invite({
+  token,
+  householdName,
+  invitedBy,
+}: InviteDetails & { token: string }) {
+  const accept = useAcceptInvite()
+  const close = useCloseSheet()
   const join = async () => {
     try {
       await accept.mutateAsync(token)

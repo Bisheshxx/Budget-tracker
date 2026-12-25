@@ -3,6 +3,7 @@ import {
   groupByDay,
 } from '@budget/ledger/transactions/group-by-day.util'
 import { addDays } from '@budget/domain/lib/period'
+import type { PeriodRange } from '@budget/domain/lib/period'
 import type { Category } from '@budget/domain/types/category.type'
 import type {
   CategoryDelta,
@@ -158,14 +159,74 @@ export function toFilters(
   }
 }
 
+/** The address of Activity on one category; see activityParams. */
+export type ActivityParams = {
+  category?: string
+  from?: string
+  to?: string
+  household?: string
+}
+
+export const NO_ACTIVITY_PARAMS = {
+  category: undefined,
+  from: undefined,
+  to: undefined,
+  household: undefined,
+} satisfies ActivityParams
+
+/** Stands for "without a category" in the address. */
+const NO_CATEGORY = 'none'
+
+export interface CategoryFilter {
+  /** Null for entries without one. */
+  categoryId: string | null
+  days: PeriodRange
+}
+
+/** One category's spending over some days, as the address of Activity. */
+export function activityParams(
+  categoryId: string | null,
+  days: PeriodRange,
+  householdId: string,
+) {
+  return {
+    category: categoryId ?? NO_CATEGORY,
+    from: days.start,
+    to: days.end,
+    // Categories belong to a Household: switching to another drops the filter.
+    household: householdId,
+  } satisfies ActivityParams
+}
+
+export function parseActivityParams(
+  { category, from, to, household }: ActivityParams,
+  householdId: string,
+): CategoryFilter | null {
+  if (!category || !from || !to || household !== householdId) return null
+  return {
+    categoryId: category === NO_CATEGORY ? null : category,
+    days: { start: from, end: to },
+  }
+}
+
+/** Which entries the list asks for: all of them, or one category's days. */
+export function activityWindow(category: CategoryFilter | null, today: string) {
+  if (!category) return allTime(today)
+  return {
+    from: category.days.start,
+    to: category.days.end,
+    categoryId: category.categoryId,
+  }
+}
+
+export function isFiltered(
+  category: CategoryFilter | null,
+  { type, search }: TransactionFilters,
+) {
+  return Boolean(category || type || search)
+}
+
 /** The line shown when the list is empty. */
-export function emptyMessage(state: {
-  loading: boolean
-  isError: boolean
-  filters?: TransactionFilters
-}) {
-  if (state.loading) return 'Loading…'
-  if (state.isError) return "Couldn't load your activity. Pull to try again."
-  if (state.filters?.search || state.filters?.type) return 'Nothing matches.'
-  return 'Nothing here yet.'
+export function emptyMessage(filtered = false) {
+  return filtered ? 'Nothing matches.' : 'Nothing here yet.'
 }

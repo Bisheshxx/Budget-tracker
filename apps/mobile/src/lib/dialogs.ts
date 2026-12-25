@@ -1,14 +1,9 @@
 import { Alert } from 'react-native'
-import { errorMessage } from '@/lib/errors'
+import { showError } from '@/lib/notify-error'
 
 // The phone's own dialogs, for the short questions the web asks in a Dialog.
 
-/** Tell the user something failed. */
-export function alertError(err: unknown, fallback: string) {
-  Alert.alert('Something went wrong', errorMessage(err, fallback))
-}
-
-/** Ask before `run`; a failure is shown in a second dialog. */
+/** Ask before `run`; a failure is shown as a notification. */
 export function confirmAction({
   title,
   description,
@@ -31,7 +26,7 @@ export function confirmAction({
       text: confirm,
       style: destructive ? 'destructive' : 'default',
       onPress: () => {
-        run().catch((err: unknown) => alertError(err, failure))
+        run().catch((err: unknown) => showError(err, failure))
       },
     },
   ])

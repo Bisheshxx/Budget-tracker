@@ -1,13 +1,14 @@
 import { previousRange } from '@budget/domain/lib/period'
 import { useDailySpending } from '@budget/ledger/reports/use-daily-spending'
-import { View } from 'react-native'
+import { useState } from 'react'
+import { Pressable, View } from 'react-native'
 import type { PeriodRange } from '@budget/domain/lib/period'
 import type { WeekSlice } from '@budget/domain/types/report.type'
 import type { ChartBar } from '@/features/reports/utils/report-screen.util'
 import { Text } from '@/components/ui/text'
 import { dayBars, weekBars } from '@/features/reports/utils/report-screen.util'
 import { cn } from '@/lib/utils'
-import { FormError } from '@/shared/components/FormError'
+import { Bone, Skeleton } from '@/shared/components/Skeleton'
 import { money } from '@/shared/utils/money-text.util'
 
 /** Income and spending side by side for each week of the window. */
@@ -38,19 +39,29 @@ export function DailyChart({
 }) {
   const current = useDailySpending(week)
   const previous = useDailySpending(previousRange(week))
+  if (current.isError || previous.isError) {
+    return (
+      <Text variant="muted" className="py-12 text-center">
+        This chart isn't available right now.
+      </Text>
+    )
+  }
+  if (!current.days || !previous.days) {
+    return (
+      <Skeleton>
+        <Bone className="h-[62px] rounded-2xl" />
+        <Bone className="h-[188px] rounded-2xl" />
+      </Skeleton>
+    )
+  }
   return (
-    <>
-      <Bars
-        overlap
-        bars={dayBars(week, current.days, previous.days)}
-        currency={currency}
-        spentLabel="This week"
-        other={{ label: 'Last week', className: 'bg-track' }}
-      />
-      {current.isError || previous.isError ? (
-        <FormError message="Couldn't load every day. Pull to try again." />
-      ) : null}
-    </>
+    <Bars
+      overlap
+      bars={dayBars(week, current.days, previous.days)}
+      currency={currency}
+      spentLabel="This week"
+      other={{ label: 'Last week', className: 'bg-chart-2' }}
+    />
   )
 }
 
@@ -68,62 +79,113 @@ function Bars({
   /** Draw the two on top of each other rather than side by side. */
   overlap?: boolean
 }) {
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  // A bar from another window is simply not found, so nothing is open.
+  const open = bars.find((bar) => bar.key === openKey)
+  const shape = overlap
+    ? 'w-7 rounded-b rounded-t-[10px]'
+    : 'w-3 rounded-b-[2px] rounded-t-[6px]'
+
   return (
     <View className="gap-3">
-      <View className="flex-row gap-4">
-        <Legend label={spentLabel} className="bg-chart-1" />
-        <Legend {...other} />
-      </View>
-      <View className="h-[160px] flex-row items-end gap-2 border-b border-border">
+      <BarAmounts
+        bar={open}
+        currency={currency}
+        spentLabel={spentLabel}
+        other={other}
+      />
+      <View className="flex-row gap-1">
         {bars.map((bar) => (
-          <View
+          <Pressable
             key={bar.key}
-            className="h-full flex-1 flex-row items-end justify-center gap-1"
-            accessible
+            role="button"
             aria-label={`${bar.label}: ${spentLabel} ${money(bar.spentCents, currency)}, ${other.label} ${money(bar.otherCents, currency)}`}
+            aria-expanded={bar === open}
+            className={cn('flex-1', open && bar !== open && 'opacity-40')}
+            onPress={() => setOpenKey(bar === open ? null : bar.key)}
           >
-            <View
+            <View className="h-[160px] flex-row items-end justify-center gap-1 border-b border-border">
+              <View
+                className={cn(
+                  shape,
+                  other.className,
+                  overlap && 'absolute bottom-0',
+                )}
+                style={{ height: bar.otherHeight }}
+              />
+              <View
+                className={cn(shape, 'bg-chart-1')}
+                style={{ height: bar.spentHeight }}
+              />
+            </View>
+            <Text
               className={cn(
-                overlap
-                  ? 'absolute bottom-0 w-7 rounded-b rounded-t-[10px]'
-                  : 'w-3 rounded-b-[2px] rounded-t-[6px]',
-                other.className,
+                'pt-3 text-center font-bold text-[12px] text-muted-foreground',
+                bar === open && 'text-foreground',
               )}
-              style={{ height: bar.otherHeight }}
-            />
-            <View
-              className={cn(
-                'bg-chart-1',
-                overlap
-                  ? 'w-7 rounded-b rounded-t-[10px]'
-                  : 'w-3 rounded-b-[2px] rounded-t-[6px]',
-              )}
-              style={{ height: bar.spentHeight }}
-            />
-          </View>
-        ))}
-      </View>
-      <View className="flex-row gap-2" aria-hidden>
-        {bars.map((bar) => (
-          <Text
-            key={bar.key}
-            className="flex-1 text-center font-bold text-[12px] text-muted-foreground"
-            numberOfLines={1}
-          >
-            {bar.label}
-          </Text>
+              numberOfLines={1}
+            >
+              {bar.label}
+            </Text>
+          </Pressable>
         ))}
       </View>
     </View>
   )
 }
 
-function Legend({ label, className }: { label: string; className: string }) {
+/** The legend, which gives the open bar's days and amounts. */
+function BarAmounts({
+  bar,
+  currency,
+  spentLabel,
+  other,
+}: {
+  bar: ChartBar | undefined
+  currency: string
+  spentLabel: string
+  other: { label: string; className: string }
+}) {
   return (
-    <View className="flex-row items-center gap-1.5">
-      <View className={cn('h-2 w-2 rounded-full', className)} />
-      <Text className="font-bold text-[12px] text-muted-foreground">
-        {label}
+    <View
+      className="gap-1.5 rounded-2xl bg-muted px-3.5 py-2.5"
+      aria-live="polite"
+    >
+      <Text variant="caption">
+        {bar ? `${bar.label} · ${bar.days}` : 'Tap a bar to see its amounts'}
+      </Text>
+      <View className="flex-row gap-3">
+        <Legend
+          label={spentLabel}
+          className="bg-chart-1"
+          amount={bar && money(bar.spentCents, currency)}
+        />
+        <Legend {...other} amount={bar && money(bar.otherCents, currency)} />
+      </View>
+    </View>
+  )
+}
+
+function Legend({
+  label,
+  className,
+  amount,
+}: {
+  label: string
+  className: string
+  amount: string | undefined
+}) {
+  return (
+    <View className="flex-1 gap-0.5">
+      <View className="flex-row items-center gap-1.5">
+        <View className={cn('h-2 w-2 rounded-full', className)} />
+        <Text className="font-bold text-[12px] text-muted-foreground">
+          {label}
+        </Text>
+      </View>
+      {/* Kept while no bar is open, so the chart below never moves. */}
+      <Text className="font-bold text-[14px] tabular-nums" numberOfLines={1}>
+        {amount ?? '–'}
       </Text>
     </View>
   )

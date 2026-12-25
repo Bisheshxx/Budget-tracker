@@ -213,3 +213,19 @@ included, instead of looking like the web.
   `@tailwindcss/typography`, `@tanstack/router-plugin` (comes with Start),
   `@vitest/coverage-v8`, its own `prettier` (the root has it).
 - Seen in the iOS simulator in both modes. Not yet on a phone or on Android.
+
+## Feedback round (2026-12-25)
+
+- Creating anything failed with "Property 'crypto' doesn't exist": Hermes has no
+  global `crypto`. Request ids now come from `Platform.randomUUID` (`expo-crypto`).
+- Dates: iOS's own wheels with Cancel and Confirm (`DateWheel`).
+- Reports: no trend until there is history to compare with (`useHasTrend`); bars
+  and donut slices open their amounts; a breakdown row opens Activity on that
+  category and those days (the API's `categoryId` / `uncategorized` filters).
+- One floating button per page (`Fab`), loading bones, `LoadError` /
+  `ErrorScreen`, and error toasts in plain words.
+- Card surfaces have a slight gradient (`card-from` / `card-to`). The prototype's
+  own file only has shadows, so its strength is a guess.
+- Checked in a browser copy of the app (react-native-web, not kept) and, for the
+  wheels, gradient, toast and creating a group, in the iOS simulator. Pressing a
+  donut slice, dragging the wheels, and Android are not checked natively.

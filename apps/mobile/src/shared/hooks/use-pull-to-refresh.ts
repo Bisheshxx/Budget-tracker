@@ -11,7 +11,14 @@ export function usePullToRefresh() {
     setRefreshing(true)
     void queryClient
       .refetchQueries({ type: 'active' })
-      .then(() => showToast('Up to date · synced just now'))
+      .then(() => {
+        // A failed one has already said so (lib/query-client).
+        const failed = queryClient
+          .getQueryCache()
+          .findAll({ type: 'active' })
+          .some((query) => query.state.status === 'error')
+        if (!failed) showToast('Up to date · synced just now')
+      })
       .finally(() => setRefreshing(false))
   }
 

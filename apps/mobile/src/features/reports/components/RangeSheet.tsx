@@ -73,36 +73,26 @@ function DateEnds({ range, today, onChange }: RangeProps) {
     maximumDate: today,
   })
   const ends = [
-    { label: `From ${shortDate(range.from)}`, picker: from, other: to },
-    { label: `To ${shortDate(range.to)}`, picker: to, other: from },
+    { label: `From ${shortDate(range.from)}`, open: from.open },
+    { label: `To ${shortDate(range.to)}`, open: to.open },
   ]
 
   return (
     <View className="gap-1.5">
       <Text variant="label">Or pick the dates</Text>
       <View className="flex-row gap-2">
-        {ends.map(({ label, picker, other }) => (
+        {ends.map(({ label, open }) => (
           <Chip
             key={label}
             label={label}
-            selected={picker.isOpen}
-            onPress={() => {
-              other.close()
-              picker.toggle()
-            }}
-            icon={() => (
-              <Icon
-                name="calendar"
-                size={16}
-                strokeWidth={1.8}
-                tone={picker.isOpen ? 'ink-foreground' : 'foreground'}
-              />
-            )}
+            selected={false}
+            onPress={open}
+            icon={() => <Icon name="calendar" size={16} strokeWidth={1.8} />}
           />
         ))}
       </View>
-      {from.calendar}
-      {to.calendar}
+      {from.picker}
+      {to.picker}
     </View>
   )
 }

@@ -7,7 +7,8 @@ import { useCreateTransaction } from '@budget/ledger/transactions/use-transactio
 import { useDeleteTransaction } from '@budget/ledger/transactions/use-transactions'
 import type { Transaction } from '@budget/domain/types/transaction.type'
 import { restoreInput } from '@/features/transactions/utils/activity.util'
-import { alertError, confirmAction } from '@/lib/dialogs'
+import { confirmAction } from '@/lib/dialogs'
+import { showError } from '@/lib/notify-error'
 import { showToast } from '@/lib/toast-store'
 
 const FAILURE = 'Could not delete the transaction'
@@ -29,14 +30,14 @@ export function useRemoveEntry(onRemoved: () => void) {
     const putBack = () => {
       create
         .mutateAsync(input)
-        .catch((err: unknown) => alertError(err, 'Could not put it back'))
+        .catch((err: unknown) => showError(err, 'Could not put it back'))
     }
     try {
       await remove.mutateAsync(entry.id)
       onRemoved()
       showToast('Transaction deleted', putBack)
     } catch (err) {
-      alertError(err, FAILURE)
+      showError(err, FAILURE)
     }
   }
 
