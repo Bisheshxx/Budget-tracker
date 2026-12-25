@@ -125,11 +125,16 @@ openUrl })`: refresh token in `expo-secure-store` (null deletes);
     `useCreateTransaction` scoped by `useLedger()`.
   - Native date picker and a category picker built from the Reusables
     primitives.
-- [ ] **7. Realtime**
-  - Mount `useHouseholdEvents` in the signed-in layout; an entry added on the
-    web shows up on the phone.
-  - Close the stream when the app goes to the background and reopen it (with
-    a refetch) when it comes back (`AppState`).
+- [x] **7. Realtime**
+  - `features/households/components/HouseholdEvents` (mounted in
+    `(app)/_layout.tsx`) runs `useHouseholdEvents` only while
+    `useAppActive()` (`src/lib/use-app-active.ts`, AppState through
+    `useSyncExternalStore`) is true: backgrounding unmounts it, which closes
+    the stream; foregrounding reopens it, and `focusManager` refetches stale
+    queries, covering what was missed.
+  - Not tried against the live API yet (it wasn't running and needs a
+    confirmed account): check at step 8 that a web entry appears on the
+    phone without a refresh.
 - [ ] **8. Wrap-up**
   - Run on a real phone through Expo Go against the local API; record the
     pass here.
