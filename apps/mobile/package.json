@@ -26,6 +26,7 @@
     "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.25",
     "expo-web-browser": "~58.1.0",
     "nativewind": "^4.2.7",
     "react": "catalog:",
@@ -54,7 +55,9 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:release-env": "node scripts/check-release-env.ts",
+    "eas-build-post-install": "pnpm run check:release-env"
   },
   "private": true
 }

@@ -1,0 +1,67 @@
+name: Mobile update
+
+# Publishes an over-the-air update (JavaScript and assets only). It reaches
+# installed builds with the same runtime version, which is a fingerprint of the
+# native project: after a native change, make a new build instead.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel to update
+        type: choice
+        options: [preview, production]
+        default: preview
+      message:
+        description: What changed
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-update-${{ inputs.channel }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      MESSAGE: ${{ inputs.message }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The pnpm version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # An update goes straight to phones, so it passes the checks first.
+      - name: Lint, typecheck and test
+        working-directory: .
+        run: pnpm exec turbo run lint typecheck test --filter=mobile...
+
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      # The channel and the EAS environment share a name (see eas.json).
+      - name: Check the API URL
+        run: eas env:exec "$CHANNEL" "pnpm run check:release-env" --non-interactive
+
+      - name: Publish the update
+        run: >-
+          eas update --channel "$CHANNEL" --environment "$CHANNEL"
+          --message "$MESSAGE" --non-interactive

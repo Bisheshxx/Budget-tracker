@@ -17,6 +17,7 @@
     "expo-font",
     "expo-splash-screen",
     "expo-system-ui",
+    "expo-updates",
     "expo-web-browser",
     "react-native-reanimated",
     "react-native-worklets",

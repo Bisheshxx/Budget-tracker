@@ -1,56 +1,73 @@
-# Welcome to your Expo app 👋
+# Budget mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Expo (SDK 58) app. It shares everything below the UI with the web app
+through the `@budget/*` packages; see `docs/adr/0016-monorepo-web-and-mobile.md`.
 
-## Get started
+## Run it
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+From the repo root, with the API running:
 
 ```bash
-npm run reset-project
+pnpm install
+echo 'EXPO_PUBLIC_API_URL=http://<your-mac-lan-ip>:5222' > apps/mobile/.env.local
+pnpm --filter mobile start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Open it in Expo Go. A phone can't reach the Mac's `localhost`, so use its LAN
+address.
 
-### Other setup steps
+## Checks
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+`.github/workflows/mobile.yml` runs these on every pull request that touches the
+app or a shared package:
 
-## Learn more
+```bash
+pnpm exec turbo run lint typecheck test --filter=mobile...
+cd apps/mobile && npx expo-doctor && npx expo export --platform ios --platform android
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Release
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| Profile / channel | For                             | API URL comes from           |
+| ----------------- | ------------------------------- | ---------------------------- |
+| `preview`         | Installing on test phones       | EAS environment `preview`    |
+| `production`      | App Store and Play Store builds | EAS environment `production` |
 
-## Join the community
+- **New build:** set `version` in `app.json`, then push a matching tag
+  (`mobile-v1.0.1`). Or run the **Mobile release** workflow by hand, which can
+  also submit a production build to the stores. EAS numbers the builds itself.
+- **JavaScript-only fix:** run the **Mobile update** workflow. The update reaches
+  only builds with the same runtime version, a fingerprint of the native project.
+  After adding a native dependency or changing native config, make a new build.
 
-Join our community of developers creating universal apps.
+A release stops if `EXPO_PUBLIC_API_URL` is missing or isn't `https`
+(`scripts/check-release-env.ts`).
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### One-time setup
+
+It needs an Expo account; iOS also needs an Apple Developer membership and
+Android a Play Console account. Run from `apps/mobile`:
+
+1. Check `ios.bundleIdentifier` and `android.package` in `app.json`. They can't
+   change once the app is in a store.
+2. `npx eas-cli@latest login`, then `npx eas-cli@latest init` and
+   `npx eas-cli@latest update:configure`. These write the project id and update
+   URL to `app.json`; commit them, and keep `runtimeVersion` as `fingerprint`.
+3. Set the API URL for each environment:
+
+   ```bash
+   npx eas-cli@latest env:set production --name EXPO_PUBLIC_API_URL \
+     --value https://<api-host> --visibility plaintext
+   ```
+
+   Repeat with `preview`.
+
+4. Run the first build by hand, `npx eas-cli@latest build --profile preview`, so
+   EAS can create the signing credentials. CI can't answer those prompts.
+5. Create an access token on expo.dev and save it as the GitHub Actions secret
+   `EXPO_TOKEN`.
+6. Before submitting to a store: add `ascAppId` under `submit.production.ios` in
+   `eas.json`, and give EAS an App Store Connect API key and a Google service
+   account key (`npx eas-cli@latest credentials`).
+7. List `budget://auth/callback` in the deployed API's
+   `Auth:NativeRedirectUris`, or Google sign-in fails in builds.
