@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted; in progress (proposed 2026-12-14). Phases 1–5 are built on `feature/monorepo`; phases 6–7 are not. Progress is tracked in `.scratch/monorepo/PROGRESS.md`. Each phase leaves the web app green. The mobile app is an Expo (React Native) app in the same repo.
+accepted; in progress (proposed 2026-12-14). Phases 1–5 are built on `feature/monorepo`. Phase 6 (`apps/mobile`) has its first slice built: email and Google sign-in, the Activity list, quick add and realtime. It has not been run on a device yet. Phase 7 (CI/EAS) is not started. Progress is tracked in `.scratch/monorepo/PROGRESS.md` and `.scratch/mobile/PROGRESS.md`. Two choices below changed during phase 6: realtime on mobile uses `readEventStream` (`@budget/api/event-stream`) over the streaming global `expo/fetch`, not `react-native-sse`; and Google sign-in on mobile uses an auth session with PKCE ([ADR 0017](./0017-graphite-palette-and-native-google-sign-in.md)). Each phase leaves the web app green. The mobile app is an Expo (React Native) app in the same repo.
 
 ## Context
 
@@ -31,14 +31,14 @@ A second problem is service wiring. Today each feature's `index.ts` builds a mod
 - **Packages are internal packages that ship TS source** with no build step. Vite and Metro compile them. Each `exports` field maps `"./*"` to `"./src/*.ts"`, so imports stay explicit leaf paths (`@budget/domain/types/category.type`) and the no-barrel rule from ADR 0003 still holds. `@budget` is a placeholder scope.
 - **One `Platform` seam, injected by each app.** `createApiDataSource({ baseUrl, platform })` takes async `storage`, `withRefreshLock`, an optional `onSessionChange`, `openEventStream` and `openExternalUrl`:
 
-  | Need           | Web                      | Mobile                         |
-  | -------------- | ------------------------ | ------------------------------ |
-  | Refresh token  | `localStorage`           | `expo-secure-store`            |
-  | Refresh lock   | `navigator.locks`        | in-memory promise              |
-  | Cross-tab sync | `storage` event          | not needed                     |
-  | Realtime       | `fetch-event-source`     | `react-native-sse`             |
-  | OAuth redirect | `window.location.assign` | `expo-web-browser` + deep link |
-  | SSR            | store returns null       | n/a                            |
+  | Need           | Web                      | Mobile                           |
+  | -------------- | ------------------------ | -------------------------------- |
+  | Refresh token  | `localStorage`           | `expo-secure-store`              |
+  | Refresh lock   | `navigator.locks`        | in-memory promise                |
+  | Cross-tab sync | `storage` event          | not needed                       |
+  | Realtime       | `fetch-event-source`     | `readEventStream` + `expo/fetch` |
+  | OAuth redirect | `window.location.assign` | `expo-web-browser` + deep link   |
+  | SSR            | store returns null       | n/a                              |
 
 - **Services come from a React context, not module singletons.** `createServices(dataSource)` builds every service. Each app's composition root (`apps/<app>/src/composition.ts`) builds the data source and services, and passes them to `<ServicesProvider>`. Hooks call `useServices()`. This replaces the wiring in feature `index.ts` files. Each app's composition root becomes the swap point from ADR 0011.
 - **A feature splits in two.** Its logic (services, hooks, schemas, types, utils, constants) lives in `packages/ledger/src/<feature>/`. Its UI lives in `apps/<app>/src/features/<feature>/components/`, under the same feature name.

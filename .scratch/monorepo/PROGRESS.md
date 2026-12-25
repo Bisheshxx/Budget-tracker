@@ -161,11 +161,15 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
       Checks: 17/17 turbo tasks uncached (web on React 19.3), `expo-doctor`
       20/20, `expo install --check`, `expo export` bundles iOS + Android,
       fallow pass. Not yet run on a device or simulator.
-- [ ] 6b. NativeWind + React Native Reusables, theme from `@budget/tokens`
-      (convert the `oklch` tokens).
-- [ ] 6c. Mobile `Platform` (`expo-secure-store`, `react-native-sse`,
-      `expo-web-browser`), `DevicePreferences`, `src/composition.ts`.
-- [ ] 6d. Sign in, transaction list, quick add, realtime from web.
+- [x] 6b. NativeWind 4 + React Native Reusables, theme from
+      `@budget/tokens/nativewind` (no `oklch` left: Graphite, ADR 0017).
+- [x] 6c. Mobile `Platform` (`expo-secure-store`, `readEventStream` over
+      `expo/fetch`, `expo-web-browser` auth session), `DevicePreferences`
+      (`expo-sqlite/kv-store`), `src/composition.ts`.
+- [x] 6d. Sign in (email + Google/PKCE), Activity list, quick add, realtime.
+      Details per step in `.scratch/mobile/PROGRESS.md`.
+- [ ] 6e. Run on a phone in Expo Go against the local API (not done: no
+      simulator on this Mac).
 - Gotcha: a non-interactive `pnpm install` hung after the linker change
   (waiting on the purge prompt), and again after printing "Done"; run it with
   stdin from `/dev/null` (`pnpm install < /dev/null`).
