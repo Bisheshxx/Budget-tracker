@@ -19,7 +19,8 @@ Two decisions came out of designing the mobile app (the claude.ai artifact "Budg
 
 - `packages/tokens/src/palette.ts` holds the Graphite values for light and dark. Token names don't change (the `paper-*` names are historical and keep their meaning), so no screen changes.
 - Every token value is hex or `rgba()`. The chart and sidebar tokens are converted from `oklch`, and a test in `packages/tokens/tests/css.test.ts` rejects `oklch(` so React Native can read every value.
-- `primary` is the blue accent: links, progress, selection, focus and charts. On the web it also fills buttons. The mobile app's main buttons are Graphite's near-black ones, drawn with the inverse pair `foreground` / `background` rather than a new token.
+- `primary` is the blue accent: links, progress, selection, focus and charts. On the web it also fills buttons. The mobile app's main buttons are Graphite's near-black ones, the `ink` / `ink-foreground` tokens.
+- The two apps share the palette, not the look. The mobile app follows its own Graphite prototype screen by screen (Manrope, borderless cards, chips, bottom sheets, the native date picker); the web keeps its shadcn look. The prototype's extra colours (`segment`, `scrim`, the shadows) are tokens too, used only on mobile.
 - `expense` is a Graphite red. `income` stays green.
 
 ### A category's stored hex is its identity; a theme token draws it

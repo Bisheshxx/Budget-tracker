@@ -271,6 +271,21 @@ describe('TransactionService', () => {
       expect(summary.netCents).toBe(55000)
     })
 
+    it('adds up what was spent on each day, leaving income out', async () => {
+      const repo = makeRepoReturning([
+        tx('income', 9000),
+        tx('expense', 1000),
+        tx('expense', 4000),
+        { ...tx('expense', 700), transactionDate: '2026-06-12' },
+      ])
+      const service = new TransactionService(repo)
+
+      expect(await service.getDailySpending('house-1', range)).toEqual({
+        '2026-06-10': 5000,
+        '2026-06-12': 700,
+      })
+    })
+
     it('reports a negative net when expenses exceed income', async () => {
       const repo = makeRepoReturning([tx('income', 1000), tx('expense', 4000)])
       const service = new TransactionService(repo)

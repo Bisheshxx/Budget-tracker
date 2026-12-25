@@ -7,14 +7,15 @@ import {
   useSkipUpcoming,
 } from '@budget/ledger/recurring/use-recurring'
 import { useLedger } from '@budget/ledger/use-ledger'
-import { View } from 'react-native'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { RecurringForm } from '@/features/recurring/components/RecurringForm'
-import { templateLines } from '@/features/recurring/utils/recurring-screen.util'
 import { confirmAction } from '@/lib/dialogs'
-import { Sheet } from '@/shared/components/Sheet'
+import { showToast } from '@/lib/toast-store'
+import { DeleteButton } from '@/shared/components/DeleteButton'
+import { Sheet, SheetHeader, useCloseSheet } from '@/shared/components/Sheet'
+import { shortDate } from '@/shared/utils/date-text.util'
 
 /** Add a template, or work on one: edit, skip next, deactivate, delete. */
 export function RecurringSheet({
@@ -29,46 +30,53 @@ export function RecurringSheet({
   return (
     <Sheet
       open={open !== null}
-      title={template ? template.name : 'New recurring transaction'}
-      description="Fixed commitments that post automatically when they're due."
+      label={template ? 'Recurring transaction' : 'New recurring transaction'}
       onClose={onClose}
     >
-      {open === 'new' ? <RecurringForm onDone={onClose} /> : null}
       {template ? (
-        <TemplateDetails template={template} onDone={onClose} />
-      ) : null}
+        <Template template={template} />
+      ) : (
+        <>
+          <SheetHeader title="New recurring" />
+          <RecurringForm />
+        </>
+      )}
     </Sheet>
   )
 }
 
-function TemplateDetails(props: {
-  template: RecurringTransaction
-  onDone: () => void
-}) {
-  if (!props.template.active) return <DeleteTemplate {...props} />
+function Template({ template }: { template: RecurringTransaction }) {
+  if (template.active) {
+    return (
+      <>
+        <SheetHeader title={template.name} />
+        <RecurringForm template={template} />
+        <ActiveActions template={template} />
+      </>
+    )
+  }
   return (
     <>
-      <RecurringForm {...props} />
-      <ActiveActions {...props} />
+      <SheetHeader
+        title={template.name}
+        description="Deactivated: it no longer posts anything."
+      />
+      <DeleteTemplate template={template} />
     </>
   )
 }
 
-function ActiveActions({
-  template,
-  onDone,
-}: {
-  template: RecurringTransaction
-  onDone: () => void
-}) {
+function ActiveActions({ template }: { template: RecurringTransaction }) {
   const { today } = useLedger()
+  const close = useCloseSheet()
   const skipUpcoming = useSkipUpcoming()
   const deactivate = useDeactivateRecurring()
   const next = nextOccurrenceOnOrAfter(template, today)
+  const nextLabel = shortDate(next)
 
   const askSkip = () =>
     confirmAction({
-      title: `Skip ${next}?`,
+      title: `Skip ${nextLabel}?`,
       description: `${template.name} won't post on that date. Later ones still will.`,
       confirm: 'Skip',
       destructive: false,
@@ -78,7 +86,8 @@ function ActiveActions({
           recurringTransactionId: template.id,
           occurrenceDate: next,
         })
-        onDone()
+        showToast(`${template.name} skips ${nextLabel}`)
+        close()
       },
     })
   const askDeactivate = () =>
@@ -88,30 +97,25 @@ function ActiveActions({
       failure: 'Could not deactivate it',
       run: async () => {
         await deactivate.mutateAsync(template.id)
-        onDone()
+        showToast(`${template.name} deactivated`)
+        close()
       },
     })
 
   return (
-    <View className="gap-2">
+    <>
       <Button variant="outline" onPress={askSkip}>
-        <Text>Skip next ({next})</Text>
+        <Text>Skip {nextLabel}</Text>
       </Button>
-      <Button variant="ghost" onPress={askDeactivate}>
-        <Text className="text-destructive">Deactivate</Text>
+      <Button variant="outline" onPress={askDeactivate}>
+        <Text className="text-expense">Deactivate</Text>
       </Button>
-    </View>
+    </>
   )
 }
 
-function DeleteTemplate({
-  template,
-  onDone,
-}: {
-  template: RecurringTransaction
-  onDone: () => void
-}) {
-  const { today } = useLedger()
+function DeleteTemplate({ template }: { template: RecurringTransaction }) {
+  const close = useCloseSheet()
   const remove = useDeleteRecurring()
   const { data: hasHistory = false } = useHasConfirmedHistory(template.id)
 
@@ -122,21 +126,16 @@ function DeleteTemplate({
       failure: 'Could not delete it',
       run: async () => {
         await remove.mutateAsync(template.id)
-        onDone()
+        showToast(`${template.name} deleted`)
+        close()
       },
     })
 
   return (
-    <View className="gap-4">
-      <Text>Deactivated: it no longer posts anything.</Text>
-      {templateLines(template, today, null).map((line) => (
-        <Text key={line} variant="muted">
-          {line}
-        </Text>
-      ))}
-      <Button variant="destructive" onPress={askDelete}>
-        <Text>Delete</Text>
-      </Button>
-    </View>
+    <DeleteButton
+      label="Delete"
+      disabled={remove.isPending}
+      onPress={askDelete}
+    />
   )
 }

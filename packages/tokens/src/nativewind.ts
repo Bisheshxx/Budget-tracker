@@ -1,4 +1,4 @@
-import { palette, radius } from './palette.ts'
+import { palette } from './palette.ts'
 import type { ColorMode, TokenName } from './palette.ts'
 
 // The palette as a NativeWind (Tailwind v3) theme for the mobile app. Every
@@ -51,14 +51,5 @@ export function nativewindBase() {
   return {
     ':root': variables('light'),
     '@media (prefers-color-scheme: dark)': { ':root': variables('dark') },
-  }
-}
-
-/** The web's corner radius, for `theme.extend.borderRadius`. */
-export function nativewindRadius() {
-  return {
-    lg: radius,
-    md: `calc(${radius} - 2px)`,
-    sm: `calc(${radius} - 4px)`,
   }
 }

@@ -1,22 +1,25 @@
 import { View } from 'react-native'
-import { cn } from '@/lib/utils'
 
 /** A share of a whole, 0 to 1; anything past the end draws as full. */
 export function ProgressBar({
   value,
   color,
-  className,
+  height = 6,
 }: {
   value: number
-  /** A category's colour; the accent when left out. */
+  /** The accent when left out. */
   color?: string
-  className?: string
+  height?: number
 }) {
   const percent = Math.round(Math.min(1, Math.max(0, value)) * 100)
   return (
-    <View className="h-2 overflow-hidden rounded-full bg-track" aria-hidden>
+    <View
+      className="w-full overflow-hidden bg-track"
+      style={{ height, borderRadius: height / 2 }}
+      aria-hidden
+    >
       <View
-        className={cn('h-full rounded-full bg-primary', className)}
+        className="h-full bg-primary"
         style={{
           width: `${percent}%`,
           ...(color ? { backgroundColor: color } : {}),

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { household as makeHousehold } from '@budget/ledger/testing/household'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'
 import {
-  groupSettingsValues,
   newGroupValues,
+  settingsOf,
 } from '@/features/households/utils/group-form.util'
 
 describe('newGroupValues', () => {
@@ -28,16 +28,14 @@ describe('newGroupValues', () => {
   })
 })
 
-describe('groupSettingsValues', () => {
+describe('settingsOf', () => {
   it("uses the group's zone, or the phone's when it has none", () => {
     const group = makeHousehold({ name: 'Flat', timeZone: 'Asia/Kathmandu' })
-    expect(groupSettingsValues(group, 'UTC')).toMatchObject({
+    expect(settingsOf(group, 'UTC')).toMatchObject({
       name: 'Flat',
       timeZone: 'Asia/Kathmandu',
       permissions: group.permissions,
     })
-    expect(
-      groupSettingsValues({ ...group, timeZone: null }, 'UTC').timeZone,
-    ).toBe('UTC')
+    expect(settingsOf({ ...group, timeZone: null }, 'UTC').timeZone).toBe('UTC')
   })
 })

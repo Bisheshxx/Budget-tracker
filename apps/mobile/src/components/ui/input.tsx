@@ -1,34 +1,23 @@
+import { TextInput } from 'react-native'
+import type { ComponentProps } from 'react'
+import { useThemeColors } from '@/lib/use-theme-colors'
 import { cn } from '@/lib/utils'
-import { Platform, TextInput } from 'react-native'
 
-function Input({
+export function Input({
   className,
   ...props
-}: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
+}: ComponentProps<typeof TextInput>) {
+  const colors = useThemeColors()
   return (
     <TextInput
       className={cn(
-        'dark:bg-input/30 border-input bg-card text-foreground flex h-12 w-full min-w-0 flex-row items-center rounded-xl border px-4 py-1 text-base leading-5',
-        props.editable === false &&
-          cn(
-            'opacity-50',
-            Platform.select({
-              web: 'disabled:pointer-events-none disabled:cursor-not-allowed',
-            }),
-          ),
-        Platform.select({
-          web: cn(
-            'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground outline-none transition-[color,box-shadow] md:text-sm',
-            'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
-            'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
-          ),
-          native: 'placeholder:text-muted-foreground/50',
-        }),
+        'h-[52px] rounded-2xl border border-border bg-card px-4 font-normal text-[15px] text-foreground focus:border-primary',
+        props.editable === false && 'opacity-50',
         className,
       )}
+      placeholderTextColor={colors['muted-foreground']}
+      selectionColor={colors.primary}
       {...props}
     />
   )
 }
-
-export { Input }

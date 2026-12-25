@@ -7,8 +7,7 @@
       "outputs": [".output/**", "dist/**"]
     },
     "test": {
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["coverage/**"]
+      "inputs": ["$TURBO_DEFAULT$", ".env*"]
     },
     "lint": {},
     "dev": {

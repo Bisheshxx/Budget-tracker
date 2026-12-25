@@ -27,71 +27,69 @@ import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { errorMessage } from '@/lib/errors'
 import { categoryColor } from '@/lib/theme'
+import { showToast } from '@/lib/toast-store'
 import { useThemeColors } from '@/lib/use-theme-colors'
 import { cn } from '@/lib/utils'
 import { CategoryAvatar, CategoryIcon } from '@/shared/components/CategoryIcon'
 import { FormError } from '@/shared/components/FormError'
+import { useCloseSheet } from '@/shared/components/Sheet'
 import { TextField } from '@/shared/components/TextField'
 
 /** Create a category in the active Household, or edit one of its own. */
-export function CategoryForm({
-  category,
-  onDone,
-}: {
-  category?: Category
-  onDone: () => void
-}) {
+export function CategoryForm({ category }: { category?: Category }) {
   const { categories } = useCategories()
   const createCategory = useCreateCategory()
   const updateCategory = useUpdateCategory()
-  const form = useForm<CategoryFormValues, unknown, CategoryCreateInput>({
+  const close = useCloseSheet()
+  const { control, watch, handleSubmit, setError, formState } = useForm<
+    CategoryFormValues,
+    unknown,
+    CategoryCreateInput
+  >({
     resolver: zodResolver(categorySchema),
     defaultValues: categoryToFormValues(category),
   })
-  const { control, formState } = form
-  const colorHex = form.watch('colorHex') ?? CATEGORY_COLORS[0]
-  const icon = form.watch('icon') ?? null
+  const { isSubmitting, errors } = formState
 
-  const onSubmit = form.handleSubmit(async (input) => {
+  const onSubmit = handleSubmit(async (input) => {
     if (categoryNameExists(categories, category, input.name)) {
-      form.setError('name', {
-        message: 'A category with this name already exists',
+      setError('name', {
+        message: `You already have a category called ${input.name}.`,
       })
       return
     }
     try {
       if (category) await updateCategory.mutateAsync({ category, input })
       else await createCategory.mutateAsync(input)
-      onDone()
+      showToast(category ? `Saved ${input.name}` : `${input.name} added`)
+      close()
     } catch (err) {
-      form.setError('root', {
+      setError('root', {
         message: errorMessage(err, 'Could not save the category'),
       })
     }
   })
 
   return (
-    <View className="gap-6">
-      <View className="items-center">
-        <CategoryAvatar category={{ colorHex, icon }} size={72} />
+    <>
+      <View className="items-center gap-2 py-1">
+        <CategoryAvatar
+          colored
+          size={64}
+          category={{
+            colorHex: watch('colorHex') ?? CATEGORY_COLORS[0],
+            icon: watch('icon') ?? null,
+          }}
+        />
+        <Text className="font-bold">
+          {watch('name').trim() || 'Category name'}
+        </Text>
       </View>
       <TextField
         control={control}
         name="name"
         label="Name"
-        placeholder="e.g. Groceries"
-      />
-      <FormField
-        control={control}
-        name="colorHex"
-        label="Color"
-        render={(field, labelId) => (
-          <ColorSwatches
-            labelId={labelId}
-            value={field.value}
-            onChange={field.onChange}
-          />
-        )}
+        placeholder="e.g. Health"
       />
       <FormField
         control={control}
@@ -105,12 +103,29 @@ export function CategoryForm({
           />
         )}
       />
-      <FormError message={formState.errors.root?.message} />
-      <Button disabled={formState.isSubmitting} onPress={() => void onSubmit()}>
-        <Text>{formState.isSubmitting ? 'Saving…' : 'Save category'}</Text>
+      <FormField
+        control={control}
+        name="colorHex"
+        label="Colour"
+        render={(field, labelId) => (
+          <ColorSwatches
+            labelId={labelId}
+            value={field.value}
+            onChange={field.onChange}
+          />
+        )}
+      />
+      <FormError message={errors.root?.message} />
+      <Button disabled={isSubmitting} onPress={() => void onSubmit()}>
+        <Text>{submitLabel(isSubmitting, category !== undefined)}</Text>
       </Button>
-    </View>
+    </>
   )
+}
+
+function submitLabel(isSubmitting: boolean, isEdit: boolean) {
+  if (isSubmitting) return 'Saving…'
+  return isEdit ? 'Save changes' : 'Add category'
 }
 
 interface PickerProps {
@@ -123,7 +138,7 @@ function ColorSwatches({ value, onChange, labelId }: PickerProps) {
   const { colorScheme } = useColorScheme()
   return (
     <View
-      className="flex-row flex-wrap gap-2"
+      className="flex-row flex-wrap gap-2.5"
       role="radiogroup"
       aria-labelledby={labelId}
     >
@@ -134,43 +149,54 @@ function ColorSwatches({ value, onChange, labelId }: PickerProps) {
           aria-label={CATEGORY_COLOR_NAMES[hex]}
           aria-checked={value === hex}
           className={cn(
-            'h-11 w-11 items-center justify-center rounded-full border-2 border-transparent',
-            value === hex && 'border-foreground',
+            'h-11 w-11 rounded-full border-[3px] active:opacity-70',
+            value === hex ? 'border-foreground' : 'border-transparent',
           )}
+          style={{ backgroundColor: categoryColor(hex, colorScheme) }}
           onPress={() => onChange(hex)}
-        >
-          <View
-            className="h-8 w-8 rounded-full"
-            style={{ backgroundColor: categoryColor(hex, colorScheme) }}
-          />
-        </Pressable>
+        />
       ))}
     </View>
   )
 }
 
+const ICONS_PER_ROW = 6
+const ICON_ROWS = Array.from(
+  { length: Math.ceil(CATEGORY_ICON_NAMES.length / ICONS_PER_ROW) },
+  (_, row) =>
+    CATEGORY_ICON_NAMES.slice(row * ICONS_PER_ROW, (row + 1) * ICONS_PER_ROW),
+)
+
 function IconGrid({ value, onChange, labelId }: PickerProps) {
   const colors = useThemeColors()
   return (
-    <View
-      className="flex-row flex-wrap gap-2"
-      role="radiogroup"
-      aria-labelledby={labelId}
-    >
-      {CATEGORY_ICON_NAMES.map((name) => (
-        <Pressable
-          key={name}
-          role="radio"
-          aria-label={name.replaceAll('-', ' ')}
-          aria-checked={value === name}
-          className={cn(
-            'h-11 w-11 items-center justify-center rounded-xl border border-border bg-card',
-            value === name && 'border-foreground bg-accent',
-          )}
-          onPress={() => onChange(name)}
-        >
-          <CategoryIcon name={name} color={colors.foreground} />
-        </Pressable>
+    <View className="gap-2" role="radiogroup" aria-labelledby={labelId}>
+      {ICON_ROWS.map((row) => (
+        <View key={row[0]} className="flex-row gap-2">
+          {row.map((name) => {
+            const selected = value === name
+            return (
+              <Pressable
+                key={name}
+                role="radio"
+                aria-label={name.replaceAll('-', ' ')}
+                aria-checked={selected}
+                className={cn(
+                  'h-12 flex-1 items-center justify-center rounded-full border active:opacity-70',
+                  selected ? 'border-ink bg-ink' : 'border-border',
+                )}
+                onPress={() => onChange(name)}
+              >
+                <CategoryIcon
+                  name={name}
+                  color={
+                    selected ? colors['ink-foreground'] : colors.foreground
+                  }
+                />
+              </Pressable>
+            )
+          })}
+        </View>
       ))}
     </View>
   )

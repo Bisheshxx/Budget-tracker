@@ -4,6 +4,7 @@ import {
   emailLinkSearchSchema,
   newPasswordSchema,
   oauthCallbackSearchSchema,
+  signUpSchema,
 } from '#/auth/auth.schema.ts'
 
 describe('credentialsSchema', () => {
@@ -106,5 +107,19 @@ describe('oauthCallbackSearchSchema', () => {
     expect(
       oauthCallbackSearchSchema.parse({ error: 'auth.external-login-failed' }),
     ).toEqual({ error: 'auth.external-login-failed' })
+  })
+})
+
+describe('signUpSchema', () => {
+  const account = { email: 'a@b.com', password: 'secret123' }
+
+  it('takes a trimmed name with the credentials', () => {
+    expect(signUpSchema.parse({ ...account, name: ' Alex ' }).name).toBe('Alex')
+  })
+
+  it('needs a name', () => {
+    expect(signUpSchema.safeParse({ ...account, name: ' ' }).success).toBe(
+      false,
+    )
   })
 })

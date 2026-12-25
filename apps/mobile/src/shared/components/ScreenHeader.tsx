@@ -1,38 +1,38 @@
 import { router } from 'expo-router'
-import { ChevronLeft } from 'lucide-react-native'
 import { View } from 'react-native'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
-import { useThemeColors } from '@/lib/use-theme-colors'
+import { Icon } from '@/shared/components/Icon'
 
-/** A screen's title, with a back button on pushed screens and one action. */
+/** The round button that leaves a pushed screen. */
+export function BackButton({ label = 'Back' }: { label?: string }) {
+  return (
+    <Button variant="round" aria-label={label} onPress={() => router.back()}>
+      <Icon name="chevron-left" />
+    </Button>
+  )
+}
+
+/** A screen's title, with a back button on pushed screens and its actions. */
 export function ScreenHeader({
   title,
   back = false,
-  action,
+  children,
 }: {
   title: string
   back?: boolean
-  action?: ReactNode
+  children?: ReactNode
 }) {
-  const colors = useThemeColors()
   return (
-    <View className="min-h-11 flex-row items-center gap-2">
-      {back ? (
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Back"
-          onPress={() => router.back()}
-        >
-          <ChevronLeft size={20} color={colors.foreground} />
-        </Button>
-      ) : null}
-      <Text variant="h3" className="flex-1" numberOfLines={1}>
-        {title}
-      </Text>
-      {action}
+    <View className="min-h-11 flex-row items-center justify-between gap-3">
+      <View className="shrink flex-row items-center gap-3">
+        {back ? <BackButton /> : null}
+        <Text variant="h1" className="shrink" numberOfLines={1}>
+          {title}
+        </Text>
+      </View>
+      {children}
     </View>
   )
 }

@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import type { ReportView } from '@budget/domain/types/report.type'
 import {
+  customRanges,
+  dayBars,
   defaultCustomRange,
   donutSlices,
   moveRange,
+  reportWindow,
   weekBars,
 } from '@/features/reports/utils/report-screen.util'
 
@@ -37,16 +41,96 @@ describe('weekBars', () => {
     expensesCents,
   })
 
-  it('draws each bar as a share of the tallest', () => {
-    const bars = weekBars([week(1000, 500), week(0, 250)])
-    expect(bars.map((b) => [b.label, b.income, b.expenses])).toEqual([
-      ['Wk 1', 1, 0.5],
-      ['Wk 2', 0, 0.25],
+  it('draws every bar to the scale of the tallest', () => {
+    const bars = weekBars([week(1000, 500), week(0, 1)])
+    expect(bars.map((b) => [b.label, b.otherHeight, b.spentHeight])).toEqual([
+      ['Wk 1', 150, 75],
+      // A sliver still shows.
+      ['Wk 2', 0, 6],
     ])
   })
 
   it('draws nothing when nothing happened', () => {
-    expect(weekBars([week(0, 0)])[0]).toMatchObject({ income: 0, expenses: 0 })
+    expect(weekBars([week(0, 0)])[0]).toMatchObject({
+      spentHeight: 0,
+      otherHeight: 0,
+    })
+  })
+})
+
+describe('dayBars', () => {
+  const week = { start: '2026-12-21', end: '2026-12-28' }
+
+  it('sets each day against the same day of the week before', () => {
+    const bars = dayBars(
+      week,
+      { '2026-12-22': 1000 },
+      { '2026-12-14': 500 },
+      'en-US',
+    )
+    expect(bars).toHaveLength(7)
+    expect(bars[0]).toMatchObject({
+      label: 'Mon',
+      spentCents: 0,
+      otherCents: 500,
+      otherHeight: 75,
+    })
+    expect(bars[1]).toMatchObject({ label: 'Tue', spentHeight: 150 })
+  })
+
+  it('is empty until the days load', () => {
+    expect(dayBars(week, null, null).every((b) => b.spentCents === 0)).toBe(
+      true,
+    )
+  })
+})
+
+describe('reportWindow', () => {
+  const at = (view: ReportView) =>
+    reportWindow(view, {
+      today: '2026-12-25',
+      periodStartDay: 5,
+      weekStartDay: 1,
+      custom: { from: '2026-12-01', to: '2026-12-10' },
+      locale: 'en-US',
+    })
+
+  it('gives each view its heading and days', () => {
+    expect(at('period')).toEqual({
+      heading: 'Spent this Period',
+      days: { start: '2026-12-05', end: '2027-01-05' },
+    })
+    expect(at('calendar-month')).toEqual({
+      heading: 'Spent in December',
+      days: { start: '2026-12-01', end: '2027-01-01' },
+    })
+    expect(at('calendar-week')).toEqual({
+      heading: 'Spent this week',
+      days: { start: '2026-12-21', end: '2026-12-28' },
+    })
+    expect(at('custom')).toEqual({
+      heading: 'Spent in this range',
+      days: { start: '2026-12-01', end: '2026-12-11' },
+    })
+  })
+})
+
+describe('customRanges', () => {
+  it('ends every range today', () => {
+    expect(customRanges('2026-12-25', 'en-US')).toEqual([
+      {
+        label: 'Last 30 days',
+        range: { from: '2026-11-26', to: '2026-12-25' },
+      },
+      {
+        label: 'Last 7 days',
+        range: { from: '2026-12-19', to: '2026-12-25' },
+      },
+      {
+        label: 'Since the start of November',
+        range: { from: '2026-11-01', to: '2026-12-25' },
+      },
+    ])
   })
 })
 
@@ -62,8 +146,8 @@ describe('donutSlices', () => {
     expect(
       slices.map((s) => [s.key, s.percentLabel, s.length, s.offset]),
     ).toEqual([
-      ['a', '75%', 75, 0],
-      ['uncategorized', '25%', 25, 75],
+      ['a', '75%', 72, 0],
+      ['uncategorized', '25%', 22, 75],
     ])
   })
 
@@ -80,7 +164,7 @@ describe('donutSlices', () => {
 
   it('copes with an empty total', () => {
     expect(
-      donutSlices([{ categoryId: 'a', amountCents: 0 }], 100)[0].length,
+      donutSlices([{ categoryId: 'a', amountCents: 0 }], 100)[0].share,
     ).toBe(0)
   })
 })

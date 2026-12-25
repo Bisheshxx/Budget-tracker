@@ -11,8 +11,8 @@
 // text and accent.
 //
 // Buttons: `primary` is the blue accent, used by the web's buttons and links.
-// The mobile app's main buttons are Graphite's near-black ones, drawn with the
-// inverse pair `foreground` / `background` rather than a token of their own.
+// The mobile app's main buttons are Graphite's near-black ones, drawn with
+// `ink` / `ink-foreground`.
 
 // The values other tokens are built from: change the accent here and every
 // token that follows it changes too.
@@ -104,7 +104,22 @@ const light = {
   // Progress bars and chart tracks.
   track: '#ececf1',
 
-  // The shadow under a floating bar.
+  // The mobile app's near-black buttons, chips and tab, and what sits on them.
+  ink: '#141416',
+  'ink-foreground': '#ffffff',
+
+  // Segmented controls: the groove, and the option that is on.
+  segment: '#e8e8ed',
+  'segment-active': '#ffffff',
+
+  // What dims the screen behind a sheet.
+  scrim: 'rgba(17, 17, 20, 0.35)',
+
+  // Shadows: a card's two layers (close and spread), the segment that is on,
+  // and a floating bar.
+  'card-shadow-near': 'rgba(17, 17, 20, 0.04)',
+  'card-shadow-far': 'rgba(17, 17, 20, 0.06)',
+  'segment-shadow': 'rgba(17, 17, 20, 0.1)',
   'floating-shadow': 'rgba(17, 17, 20, 0.1)',
 
   // Charts: 1 = spent, 2 = income, then the category colours.
@@ -215,6 +230,14 @@ const dark: Record<TokenName, string> = {
   ring: darkBase.paperAccent,
 
   track: '#26262b',
+  ink: darkBase.paperText,
+  'ink-foreground': '#111114',
+  segment: '#1b1b1f',
+  'segment-active': '#2c2c33',
+  scrim: 'rgba(0, 0, 0, 0.6)',
+  'card-shadow-near': 'rgba(0, 0, 0, 0.3)',
+  'card-shadow-far': 'rgba(0, 0, 0, 0)',
+  'segment-shadow': 'rgba(0, 0, 0, 0)',
   'floating-shadow': 'rgba(0, 0, 0, 0.5)',
 
   'chart-1': '#6d8bff',

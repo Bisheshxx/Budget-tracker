@@ -1,31 +1,40 @@
+import { useAuth } from '@budget/ledger/auth/auth-context'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Text } from '@/components/ui/text'
-import { AuthScreen } from '@/features/auth/components/AuthScreen'
+import { AuthScreen, AuthTitle } from '@/features/auth/components/AuthScreen'
 import { ForgotPasswordForm } from '@/features/auth/components/ForgotPasswordForm'
+import {
+  InboxAddress,
+  InboxNotice,
+} from '@/features/auth/components/InboxNotice'
+import { BackButton } from '@/shared/components/ScreenHeader'
 
 // The API answers the same whether or not the account exists, so nobody can
 // probe for accounts, and so does this screen.
 export default function ForgotPasswordScreen() {
+  const { requestPasswordReset } = useAuth()
   const [sentTo, setSentTo] = useState<string | null>(null)
   return (
-    <AuthScreen
-      title={sentTo ? 'Check your email' : 'Reset your password'}
-      description="Enter your email and we'll send you a link to choose a new one."
-    >
+    <AuthScreen>
+      <BackButton label="Back to sign in" />
       {sentTo ? (
-        <Text>
-          If there's an account for {sentTo}, we've sent it a link to reset the
-          password. The link works for an hour. Then sign in here with the new
-          one.
-        </Text>
+        <InboxNotice
+          email={sentTo}
+          resend={() => requestPasswordReset(sentTo)}
+          onBack={() => router.back()}
+        >
+          If an account uses <InboxAddress email={sentTo} />, a reset link is on
+          its way. It works for one hour.
+        </InboxNotice>
       ) : (
-        <ForgotPasswordForm onSent={setSentTo} />
+        <>
+          <AuthTitle title="Reset your password">
+            Enter the email you signed up with and we'll send you a link to
+            choose a new password.
+          </AuthTitle>
+          <ForgotPasswordForm onSent={setSentTo} />
+        </>
       )}
-      <Button variant="link" onPress={() => router.back()}>
-        <Text>Back to sign in</Text>
-      </Button>
     </AuthScreen>
   )
 }

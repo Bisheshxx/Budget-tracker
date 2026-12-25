@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { Category } from '@budget/domain/types/category.type'
+import type { PeriodReport } from '@budget/domain/types/report.type'
 import type { Transaction } from '@budget/domain/types/transaction.type'
 import {
+  allTime,
   emptyMessage,
-  listFooter,
-  periodTotals,
+  entryFacts,
+  entryPermissions,
+  restoreInput,
   rowDisplay,
-  toDaySections,
+  toDays,
   toFilters,
   topSpending,
 } from '@/features/transactions/utils/activity.util'
@@ -33,30 +36,9 @@ function tx(overrides: Partial<Transaction> = {}): Transaction {
 
 const groceries = { name: 'Groceries' } as Category
 
-describe('periodTotals', () => {
-  it('is zero until the summary loads', () => {
-    expect(periodTotals(null)).toEqual({
-      netCents: 0,
-      incomeCents: 0,
-      expensesCents: 0,
-    })
-  })
-
-  it('reads the summary', () => {
-    expect(
-      periodTotals({
-        netCents: 500,
-        incomeCents: 2000,
-        expensesCents: 1500,
-        byCategory: [],
-      }),
-    ).toEqual({ netCents: 500, incomeCents: 2000, expensesCents: 1500 })
-  })
-})
-
-describe('toDaySections', () => {
-  it('makes one labelled section per day with its net', () => {
-    const sections = toDaySections(
+describe('toDays', () => {
+  it('makes one labelled group per day with its net', () => {
+    const days = toDays(
       [
         tx({ id: 'a', type: 'income', amountCents: 3000 }),
         tx({ id: 'b' }),
@@ -64,7 +46,9 @@ describe('toDaySections', () => {
       ],
       '2026-12-25',
     )
-    expect(sections.map((s) => [s.title, s.netCents, s.data.length])).toEqual([
+    expect(
+      days.map((d) => [d.title, d.netCents, d.transactions.length]),
+    ).toEqual([
       ['Today', 1750, 2],
       ['Yesterday', -1250, 1],
     ])
@@ -105,29 +89,83 @@ describe('entry origin', () => {
 })
 
 describe('topSpending', () => {
-  const byCategory = [
-    { categoryId: 'a', amountCents: 600 },
-    { categoryId: 'b', amountCents: 300 },
-    { categoryId: null, amountCents: 100 },
-  ]
+  const delta = { categoryId: 'a', currentCents: 600 }
+  const report = {
+    currentByCategory: [
+      { categoryId: 'a', amountCents: 600 },
+      { categoryId: 'b', amountCents: 300 },
+      { categoryId: null, amountCents: 100 },
+    ],
+    comparison: { byCategory: [delta] },
+  } as unknown as PeriodReport
 
-  it('gives the first few with their share of all spending', () => {
-    const summary = {
-      incomeCents: 0,
-      expensesCents: 1000,
-      netCents: -1000,
-      byCategory,
-    }
-    expect(topSpending(summary, 2).map((s) => [s.categoryId, s.share])).toEqual(
-      [
-        ['a', 0.6],
-        ['b', 0.3],
-      ],
+  it('gives the first few with their change since last Period', () => {
+    expect(topSpending(report, 2)).toEqual([
+      { categoryId: 'a', amountCents: 600, delta },
+      { categoryId: 'b', amountCents: 300, delta: undefined },
+    ])
+  })
+
+  it('is empty until the report loads', () => {
+    expect(topSpending(null, 3)).toEqual([])
+  })
+})
+
+describe('an open entry', () => {
+  const others = { canEdit: false, canUndo: true }
+
+  it('lists its facts', () => {
+    const facts = entryFacts({
+      transaction: tx(),
+      category: groceries,
+      household: 'Flat',
+      author: null,
+      today: '2026-12-25',
+    })
+    expect(facts.map((fact) => fact.value)).toEqual([
+      'Groceries',
+      'Today',
+      'Flat',
+      'You',
+    ])
+  })
+
+  it("lets its author do everything, and others what they're allowed", () => {
+    expect(entryPermissions(tx(), 'p1', others)).toEqual({
+      own: true,
+      canEdit: true,
+      canDelete: true,
+    })
+    expect(entryPermissions(tx(), 'p2', others)).toEqual({
+      own: false,
+      canEdit: false,
+      canDelete: true,
+    })
+    expect(entryPermissions(tx({ createdBy: null }), null, others).own).toBe(
+      false,
     )
   })
 
-  it('is empty before anything is spent', () => {
-    expect(topSpending(null, 3)).toEqual([])
+  it('can be added again as it was', () => {
+    expect(restoreInput(tx({ note: 'Milk' }), groceries)).toEqual({
+      amount: 12.5,
+      type: 'expense',
+      categoryId: 'c1',
+      transactionDate: '2026-12-25',
+      note: 'Milk',
+    })
+    expect(restoreInput(tx({ categoryId: null }), null)).toMatchObject({
+      categoryId: undefined,
+      note: 'Expense',
+    })
+  })
+})
+
+describe('allTime', () => {
+  it('reaches past today', () => {
+    const { from, to } = allTime('2026-12-25')
+    expect(from < '2001').toBe(true)
+    expect(to > '2027-12-25').toBe(true)
   })
 })
 
@@ -138,21 +176,18 @@ describe('emptyMessage', () => {
       /Couldn't load/,
     )
     expect(emptyMessage({ loading: false, isError: false })).toBe(
-      'Nothing yet this period.',
+      'Nothing here yet.',
     )
   })
 
-  it('names the filter that left nothing', () => {
-    const empty = { loading: false, isError: false }
+  it('blames the filter when there is one', () => {
     expect(
-      emptyMessage({ ...empty, filters: { type: 'income', search: 'rent' } }),
-    ).toBe('Nothing matches “rent” this period.')
-    expect(emptyMessage({ ...empty, filters: { type: 'income' } })).toBe(
-      'No income this period.',
-    )
-    expect(emptyMessage({ ...empty, filters: { type: 'expense' } })).toBe(
-      'No spending this period.',
-    )
+      emptyMessage({
+        loading: false,
+        isError: false,
+        filters: { search: 'rent' },
+      }),
+    ).toBe('Nothing matches.')
   })
 })
 
@@ -166,28 +201,5 @@ describe('toFilters', () => {
       type: 'expense',
       search: 'coffee',
     })
-  })
-})
-
-describe('listFooter', () => {
-  it('shows loading while a page loads', () => {
-    expect(
-      listFooter({ count: 20, hasNextPage: true, isFetchingNextPage: true }),
-    ).toBe('loading')
-  })
-
-  it('marks the end once there is no next page', () => {
-    expect(
-      listFooter({ count: 20, hasNextPage: false, isFetchingNextPage: false }),
-    ).toBe('end')
-  })
-
-  it('shows nothing for an empty list or more to come', () => {
-    expect(
-      listFooter({ count: 0, hasNextPage: false, isFetchingNextPage: false }),
-    ).toBeNull()
-    expect(
-      listFooter({ count: 20, hasNextPage: true, isFetchingNextPage: false }),
-    ).toBeNull()
   })
 })

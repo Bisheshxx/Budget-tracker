@@ -1,125 +1,76 @@
-import { TextClassContext } from '@/components/ui/text'
-import { cn } from '@/lib/utils'
 import { cva } from 'class-variance-authority'
+import { Pressable } from 'react-native'
 import type { VariantProps } from 'class-variance-authority'
+import type { ComponentProps } from 'react'
+import { TextClassContext } from '@/components/ui/text'
+import { useShadows } from '@/lib/use-shadows'
+import { cn } from '@/lib/utils'
 
-// From React Native Reusables. Local change: the default variant is Graphite's
-// near-black button, drawn with the inverse pair foreground / background
-// (ADR 0017), and buttons are pills sized for a thumb; `primary` (blue) stays for links, progress and selection.
-import { Platform, Pressable } from 'react-native'
-
+// The design's buttons (ADR 0017): near-black for the main action, a hairline
+// outline for the next one, small raised pills and circles in headers.
 const buttonVariants = cva(
-  cn(
-    'group shrink-0 flex-row items-center justify-center gap-2 rounded-full shadow-none',
-    Platform.select({
-      web: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive whitespace-nowrap outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-    }),
-  ),
+  'shrink-0 flex-row items-center justify-center rounded-full active:opacity-70',
   {
     variants: {
       variant: {
-        default: cn(
-          'bg-foreground active:bg-foreground/90 shadow-sm shadow-black/5',
-          Platform.select({ web: 'hover:bg-foreground/90' }),
-        ),
-        destructive: cn(
-          'bg-destructive active:bg-destructive/90 dark:bg-destructive/60 shadow-sm shadow-black/5',
-          Platform.select({
-            web: 'hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
-          }),
-        ),
-        outline: cn(
-          'border-border bg-background active:bg-accent dark:bg-input/30 dark:border-input dark:active:bg-input/50 border shadow-sm shadow-black/5',
-          Platform.select({
-            web: 'hover:bg-accent dark:hover:bg-input/50',
-          }),
-        ),
-        secondary: cn(
-          'bg-secondary active:bg-secondary/80 shadow-sm shadow-black/5',
-          Platform.select({ web: 'hover:bg-secondary/80' }),
-        ),
-        ghost: cn(
-          'active:bg-accent dark:active:bg-accent/50',
-          Platform.select({ web: 'hover:bg-accent dark:hover:bg-accent/50' }),
-        ),
-        link: '',
-      },
-      size: {
-        default: cn(
-          'h-12 px-5 py-2',
-          Platform.select({ web: 'has-[>svg]:px-3' }),
-        ),
-        sm: cn(
-          'h-9 gap-1.5 px-4',
-          Platform.select({ web: 'has-[>svg]:px-2.5' }),
-        ),
-        lg: cn('h-14 px-7', Platform.select({ web: 'has-[>svg]:px-4' })),
-        icon: 'h-11 w-11',
+        default: 'h-[52px] gap-2 bg-ink px-6',
+        outline: 'h-[52px] gap-2 border border-border bg-card px-6',
+        /** Raised, in a header. */
+        pill: 'h-11 gap-1.5 bg-card px-3.5',
+        /** A small hairline button beside a section's title. */
+        ghost: 'h-8 border border-border px-3',
+        link: 'h-11 self-center px-2',
+        /** A raised circle holding one icon. */
+        round: 'h-11 w-11 bg-card',
+        /** The same circle on a sheet, where nothing is raised. */
+        roundFlat: 'h-11 w-11 bg-muted',
+        roundInk: 'h-11 w-11 bg-ink',
       },
     },
-    defaultVariants: {
-      variant: 'default',
-      size: 'default',
-    },
+    defaultVariants: { variant: 'default' },
   },
 )
 
-const buttonTextVariants = cva(
-  cn(
-    'text-foreground text-sm font-medium',
-    Platform.select({ web: 'pointer-events-none transition-colors' }),
-  ),
-  {
-    variants: {
-      variant: {
-        default: 'text-background',
-        destructive: 'text-white',
-        outline: cn(
-          'group-active:text-accent-foreground',
-          Platform.select({ web: 'group-hover:text-accent-foreground' }),
-        ),
-        secondary: 'text-secondary-foreground',
-        ghost: 'group-active:text-accent-foreground',
-        link: cn(
-          'text-primary group-active:underline',
-          Platform.select({
-            web: 'underline-offset-4 hover:underline group-hover:underline',
-          }),
-        ),
-      },
-      size: {
-        default: '',
-        sm: '',
-        lg: '',
-        icon: '',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-      size: 'default',
+const buttonTextVariants = cva('', {
+  variants: {
+    variant: {
+      default: 'font-bold text-[15px] text-ink-foreground',
+      outline: 'font-semibold text-[15px]',
+      pill: 'font-semibold text-[14px]',
+      ghost: 'font-semibold text-[13px] text-muted-foreground',
+      link: 'font-bold text-[14px] text-primary',
+      round: '',
+      roundFlat: '',
+      roundInk: '',
     },
   },
-)
+  defaultVariants: { variant: 'default' },
+})
 
-type ButtonProps = React.ComponentProps<typeof Pressable> &
-  React.RefAttributes<typeof Pressable> &
-  VariantProps<typeof buttonVariants>
+type Variant = NonNullable<VariantProps<typeof buttonVariants>['variant']>
 
-function Button({ className, variant, size, ...props }: ButtonProps) {
+const RAISED: readonly Variant[] = ['pill', 'round', 'roundInk']
+
+type ButtonProps = Omit<ComponentProps<typeof Pressable>, 'style'> & {
+  variant?: Variant
+}
+
+function Button({ className, variant = 'default', ...props }: ButtonProps) {
+  const shadows = useShadows()
   return (
-    <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
+    <TextClassContext.Provider value={buttonTextVariants({ variant })}>
       <Pressable
+        role="button"
         className={cn(
+          buttonVariants({ variant }),
           props.disabled && 'opacity-50',
-          buttonVariants({ variant, size }),
           className,
         )}
-        role="button"
+        style={RAISED.includes(variant) ? shadows.card : undefined}
         {...props}
       />
     </TextClassContext.Provider>
   )
 }
 
-export { Button, buttonTextVariants, buttonVariants }
-export type { ButtonProps }
+export { Button }

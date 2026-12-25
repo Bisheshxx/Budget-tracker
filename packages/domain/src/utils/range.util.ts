@@ -56,7 +56,7 @@ export function formatRangeLabel(range: Range): string {
 }
 
 /** One date as shown to people, e.g. "3 Jan 2026" (device locale). */
-export function formatDateLabel(date: string): string {
+function formatDateLabel(date: string): string {
   const { year, month, day } = parseYmd(date)
   return new Intl.DateTimeFormat(undefined, {
     day: 'numeric',

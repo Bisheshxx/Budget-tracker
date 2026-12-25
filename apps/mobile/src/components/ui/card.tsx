@@ -1,78 +1,21 @@
-import { Text, TextClassContext } from '@/components/ui/text'
-import { cn } from '@/lib/utils'
 import { View } from 'react-native'
+import type { ComponentProps } from 'react'
+import { useShadows } from '@/lib/use-shadows'
+import { cn } from '@/lib/utils'
 
-function Card({
+/** A raised white panel; `flat` is the grey one used inside sheets. */
+export function Card({
+  flat = false,
   className,
+  style,
   ...props
-}: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
-  return (
-    <TextClassContext.Provider value="text-card-foreground">
-      <View
-        className={cn(
-          'bg-card border-border flex flex-col gap-4 rounded-[22px] border py-5',
-          className,
-        )}
-        {...props}
-      />
-    </TextClassContext.Provider>
-  )
-}
-
-function CardHeader({
-  className,
-  ...props
-}: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
-  return (
-    <View className={cn('flex flex-col gap-1.5 px-5', className)} {...props} />
-  )
-}
-
-function CardTitle({
-  className,
-  ref,
-  ...props
-}: React.ComponentProps<typeof Text> & React.RefAttributes<typeof Text>) {
-  return (
-    <Text
-      ref={ref}
-      role="heading"
-      aria-level={3}
-      className={cn('font-semibold leading-none', className)}
-      {...props}
-    />
-  )
-}
-
-function CardDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof Text> & React.RefAttributes<typeof Text>) {
-  return (
-    <Text
-      className={cn('text-muted-foreground text-sm', className)}
-      {...props}
-    />
-  )
-}
-
-function CardContent({
-  className,
-  ...props
-}: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
-  return <View className={cn('px-5', className)} {...props} />
-}
-
-function CardFooter({
-  className,
-  ...props
-}: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
+}: ComponentProps<typeof View> & { flat?: boolean }) {
+  const shadows = useShadows()
   return (
     <View
-      className={cn('flex flex-row items-center px-5', className)}
+      className={cn('rounded-[22px]', flat ? 'bg-muted' : 'bg-card', className)}
+      style={[flat ? undefined : shadows.card, style]}
       {...props}
     />
   )
 }
-
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }

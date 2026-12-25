@@ -6,25 +6,43 @@ import { KeyboardScroll } from '@/shared/components/KeyboardScroll'
 
 /** The frame of the signed-out screens. */
 export function AuthScreen({
-  title,
-  description,
+  top = 8,
   children,
 }: {
-  title: string
-  description: string
+  /** The space under the status bar. */
+  top?: number
   children: ReactNode
 }) {
   return (
-    <SafeAreaView className="flex-1 bg-background">
-      <KeyboardScroll contentClassName="flex-grow justify-center gap-8 p-6">
-        <View className="gap-2">
-          <Text variant="h1" className="text-left">
-            {title}
-          </Text>
-          <Text variant="muted">{description}</Text>
-        </View>
+    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <KeyboardScroll
+        contentContainerStyle={{
+          gap: 22,
+          paddingHorizontal: 24,
+          paddingTop: top,
+          paddingBottom: 40,
+        }}
+      >
         {children}
       </KeyboardScroll>
     </SafeAreaView>
+  )
+}
+
+/** A signed-out screen's title and the line under it. */
+export function AuthTitle({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <View className="gap-1.5">
+      <Text variant="h1" className="text-[30px]">
+        {title}
+      </Text>
+      <Text className="text-muted-foreground">{children}</Text>
+    </View>
   )
 }

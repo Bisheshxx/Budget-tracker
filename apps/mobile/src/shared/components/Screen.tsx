@@ -1,33 +1,42 @@
-import { RefreshControl, ScrollView, View } from 'react-native'
+import { RefreshControl, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import type { ComponentProps, ReactNode } from 'react'
-import { ScreenHeader } from '@/shared/components/ScreenHeader'
+import type { ReactNode } from 'react'
+import { useThemeColors } from '@/lib/use-theme-colors'
 import { useBottomSpace } from '@/shared/hooks/use-bottom-space'
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh'
 
-// The frame of an ordinary scrolling screen: safe area, title, pull to
-// refresh. Long lists bring their own SectionList / FlatList instead.
+/** The space between a screen's sections, and above and beside them. */
+const SCREEN_GAP = 18
+export const SCREEN_PADDING = 20
+export const SCREEN_TOP = 8
+
+// The frame of an ordinary scrolling screen: safe area, the design's spacing
+// and pull to refresh. Its header scrolls with it. Long lists bring their own
+// SectionList / FlatList instead.
 export function Screen({
+  gap = SCREEN_GAP,
   children,
-  ...header
-}: ComponentProps<typeof ScreenHeader> & { children: ReactNode }) {
+}: {
+  gap?: number
+  children: ReactNode
+}) {
   const refresh = usePullToRefresh()
   const paddingBottom = useBottomSpace()
+  const colors = useThemeColors()
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <View className="px-5 pb-2 pt-3">
-        <ScreenHeader {...header} />
-      </View>
       <ScrollView
         contentContainerStyle={{
-          gap: 16,
-          paddingHorizontal: 20,
-          paddingTop: 8,
+          gap,
+          paddingHorizontal: SCREEN_PADDING,
+          paddingTop: SCREEN_TOP,
           paddingBottom,
         }}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
-        refreshControl={<RefreshControl {...refresh} />}
+        refreshControl={
+          <RefreshControl {...refresh} tintColor={colors.primary} />
+        }
       >
         {children}
       </ScrollView>

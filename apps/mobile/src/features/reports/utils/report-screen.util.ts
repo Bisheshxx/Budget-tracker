@@ -1,11 +1,41 @@
-import { addDays } from '@budget/domain/lib/period'
-import type { WeekSlice } from '@budget/domain/types/report.type'
+import {
+  addDays,
+  previousCalendarMonth,
+  previousRange,
+  resolveCalendarMonth,
+  resolveCalendarWeek,
+  resolvePeriod,
+  ymdToDate,
+} from '@budget/domain/lib/period'
+import { rangeToBounds } from '@budget/domain/utils/range.util'
+import type { PeriodRange } from '@budget/domain/lib/period'
+import type { ReportView, WeekSlice } from '@budget/domain/types/report.type'
 import type { CategorySpend } from '@budget/domain/types/transaction.type'
 import type { Range } from '@budget/domain/utils/range.util'
 
 /** The Custom view's starting range: the last 30 days, today included. */
 export function defaultCustomRange(today: string): Range {
   return { from: addDays(today, -29), to: today }
+}
+
+/** The custom ranges one tap away. */
+export function customRanges(
+  today: string,
+  locale?: string,
+): { label: string; range: Range }[] {
+  const { start } = previousCalendarMonth(today)
+  const month = monthName(start, locale)
+  return [
+    { label: 'Last 30 days', range: defaultCustomRange(today) },
+    { label: 'Last 7 days', range: { from: addDays(today, -6), to: today } },
+    { label: `Since the start of ${month}`, range: { from: start, to: today } },
+  ]
+}
+
+function monthName(ymd: string, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, { month: 'long' }).format(
+    ymdToDate(ymd),
+  )
 }
 
 /** Move one end of the range; the other follows when they would cross. */
@@ -20,22 +50,115 @@ export function moveRange(
   return { from: date < range.from ? date : range.from, to: date }
 }
 
-/** Each week's bars as shares (0–1) of the tallest one. */
-export function weekBars(weeks: readonly WeekSlice[]) {
-  const tallest = Math.max(
-    0,
-    ...weeks.flatMap((week) => [week.incomeCents, week.expensesCents]),
+/** The days a view covers, and what its total is called. */
+export function reportWindow(
+  view: ReportView,
+  {
+    today,
+    periodStartDay,
+    weekStartDay,
+    custom,
+    locale,
+  }: {
+    today: string
+    periodStartDay: number
+    weekStartDay: number
+    custom: Range
+    locale?: string
+  },
+): { heading: string; days: PeriodRange } {
+  switch (view) {
+    case 'period':
+      return {
+        heading: 'Spent this Period',
+        days: resolvePeriod(today, periodStartDay),
+      }
+    case 'calendar-month':
+      return {
+        heading: `Spent in ${monthName(today, locale)}`,
+        days: resolveCalendarMonth(today),
+      }
+    case 'calendar-week':
+      return {
+        heading: 'Spent this week',
+        days: resolveCalendarWeek(today, weekStartDay),
+      }
+    case 'custom':
+      return { heading: 'Spent in this range', days: rangeToBounds(custom) }
+  }
+}
+
+/** The tallest bar, and the shortest one that still shows. */
+const CHART_BAR_MAX = 150
+const CHART_BAR_MIN = 6
+
+/** Bar heights in points, all to the scale of the tallest. */
+function scaleTo(amounts: readonly number[]) {
+  const tallest = Math.max(1, ...amounts)
+  return (cents: number) =>
+    cents > 0
+      ? Math.max(CHART_BAR_MIN, Math.round((cents / tallest) * CHART_BAR_MAX))
+      : 0
+}
+
+export interface ChartBar {
+  key: string
+  label: string
+  /** The bar that is this window's spending. */
+  spentCents: number
+  spentHeight: number
+  /** What it is drawn against: income, or last week's spending. */
+  otherCents: number
+  otherHeight: number
+}
+
+/** A pair of bars per week: what came in and what was spent. */
+export function weekBars(weeks: readonly WeekSlice[]): ChartBar[] {
+  const height = scaleTo(
+    weeks.flatMap((week) => [week.incomeCents, week.expensesCents]),
   )
-  const share = (cents: number) => (tallest === 0 ? 0 : cents / tallest)
   return weeks.map((week, index) => ({
     key: week.weekStart,
     label: `Wk ${index + 1}`,
-    incomeCents: week.incomeCents,
-    expensesCents: week.expensesCents,
-    income: share(week.incomeCents),
-    expenses: share(week.expensesCents),
+    spentCents: week.expensesCents,
+    spentHeight: height(week.expensesCents),
+    otherCents: week.incomeCents,
+    otherHeight: height(week.incomeCents),
   }))
 }
+
+type DailySpending = Record<string, number | undefined>
+
+/** A bar per day of a week, over the same day of the week before. */
+export function dayBars(
+  week: PeriodRange,
+  current: DailySpending | null,
+  previous: DailySpending | null,
+  locale?: string,
+): ChartBar[] {
+  const before = previousRange(week)
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(week.start, i)
+    return {
+      date,
+      spent: current?.[date] ?? 0,
+      other: previous?.[addDays(before.start, i)] ?? 0,
+    }
+  })
+  const height = scaleTo(days.flatMap((day) => [day.spent, day.other]))
+  return days.map(({ date, spent, other }) => ({
+    key: date,
+    label: weekday.format(ymdToDate(date)),
+    spentCents: spent,
+    spentHeight: height(spent),
+    otherCents: other,
+    otherHeight: height(other),
+  }))
+}
+
+/** The space between the donut's slices. */
+const SLICE_GAP = 3
 
 /**
  * The spending by category as consecutive slices of a circle of
@@ -54,10 +177,10 @@ export function donutSlices(
       key: spend.categoryId ?? 'uncategorized',
       share,
       percentLabel: percentLabel(share),
-      length: share * circumference,
+      length: Math.max(share * circumference - SLICE_GAP, 1),
       offset: start,
     }
-    start += slice.length
+    start += share * circumference
     return slice
   })
 }

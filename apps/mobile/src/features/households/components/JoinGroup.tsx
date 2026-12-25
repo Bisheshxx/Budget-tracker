@@ -4,25 +4,27 @@ import {
   useInvitePreview,
 } from '@budget/ledger/households/use-household-invites'
 import { useState } from 'react'
-import { ActivityIndicator, View } from 'react-native'
+import { ActivityIndicator } from 'react-native'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
 import { errorMessage } from '@/lib/errors'
+import { showToast } from '@/lib/toast-store'
 import { FormError } from '@/shared/components/FormError'
+import { SheetHeader, useCloseSheet } from '@/shared/components/Sheet'
 
 // Invite links open the web app, so on the phone the link is pasted: it is
 // previewed first, and joined only when the user says so.
-export function JoinGroup({ onJoined }: { onJoined: () => void }) {
+export function JoinGroup() {
   const [text, setText] = useState('')
   const token = inviteTokenFrom(text)
   return (
-    <View className="gap-4">
-      <Text variant="muted">
-        Paste the invite link someone sent you. Your personal entries stay
-        separate and are not shared.
-      </Text>
+    <>
+      <SheetHeader
+        title="Join a group"
+        description="Paste the invite link someone sent you. Your personal entries stay separate and are not shared."
+      />
       <Input
         aria-label="Invite link"
         value={text}
@@ -31,25 +33,18 @@ export function JoinGroup({ onJoined }: { onJoined: () => void }) {
         autoCapitalize="none"
         autoCorrect={false}
       />
-      {token ? (
-        <InvitePreview key={token} token={token} onJoined={onJoined} />
-      ) : null}
+      {token ? <InvitePreview key={token} token={token} /> : null}
       {text.trim() && !token ? (
         <FormError message="That doesn't look like an invite link." />
       ) : null}
-    </View>
+    </>
   )
 }
 
-function InvitePreview({
-  token,
-  onJoined,
-}: {
-  token: string
-  onJoined: () => void
-}) {
+function InvitePreview({ token }: { token: string }) {
   const preview = useInvitePreview(token)
   const accept = useAcceptInvite()
+  const close = useCloseSheet()
 
   if (preview.isLoading) return <ActivityIndicator />
   if (!preview.data) {
@@ -59,28 +54,34 @@ function InvitePreview({
   }
 
   const { householdName, invitedBy } = preview.data
+  const join = async () => {
+    try {
+      await accept.mutateAsync(token)
+      showToast(`Viewing ${householdName}`)
+      close()
+    } catch {
+      // Shown below, from the mutation's own error.
+    }
+  }
   return (
-    <Card>
-      <CardContent className="gap-4">
-        <CardTitle>Join {householdName}?</CardTitle>
-        <Text variant="muted">
+    <>
+      <Card flat className="gap-1 px-4 py-3.5">
+        <Text className="font-bold text-[17px]">{householdName}</Text>
+        <Text variant="caption">
           {invitedBy
             ? `${invitedBy} invited you to this group.`
             : 'You have been invited to this group.'}{' '}
           Everyone in it sees and adds to the same income and expenses.
         </Text>
-        {accept.isError ? (
-          <FormError
-            message={errorMessage(accept.error, 'Could not join the group')}
-          />
-        ) : null}
-        <Button
-          disabled={accept.isPending}
-          onPress={() => accept.mutate(token, { onSuccess: onJoined })}
-        >
-          <Text>{accept.isPending ? 'Joining…' : 'Join group'}</Text>
-        </Button>
-      </CardContent>
-    </Card>
+      </Card>
+      {accept.isError ? (
+        <FormError
+          message={errorMessage(accept.error, 'Could not join the group')}
+        />
+      ) : null}
+      <Button disabled={accept.isPending} onPress={() => void join()}>
+        <Text>{accept.isPending ? 'Joining…' : 'Join group'}</Text>
+      </Button>
+    </>
   )
 }

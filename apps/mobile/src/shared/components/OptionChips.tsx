@@ -1,17 +1,16 @@
 import { View } from 'react-native'
-import { Button } from '@/components/ui/button'
-import { Text } from '@/components/ui/text'
+import { Chip } from '@/shared/components/Chip'
 
-/** Pick one of a small set, as wrapping chips (the web's select menu). */
-export function OptionChips({
+/** Pick one of a small set, as wrapping chips. */
+export function OptionChips<T extends string>({
   options,
   value,
   onChange,
   labelId,
 }: {
-  options: readonly { value: string; label: string }[]
-  value: string
-  onChange: (value: string) => void
+  options: readonly { value: T; label: string }[]
+  value: T | null
+  onChange: (value: T) => void
   labelId?: string
 }) {
   return (
@@ -21,16 +20,12 @@ export function OptionChips({
       aria-labelledby={labelId}
     >
       {options.map((option) => (
-        <Button
+        <Chip
           key={option.value}
-          size="sm"
-          role="radio"
-          aria-checked={option.value === value}
-          variant={option.value === value ? 'default' : 'outline'}
+          label={option.label}
+          selected={option.value === value}
           onPress={() => onChange(option.value)}
-        >
-          <Text>{option.label}</Text>
-        </Button>
+        />
       ))}
     </View>
   )

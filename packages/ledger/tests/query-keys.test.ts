@@ -96,11 +96,13 @@ describe('invalidation helpers', () => {
       queryKeys.transactions.infinite('u1', june),
       queryKeys.transactions.infinite('u1', { ...june, search: 'rent' }),
       queryKeys.transactions.periodSummary('u1', juneRange),
+      queryKeys.reports.report('u1', 'period', '2026-06'),
+      queryKeys.reports.daily('u1', juneRange),
     ]
     const untouched = [
       queryKeys.transactions.infinite('u2', june),
       queryKeys.categories.list('u1'),
-      queryKeys.reports.report('u1', 'period', '2026-06'),
+      queryKeys.reports.report('u2', 'period', '2026-06'),
     ]
 
     const stale = await staleAfter([...mine, ...untouched], (client) =>

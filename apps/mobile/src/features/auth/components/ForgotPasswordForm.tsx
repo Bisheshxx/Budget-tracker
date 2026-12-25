@@ -35,10 +35,14 @@ export function ForgotPasswordForm({
   })
 
   return (
-    <View className="gap-4">
+    <View className="gap-3.5">
       <EmailField control={form.control} />
       <FormError message={errors.root?.message} />
-      <Button disabled={isSubmitting} onPress={() => void onSubmit()}>
+      <Button
+        className="mt-1.5"
+        disabled={isSubmitting}
+        onPress={() => void onSubmit()}
+      >
         <Text>{isSubmitting ? 'Sending…' : 'Send reset link'}</Text>
       </Button>
     </View>

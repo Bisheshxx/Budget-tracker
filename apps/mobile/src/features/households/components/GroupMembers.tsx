@@ -6,16 +6,22 @@ import {
   useHouseholdMembers,
   useMembershipMutations,
 } from '@budget/ledger/households/use-household-members'
-import { View } from 'react-native'
+import { useState } from 'react'
 import type { MemberAction } from '@budget/ledger/households/member-action.util'
 import type { HouseholdMember } from '@budget/domain/types/household-member.type'
 import type { Household } from '@budget/domain/types/household.type'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
+import { MemberRow } from '@/features/households/components/MemberRow'
 import { confirmAction } from '@/lib/dialogs'
+import { FormError } from '@/shared/components/FormError'
+import { Sheet, SheetHeader, useCloseSheet } from '@/shared/components/Sheet'
 
-// Who is in the group. The Admin can remove people or hand the role over;
-// anyone can leave. Every change is confirmed first.
+type Ask = (action: MemberAction, done?: () => void) => void
+
+// Who is in the group. The Admin can open someone to remove them or hand the
+// role over; anyone can leave. Every change is confirmed first.
 export function GroupMembers({
   household,
   profileId,
@@ -27,8 +33,10 @@ export function GroupMembers({
 }) {
   const members = useHouseholdMembers(household.id)
   const { remove, transferAdmin, leave } = useMembershipMutations(household.id)
+  const [open, setOpen] = useState<HouseholdMember | null>(null)
   const list = members.data ?? []
   const isLastMember = list.length <= 1
+  const isAdmin = household.role === 'admin'
 
   const run = async (action: MemberAction) => {
     if (action.kind === 'remove') {
@@ -40,84 +48,71 @@ export function GroupMembers({
       onLeft()
     }
   }
-  const ask = (action: MemberAction) =>
+  const ask: Ask = (action, done) =>
     confirmAction({
       ...memberActionCopy(action, household, isLastMember),
       destructive: action.kind !== 'transfer',
       failure: 'Could not update the group',
-      run: () => run(action),
+      run: async () => {
+        await run(action)
+        done?.()
+      },
     })
 
   return (
-    <View className="gap-5">
+    <>
       {members.isError ? (
-        <Text className="text-sm text-destructive">
-          Could not load the members.
-        </Text>
+        <FormError message="Could not load the members." />
       ) : null}
-      {list.map((member) => (
-        <MemberRow
-          key={member.profileId}
-          member={member}
-          isMe={member.profileId === profileId}
-          canManage={
-            household.role === 'admin' && member.profileId !== profileId
-          }
-          onAsk={ask}
-        />
-      ))}
+      <Card className="px-4 py-1">
+        {list.map((member) => {
+          const isMe = member.profileId === profileId
+          return (
+            <MemberRow
+              key={member.profileId}
+              member={member}
+              isMe={isMe}
+              onPress={isAdmin && !isMe ? () => setOpen(member) : undefined}
+            />
+          )
+        })}
+      </Card>
       {/* Whether this deletes the group depends on the list, so wait for it. */}
       <Button
         variant="outline"
         disabled={!members.isSuccess}
         onPress={() => ask({ kind: 'leave' })}
       >
-        <Text className="text-destructive">Leave group</Text>
+        <Text className="text-expense">Leave group</Text>
       </Button>
-    </View>
+      <Sheet
+        open={open !== null}
+        label="Group member"
+        onClose={() => setOpen(null)}
+      >
+        {open ? <MemberActions member={open} ask={ask} /> : null}
+      </Sheet>
+    </>
   )
 }
 
-function MemberRow({
-  member,
-  isMe,
-  canManage,
-  onAsk,
-}: {
-  member: HouseholdMember
-  isMe: boolean
-  canManage: boolean
-  onAsk: (action: MemberAction) => void
-}) {
+function MemberActions({ member, ask }: { member: HouseholdMember; ask: Ask }) {
+  const close = useCloseSheet()
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between gap-3">
-        <Text className="flex-1" numberOfLines={1}>
-          {memberName(member)}
-          {isMe ? ' (you)' : ''}
-        </Text>
-        <Text variant="muted">
-          {member.role === 'admin' ? 'Admin' : 'Contributor'}
-        </Text>
-      </View>
-      {canManage ? (
-        <View className="flex-row gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={() => onAsk({ kind: 'transfer', member })}
-          >
-            <Text>Make admin</Text>
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={() => onAsk({ kind: 'remove', member })}
-          >
-            <Text className="text-destructive">Remove</Text>
-          </Button>
-        </View>
-      ) : null}
-    </View>
+    <>
+      <SheetHeader title={memberName(member)} />
+      <Button
+        variant="outline"
+        onPress={() => ask({ kind: 'transfer', member }, close)}
+      >
+        <Text>Make admin</Text>
+      </Button>
+      <Button
+        variant="outline"
+        onPress={() => ask({ kind: 'remove', member }, close)}
+      >
+        <Text className="text-expense">Remove from the group</Text>
+      </Button>
+    </>
   )
 }

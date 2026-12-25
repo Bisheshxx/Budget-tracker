@@ -153,9 +153,6 @@ function useInvalidateAfterResolve() {
         queryKey: queryKeys.recurring.recent(householdId),
       }),
       invalidateTransactionViews(queryClient, householdId),
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.reports.all(householdId),
-      }),
     ])
   }
 }

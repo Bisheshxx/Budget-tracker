@@ -1,10 +1,11 @@
 import { useCategories } from '@budget/ledger/categories/use-categories'
-import { ScrollView } from 'react-native'
-import { Button } from '@/components/ui/button'
-import { Text } from '@/components/ui/text'
-import { CategoryDot } from '@/shared/components/CategoryDot'
+import { View } from 'react-native'
+import { CategoryIcon } from '@/shared/components/CategoryIcon'
+import { Chip } from '@/shared/components/Chip'
 
-// Pick a category from the active Household's list, as a row of chips.
+const NONE = { id: '', name: 'Uncategorized', icon: null }
+
+// Pick a category from the active Household's list, as wrapping chips.
 // '' means Uncategorized (stored as null), like the web's CategoryPicker.
 export function CategoryChips({
   value,
@@ -19,32 +20,28 @@ export function CategoryChips({
   allowNone?: boolean
 }) {
   const { categories } = useCategories()
-  const none = { id: '', name: 'Uncategorized', colorHex: null }
-  const options: { id: string; name: string; colorHex: string | null }[] = [
-    ...(allowNone ? [none] : []),
-    ...categories.filter((c) => !(c.isSystem && c.name === 'Uncategorized')),
+  const options: { id: string; name: string; icon: string | null }[] = [
+    ...(allowNone ? [NONE] : []),
+    ...categories.filter((c) => !(c.isSystem && c.name === NONE.name)),
   ]
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerClassName="gap-2"
+    <View
+      className="flex-row flex-wrap gap-2"
+      role="radiogroup"
       aria-labelledby={labelId}
     >
       {options.map((category) => (
-        <Button
+        <Chip
           key={category.id || 'none'}
-          size="sm"
-          variant={category.id === value ? 'secondary' : 'outline'}
-          className={category.id === value ? 'border border-foreground' : ''}
-          aria-selected={category.id === value}
+          label={category.name}
+          selected={category.id === value}
           onPress={() => onChange(category.id)}
-        >
-          <CategoryDot colorHex={category.colorHex} size={8} />
-          <Text>{category.name}</Text>
-        </Button>
+          icon={(color) => (
+            <CategoryIcon name={category.icon} size={16} color={color} />
+          )}
+        />
       ))}
-    </ScrollView>
+    </View>
   )
 }

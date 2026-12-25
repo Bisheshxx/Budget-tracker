@@ -24,7 +24,8 @@ export function GoalEmailSwitch() {
 
   return (
     <SwitchRow
-      label="Email me when I meet a goal"
+      label="Goal emails"
+      description="Email me when I meet a goal."
       value={profile?.goalEmailsEnabled ?? false}
       disabled={saving || !profile}
       onChange={(enabled) => void change(enabled)}

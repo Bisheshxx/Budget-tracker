@@ -104,11 +104,14 @@ export const queryKeys = {
     all: (householdId: string) => ['reports', householdId] as const,
     report: (householdId: string, view: string, windowKey: string) =>
       ['reports', householdId, view, windowKey] as const,
+    /** Spending per day over a half-open date range. */
+    daily: (householdId: string, range: { start: string; end: string }) =>
+      ['reports', householdId, 'daily', range.start, range.end] as const,
   },
 }
 
-// Refresh everything derived from a Household's transactions that the Dashboard
-// shows: the infinite list and the Period summary, across every cached window.
+// Refresh everything derived from a Household's transactions: the infinite list,
+// the Period summary and the reports, across every cached window.
 // Goals too: their spending and met/missed status are worked out live from the
 // Personal household's expenses, and there is no realtime event for them
 // (docs/adr/0015). They refresh on a change in any Household, which is
@@ -124,6 +127,9 @@ export function invalidateTransactionViews(
     }),
     queryClient.invalidateQueries({
       queryKey: queryKeys.transactions.periodSummary(householdId),
+    }),
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.reports.all(householdId),
     }),
     invalidateGoalViews(queryClient),
   ])

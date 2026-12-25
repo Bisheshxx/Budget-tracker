@@ -1,98 +1,70 @@
-import {
-  formatMomentDate,
-  inviteUrl,
-} from '@budget/ledger/households/invite.util'
+import { formatMomentDate } from '@budget/ledger/households/invite.util'
 import { useHouseholdInvites } from '@budget/ledger/households/use-household-invites'
 import { useState } from 'react'
-import { Share, View } from 'react-native'
-import type {
-  CreatedInvite,
-  PendingInvite,
-} from '@budget/domain/types/household-member.type'
+import type { PendingInvite } from '@budget/domain/types/household-member.type'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
-import { WEB_URL } from '@/composition'
-import { alertError, confirmAction } from '@/lib/dialogs'
+import { HouseholdSheet } from '@/features/households/components/HouseholdSheet'
+import { confirmAction } from '@/lib/dialogs'
+import { FormError } from '@/shared/components/FormError'
+import { Icon } from '@/shared/components/Icon'
+import { IconCircle } from '@/shared/components/IconCircle'
+import { ListRow } from '@/shared/components/ListRow'
 
-// Invite links for a group. Only a link's hash is stored, so the link itself
-// is shown once, right after it is made.
+/** A group's unused invite links, and making another. */
 export function GroupInvites({ householdId }: { householdId: string }) {
-  const { pending, create, revoke } = useHouseholdInvites(householdId)
-  const [created, setCreated] = useState<CreatedInvite | null>(null)
-  const link = created ? inviteUrl(WEB_URL, created.token) : ''
+  const { pending, revoke } = useHouseholdInvites(householdId)
+  const [inviting, setInviting] = useState(false)
+  const invites = pending.data ?? []
 
-  const createLink = async () => {
-    try {
-      setCreated(await create.mutateAsync())
-    } catch (err) {
-      alertError(err, 'Could not create an invite link')
-    }
-  }
-  const share = () => {
-    Share.share({ message: link }).catch((err: unknown) =>
-      alertError(err, 'Could not share the link'),
-    )
-  }
   const askRevoke = (invite: PendingInvite) =>
     confirmAction({
       title: 'Revoke this invite?',
       description: 'Its link stops working.',
       confirm: 'Revoke',
       failure: 'Could not revoke the invite',
-      run: async () => {
-        await revoke.mutateAsync(invite.id)
-        if (created?.id === invite.id) setCreated(null)
-      },
+      run: () => revoke.mutateAsync(invite.id),
     })
 
   return (
-    <View className="gap-4">
-      <Text variant="muted">
-        Anyone who opens an invite link can join as a contributor. Each link
-        works once and expires after 7 days.
-      </Text>
-      {created ? (
-        <View className="gap-3 rounded-2xl bg-muted p-4">
-          <Text selectable className="text-sm">
-            {link}
-          </Text>
-          <Button onPress={share}>
-            <Text>Share link</Text>
-          </Button>
-          <Text variant="muted">
-            Share it now. For safety it is not shown again.
-          </Text>
-        </View>
-      ) : null}
-      <Button
-        variant="outline"
-        disabled={create.isPending}
-        onPress={() => void createLink()}
-      >
-        <Text>{create.isPending ? 'Creating…' : 'Create invite link'}</Text>
-      </Button>
+    <>
       {pending.isError ? (
-        <Text className="text-sm text-destructive">
-          Could not load the invites.
-        </Text>
+        <FormError message="Could not load the invites." />
       ) : null}
-      {(pending.data ?? []).map((invite) => (
-        <View
-          key={invite.id}
-          className="flex-row items-center justify-between gap-3"
-        >
-          <Text variant="muted" className="flex-1">
-            Unused link, expires {formatMomentDate(invite.expiresAt)}
-          </Text>
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={() => askRevoke(invite)}
-          >
-            <Text>Revoke</Text>
-          </Button>
-        </View>
-      ))}
-    </View>
+      {invites.length > 0 ? (
+        <Card className="px-4 py-1">
+          {invites.map((invite, index) => (
+            <ListRow
+              key={invite.id}
+              leading={
+                <IconCircle>
+                  <Icon name="link" strokeWidth={1.8} />
+                </IconCircle>
+              }
+              title="Unused link"
+              subtitle={`Expires on ${formatMomentDate(invite.expiresAt)}`}
+              trailing={
+                <Button
+                  variant="ghost"
+                  hitSlop={8}
+                  onPress={() => askRevoke(invite)}
+                >
+                  <Text>Revoke</Text>
+                </Button>
+              }
+              divider={index < invites.length - 1}
+            />
+          ))}
+        </Card>
+      ) : null}
+      <Button variant="outline" onPress={() => setInviting(true)}>
+        <Text>Invite people</Text>
+      </Button>
+      <HouseholdSheet
+        open={inviting ? 'invite' : null}
+        onClose={() => setInviting(false)}
+      />
+    </>
   )
 }

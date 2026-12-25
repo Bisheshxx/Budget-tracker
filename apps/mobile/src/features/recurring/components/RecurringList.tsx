@@ -1,116 +1,94 @@
 import { useCategoryLookup } from '@budget/ledger/categories/use-category-lookup'
 import { useEntryAuthors } from '@budget/ledger/households/use-entry-authors'
 import { useRecurringTransactions } from '@budget/ledger/recurring/use-recurring'
-import { useLedger } from '@budget/ledger/use-ledger'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
 import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
-import { templateLines } from '@/features/recurring/utils/recurring-screen.util'
+import { templateLine } from '@/features/recurring/utils/recurring-screen.util'
 import { CategoryAvatar } from '@/shared/components/CategoryIcon'
+import { ListRow } from '@/shared/components/ListRow'
 import { Money } from '@/shared/components/Money'
+import { SectionTitle } from '@/shared/components/SectionTitle'
+import { useLedgerSettings } from '@/shared/hooks/use-ledger-settings'
+
+type Open = (template: RecurringTransaction) => void
 
 /** The Household's templates, active first; pressing one opens it. */
-export function RecurringList({
-  onOpen,
-}: {
-  onOpen: (template: RecurringTransaction) => void
-}) {
+export function RecurringList({ onOpen }: { onOpen: Open }) {
   const { recurringTransactions, loading, isError } = useRecurringTransactions()
+  const active = recurringTransactions.filter((r) => r.active)
+  const stopped = recurringTransactions.filter((r) => !r.active)
 
-  if (loading) return <Text variant="muted">Loading…</Text>
-  if (isError) {
-    return (
-      <Text variant="muted">
-        Couldn't load your recurring transactions. Pull to try again.
-      </Text>
-    )
-  }
   if (recurringTransactions.length === 0) {
     return (
-      <Text variant="muted">
-        You haven't set up any recurring transactions yet. Add fixed costs like
-        rent or a gym membership, or income like a paycheck, so they post
-        automatically when due.
-      </Text>
+      <Card className="p-[18px]">
+        <Text variant="muted">{emptyText(loading, isError)}</Text>
+      </Card>
     )
   }
-
   return (
     <>
-      <Templates
-        templates={recurringTransactions.filter((r) => r.active)}
-        onOpen={onOpen}
-      />
-      <Templates
-        title="Deactivated"
-        templates={recurringTransactions.filter((r) => !r.active)}
-        onOpen={onOpen}
-      />
+      {active.length > 0 ? (
+        <Templates templates={active} onOpen={onOpen} />
+      ) : null}
+      {stopped.length > 0 ? (
+        <View className="gap-2.5">
+          <SectionTitle small title="Deactivated" />
+          <Templates templates={stopped} onOpen={onOpen} />
+        </View>
+      ) : null}
     </>
   )
 }
 
+function emptyText(loading: boolean, isError: boolean) {
+  if (loading) return 'Loading…'
+  return isError
+    ? "Couldn't load your recurring transactions. Pull to try again."
+    : 'Nothing repeats yet. Add rent, a membership or your salary.'
+}
+
 function Templates({
-  title,
   templates,
   onOpen,
 }: {
-  title?: string
   templates: RecurringTransaction[]
-  onOpen: (template: RecurringTransaction) => void
+  onOpen: Open
 }) {
-  if (templates.length === 0) return null
-  return (
-    <View className="gap-2">
-      {title ? <Text variant="muted">{title}</Text> : null}
-      <Card className="gap-0 overflow-hidden py-2">
-        {templates.map((template) => (
-          <TemplateRow
-            key={template.id}
-            template={template}
-            onPress={() => onOpen(template)}
-          />
-        ))}
-      </Card>
-    </View>
-  )
-}
-
-function TemplateRow({
-  template,
-  onPress,
-}: {
-  template: RecurringTransaction
-  onPress: () => void
-}) {
-  const { ledger, today } = useLedger()
+  const { currency, today } = useLedgerSettings()
   const { categoryFor } = useCategoryLookup()
   const { authorOf } = useEntryAuthors()
-  const owner = authorOf({ createdBy: template.createdBy })
 
   return (
-    <Pressable
-      role="button"
-      className="flex-row items-center gap-3 px-4 py-3 active:bg-accent"
-      onPress={onPress}
-    >
-      <CategoryAvatar category={categoryFor(template.categoryId)} />
-      <View className="flex-1">
-        <Text className="font-medium" numberOfLines={1}>
-          {template.name}
-        </Text>
-        {templateLines(template, today, owner).map((line) => (
-          <Text key={line} variant="muted" className="text-xs">
-            {line}
-          </Text>
-        ))}
-      </View>
-      <Money
-        cents={template.amountCents}
-        currency={ledger?.currency ?? 'USD'}
-        tone={template.kind}
-      />
-    </Pressable>
+    <Card className="px-4 py-1">
+      {templates.map((template, index) => {
+        const income = template.kind === 'income'
+        return (
+          <ListRow
+            key={template.id}
+            leading={
+              <CategoryAvatar category={categoryFor(template.categoryId)} />
+            }
+            title={template.name}
+            subtitle={templateLine(
+              template,
+              today,
+              authorOf({ createdBy: template.createdBy }),
+            )}
+            trailing={
+              <Money
+                cents={income ? template.amountCents : -template.amountCents}
+                currency={currency}
+                tone={income ? 'income' : 'neutral'}
+                signed={income}
+              />
+            }
+            divider={index < templates.length - 1}
+            onPress={() => onOpen(template)}
+          />
+        )
+      })}
+    </Card>
   )
 }

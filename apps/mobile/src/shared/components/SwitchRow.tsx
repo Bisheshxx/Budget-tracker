@@ -20,8 +20,8 @@ export function SwitchRow({
   return (
     <View className="flex-row items-center justify-between gap-4">
       <View className="flex-1 gap-0.5">
-        <Text className="text-sm font-medium">{label}</Text>
-        {description ? <Text variant="muted">{description}</Text> : null}
+        <Text className="font-semibold">{label}</Text>
+        {description ? <Text variant="caption">{description}</Text> : null}
       </View>
       <Switch
         aria-label={label}

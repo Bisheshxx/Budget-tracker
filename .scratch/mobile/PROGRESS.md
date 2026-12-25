@@ -193,3 +193,23 @@ openUrl })`: refresh token in `expo-secure-store` (null deletes);
 - Check the Expo SDK 58 docs before using an Expo API
   (`https://docs.expo.dev/versions/v58.0.0/`); `apps/mobile/AGENTS.md` says
   the same.
+
+## Graphite prototype, screen by screen (2026-12-25)
+
+The app was rebuilt to match the "Graphite" prototype in light and dark, sheets
+included, instead of looking like the web.
+
+- Foundation: Manrope, `ink`/`segment`/`scrim`/shadow tokens, `Sheet`, `Chip`,
+  `Segmented`, `DateChips` (native picker), toasts, `ScreenHeader`.
+- Adding an entry, switching or creating a group, joining, and the profile are
+  sheets now: `/add`, `/join`, `/new-group` and `/profile` are gone. Recurring is
+  under Home and Categories/Group are under Settings, so the tab bar stays.
+- Where the prototype and the product differ, the product's rules won: goals are
+  a spending limit with a reward (ADR 0015), not savings; built-in categories
+  can't be edited; recurring also offers "every 2 weeks" and "by weekday".
+- Kept although the prototype doesn't show them: editing an entry, group
+  management, joining with a link, past goals, goal emails, time-zone search.
+- Dropped libraries. Mobile: `@rn-primitives/*`, `tailwindcss-animate`. Web:
+  `@tailwindcss/typography`, `@tanstack/router-plugin` (comes with Start),
+  `@vitest/coverage-v8`, its own `prettier` (the root has it).
+- Seen in the iOS simulator in both modes. Not yet on a phone or on Android.

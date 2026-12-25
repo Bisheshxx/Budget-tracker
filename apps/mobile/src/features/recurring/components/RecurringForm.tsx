@@ -1,8 +1,5 @@
 import {
-  BLANK_RECURRING,
-  FREQUENCY_OPTIONS,
   KIND_OPTIONS,
-  MONTHLY_RULE_OPTIONS,
   NTH_OPTIONS,
   WEEKDAY_OPTIONS,
 } from '@budget/ledger/recurring/recurring-form.util'
@@ -14,9 +11,9 @@ import {
   useCreateRecurring,
   useUpdateRecurring,
 } from '@budget/ledger/recurring/use-recurring'
-import { useLedger } from '@budget/ledger/use-ledger'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
 import { View } from 'react-native'
 import type { Control } from 'react-hook-form'
 import type {
@@ -24,75 +21,116 @@ import type {
   RecurringInput,
 } from '@budget/ledger/recurring/recurring.schema'
 import type { RecurringTransaction } from '@budget/domain/types/recurring.type'
+import type { Repeat } from '@/features/recurring/utils/recurring-screen.util'
 import { FormField } from '@/components/FormField'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
-import { scheduleFields } from '@/features/recurring/utils/recurring-screen.util'
+import {
+  REPEAT_OPTIONS,
+  firstPostingOptions,
+  newRecurringValues,
+  postingToast,
+  repeatFields,
+  repeatOf,
+  schedulePreview,
+} from '@/features/recurring/utils/recurring-screen.util'
 import { errorMessage } from '@/lib/errors'
+import { showToast } from '@/lib/toast-store'
 import { CategoryChips } from '@/shared/components/CategoryChips'
-import { DateField } from '@/shared/components/DateField'
+import { DateChips } from '@/shared/components/DateChips'
 import { FormError } from '@/shared/components/FormError'
 import { OptionChips } from '@/shared/components/OptionChips'
 import { Segmented } from '@/shared/components/Segmented'
+import { useCloseSheet } from '@/shared/components/Sheet'
 import { AmountField, TextField } from '@/shared/components/TextField'
+import { useLedgerSettings } from '@/shared/hooks/use-ledger-settings'
 
 type RecurringControl = Control<RecurringFormValues, unknown, RecurringInput>
 
 // Create a Recurring Transaction template, or edit one when `template` is
-// passed, with the same schema and choices as the web form.
+// passed, with the same schema as the web form.
 export function RecurringForm({
   template,
-  onDone,
 }: {
   template?: RecurringTransaction
-  onDone: () => void
 }) {
+  const { currency, today } = useLedgerSettings()
+  const close = useCloseSheet()
   const createRecurring = useCreateRecurring()
   const updateRecurring = useUpdateRecurring()
-  const { today } = useLedger()
-  const form = useForm<RecurringFormValues, unknown, RecurringInput>({
-    resolver: zodResolver(recurringSchema),
-    defaultValues: template
-      ? recurringToFormValues(template)
-      : { ...BLANK_RECURRING, firstDueDate: today },
-  })
-  const { control, formState } = form
+  const [initial] = useState(() =>
+    template ? recurringToFormValues(template) : newRecurringValues(today),
+  )
+  const { control, watch, setValue, handleSubmit, setError, formState } =
+    useForm<RecurringFormValues, unknown, RecurringInput>({
+      resolver: zodResolver(recurringSchema),
+      defaultValues: initial,
+    })
+  const { isSubmitting, errors } = formState
+  const values = watch()
 
-  const onSubmit = form.handleSubmit(async (input) => {
+  const setRepeat = (repeat: Repeat) => {
+    const { frequency, monthlyRuleType } = repeatFields(repeat)
+    setValue('frequency', frequency)
+    setValue('monthlyRuleType', monthlyRuleType)
+    // Whichever fields the saved schedule didn't have start as a new one's.
+    const fresh = newRecurringValues(today)
+    for (const name of [
+      'firstDueDate',
+      'monthlyNth',
+      'monthlyWeekday',
+    ] as const) {
+      if (!values[name]) setValue(name, fresh[name])
+    }
+  }
+
+  const onSubmit = handleSubmit(async (input) => {
     try {
-      if (template)
+      if (template) {
         await updateRecurring.mutateAsync({ id: template.id, input })
-      else await createRecurring.mutateAsync(input)
-      onDone()
+        showToast(`Saved ${input.name}`)
+      } else {
+        await createRecurring.mutateAsync(input)
+        showToast(postingToast(input.name, input))
+      }
+      close()
     } catch (err) {
-      form.setError('root', {
+      setError('root', {
         message: errorMessage(err, 'Could not save the recurring transaction'),
       })
     }
   })
 
   return (
-    <View className="gap-5">
-      <FormField
+    <>
+      <Controller
         control={control}
         name="kind"
-        label="Type"
-        render={(field, labelId) => (
+        render={({ field }) => (
           <Segmented
+            label="Type"
             options={KIND_OPTIONS}
             value={field.value}
             onChange={field.onChange}
-            labelId={labelId}
           />
         )}
       />
-      <TextField
-        control={control}
-        name="name"
-        label="Name"
-        placeholder="e.g. Rent"
-      />
-      <AmountField control={control} name="amount" label="Default amount" />
+      <View className="flex-row gap-3">
+        <TextField
+          control={control}
+          name="name"
+          label="Name"
+          placeholder="e.g. Gym membership"
+          fieldClassName="flex-[1.4]"
+        />
+        <AmountField
+          control={control}
+          name="amount"
+          label="Amount"
+          fieldClassName="flex-1"
+        />
+      </View>
       <FormField
         control={control}
         name="categoryId"
@@ -109,119 +147,81 @@ export function RecurringForm({
       <FormField
         control={control}
         name="frequency"
-        label="Frequency"
-        render={(field, labelId) => (
-          <Segmented
-            options={FREQUENCY_OPTIONS}
-            value={field.value}
-            onChange={field.onChange}
+        label="Repeats"
+        render={(_field, labelId) => (
+          <OptionChips
             labelId={labelId}
+            options={REPEAT_OPTIONS}
+            value={repeatOf(values)}
+            onChange={setRepeat}
           />
         )}
       />
-      <ScheduleFields
-        control={control}
-        show={scheduleFields({
-          frequency: form.watch('frequency'),
-          monthlyRuleType: form.watch('monthlyRuleType'),
-        })}
-        today={today}
-      />
-
-      <FormError message={formState.errors.root?.message} />
-      <Button disabled={formState.isSubmitting} onPress={() => void onSubmit()}>
-        <Text>
-          {formState.isSubmitting
-            ? 'Saving…'
-            : template
-              ? 'Save changes'
-              : 'Add recurring transaction'}
-        </Text>
-      </Button>
-    </View>
-  )
-}
-
-/** When it repeats: a first due date, or an nth weekday of the month. */
-function ScheduleFields({
-  control,
-  show,
-  today,
-}: {
-  control: RecurringControl
-  show: ReturnType<typeof scheduleFields>
-  today: string
-}) {
-  return (
-    <>
-      {show.monthlyRule ? (
-        <ChipsField
-          control={control}
-          name="monthlyRuleType"
-          label="Repeats on"
-          options={MONTHLY_RULE_OPTIONS}
-        />
-      ) : null}
-      {show.nthWeekday ? (
-        <>
-          <ChipsField
-            control={control}
-            name="monthlyNth"
-            label="Occurrence"
-            options={NTH_OPTIONS}
-          />
-          <ChipsField
-            control={control}
-            name="monthlyWeekday"
-            label="Weekday"
-            options={WEEKDAY_OPTIONS}
-          />
-        </>
-      ) : null}
-      {show.firstDueDate ? (
+      {repeatOf(values) === 'nth-weekday' ? (
+        <WeekdayFields control={control} />
+      ) : (
         <FormField
           control={control}
           name="firstDueDate"
-          label="First due date"
+          label="First posting"
           render={(field, labelId) => (
-            <DateField
+            <DateChips
               labelId={labelId}
-              // Blank when the template was on an nth-weekday rule: the picker
-              // needs a day to show, and picking one sets it.
+              options={firstPostingOptions(today)}
               value={(field.value as string) || today}
               onChange={field.onChange}
             />
           )}
         />
-      ) : null}
+      )}
+      <FormError message={errors.root?.message} />
+      <Card flat className="px-4 py-3.5">
+        <Text className="font-semibold text-[14px]">
+          {schedulePreview(values, currency, today)}
+        </Text>
+      </Card>
+      <Button disabled={isSubmitting} onPress={() => void onSubmit()}>
+        <Text>{submitLabel(isSubmitting, template !== undefined)}</Text>
+      </Button>
     </>
   )
 }
 
-function ChipsField({
-  control,
-  name,
-  label,
-  options,
-}: {
-  control: RecurringControl
-  name: 'monthlyRuleType' | 'monthlyNth' | 'monthlyWeekday'
-  label: string
-  options: readonly { value: string; label: string }[]
-}) {
+function submitLabel(isSubmitting: boolean, isEdit: boolean) {
+  if (isSubmitting) return 'Saving…'
+  return isEdit ? 'Save changes' : 'Save recurring'
+}
+
+/** Which weekday of the month, e.g. the last Friday. */
+function WeekdayFields({ control }: { control: RecurringControl }) {
   return (
-    <FormField
-      control={control}
-      name={name}
-      label={label}
-      render={(field, labelId) => (
-        <OptionChips
-          labelId={labelId}
-          options={options}
-          value={field.value as string}
-          onChange={field.onChange}
-        />
-      )}
-    />
+    <>
+      <FormField
+        control={control}
+        name="monthlyNth"
+        label="Which one"
+        render={(field, labelId) => (
+          <OptionChips
+            labelId={labelId}
+            options={NTH_OPTIONS}
+            value={field.value as string}
+            onChange={field.onChange}
+          />
+        )}
+      />
+      <FormField
+        control={control}
+        name="monthlyWeekday"
+        label="Weekday"
+        render={(field, labelId) => (
+          <OptionChips
+            labelId={labelId}
+            options={WEEKDAY_OPTIONS}
+            value={field.value as string}
+            onChange={field.onChange}
+          />
+        )}
+      />
+    </>
   )
 }

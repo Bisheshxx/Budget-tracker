@@ -1,7 +1,8 @@
 import { BottomTabBarHeightContext } from 'expo-router/js-tabs'
 import { useContext } from 'react'
 
-const TAB_BAR_GAP = 24
+/** Kept clear above the tab bar, which itself leaves 24 under it. */
+const SPARE = 24
 const PLAIN_SPACE = 48
 
 /**
@@ -10,5 +11,5 @@ const PLAIN_SPACE = 48
  */
 export function useBottomSpace(): number {
   const tabBarHeight = useContext(BottomTabBarHeightContext)
-  return tabBarHeight === undefined ? PLAIN_SPACE : tabBarHeight + TAB_BAR_GAP
+  return tabBarHeight === undefined ? PLAIN_SPACE : tabBarHeight + SPARE
 }

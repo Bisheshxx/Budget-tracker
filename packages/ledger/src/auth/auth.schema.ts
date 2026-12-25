@@ -18,6 +18,18 @@ export const credentialsSchema = z.object({ email, password })
 
 export type CredentialsInput = z.infer<typeof credentialsSchema>
 
+// Signing up where the name is asked for at once (the mobile app); it becomes
+// the display name in Onboarding.
+export const signUpSchema = credentialsSchema.extend({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Tell us your name.')
+    .max(80, 'Name is too long'),
+})
+
+export type SignUpFormInput = z.infer<typeof signUpSchema>
+
 export const emailSchema = z.object({ email })
 
 export type EmailInput = z.infer<typeof emailSchema>

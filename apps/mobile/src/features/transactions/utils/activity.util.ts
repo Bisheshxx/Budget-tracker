@@ -2,35 +2,39 @@ import {
   formatDayLabel,
   groupByDay,
 } from '@budget/ledger/transactions/group-by-day.util'
+import { addDays } from '@budget/domain/lib/period'
 import type { Category } from '@budget/domain/types/category.type'
 import type {
-  PeriodSummary,
+  CategoryDelta,
+  PeriodReport,
+} from '@budget/domain/types/report.type'
+import type {
   Transaction,
   TransactionFilters,
   TransactionType,
 } from '@budget/domain/types/transaction.type'
+import type { PostedEntryPermissions } from '@budget/ledger/recurring/posted-permissions'
+import type { QuickAddInput } from '@budget/domain/schemas/transaction.schema'
+import { fromCents } from '@budget/domain/lib/money'
+import { entryNote } from '@/shared/utils/entry-form.util'
 
-// The decisions behind the Activity screen, kept out of the components so
+// The decisions behind Home and Activity, kept out of the components so
 // they're tested on their own.
 
-/** The Period's totals, zero until the summary has loaded. */
-export function periodTotals(summary: PeriodSummary | null) {
-  return {
-    netCents: summary?.netCents ?? 0,
-    incomeCents: summary?.incomeCents ?? 0,
-    expensesCents: summary?.expensesCents ?? 0,
-  }
+/** Every entry, not just this Period's: from before the app to next year. */
+export function allTime(today: string) {
+  return { from: '2000-01-01', to: addDays(today, 367) }
 }
 
-/** One day section of the list: its label, net, and entries. */
-export function toDaySections(transactions: Transaction[], today: string) {
+/** One day of the list: its label, net, and entries. */
+export function toDays(transactions: Transaction[], today: string) {
   return groupByDay(transactions).map((day) => ({
-    key: day.date,
+    ...day,
     title: formatDayLabel(day.date, today),
-    netCents: day.netCents,
-    data: day.transactions,
   }))
 }
+
+export type ActivityDay = ReturnType<typeof toDays>[number]
 
 /**
  * How a row reads: the note as the title with the category under it, or the
@@ -65,12 +69,69 @@ function joinParts(parts: (string | null)[]): string | null {
   return parts.filter(Boolean).join(' · ') || null
 }
 
-/** The biggest spending categories, each with its share of all spending. */
-export function topSpending(summary: PeriodSummary | null, count: number) {
-  if (!summary || summary.expensesCents === 0) return []
-  return summary.byCategory.slice(0, count).map((spend) => ({
+/** The lines of an open entry. */
+export function entryFacts({
+  transaction,
+  category,
+  household,
+  author,
+  today,
+}: {
+  transaction: Transaction
+  category: Category | null
+  household: string
+  author: string | null
+  today: string
+}) {
+  return [
+    { label: 'Category', value: category?.name ?? 'Uncategorized' },
+    {
+      label: 'Date',
+      value: formatDayLabel(transaction.transactionDate, today),
+    },
+    { label: 'Household', value: household },
+    { label: 'Added by', value: entryOrigin(transaction, author) ?? 'You' },
+  ]
+}
+
+/** What the viewer may do with an entry; their own is always theirs. */
+export function entryPermissions(
+  transaction: Transaction,
+  profileId: string | null,
+  others: PostedEntryPermissions,
+) {
+  const own = profileId !== null && transaction.createdBy === profileId
+  return {
+    own,
+    canEdit: own || others.canEdit,
+    canDelete: own || others.canUndo,
+  }
+}
+
+/** What adds a deleted entry again. */
+export function restoreInput(
+  transaction: Transaction,
+  category: Category | null,
+): QuickAddInput {
+  const { type, note, categoryId, amountCents, transactionDate } = transaction
+  return {
+    amount: fromCents(amountCents),
+    type,
+    categoryId: categoryId ?? undefined,
+    transactionDate,
+    note: entryNote(note ?? '', category?.name, type),
+  }
+}
+
+/** The biggest spending categories, each with its change since last Period. */
+export function topSpending(report: PeriodReport | null, count: number) {
+  if (!report) return []
+  const deltas = new Map<string | null, CategoryDelta>(
+    report.comparison.byCategory.map((delta) => [delta.categoryId, delta]),
+  )
+  return report.currentByCategory.slice(0, count).map((spend) => ({
     ...spend,
-    share: spend.amountCents / summary.expensesCents,
+    delta: deltas.get(spend.categoryId),
   }))
 }
 
@@ -105,21 +166,6 @@ export function emptyMessage(state: {
 }) {
   if (state.loading) return 'Loading…'
   if (state.isError) return "Couldn't load your activity. Pull to try again."
-  if (state.filters?.search) {
-    return `Nothing matches “${state.filters.search}” this period.`
-  }
-  if (state.filters?.type === 'income') return 'No income this period.'
-  if (state.filters?.type === 'expense') return 'No spending this period.'
-  return 'Nothing yet this period.'
-}
-
-/** What the end of the list shows: a page loading, the end, or nothing. */
-export function listFooter(state: {
-  count: number
-  hasNextPage: boolean
-  isFetchingNextPage: boolean
-}): 'loading' | 'end' | null {
-  if (state.isFetchingNextPage) return 'loading'
-  if (state.count > 0 && !state.hasNextPage) return 'end'
-  return null
+  if (state.filters?.search || state.filters?.type) return 'Nothing matches.'
+  return 'Nothing here yet.'
 }

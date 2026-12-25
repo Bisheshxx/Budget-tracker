@@ -8,21 +8,14 @@
     "apps/mobile/src/lib/utils.ts"
   ],
   "ignoreDependencies": [
-    "fallow",
-    "lucide-react",
     "class-variance-authority",
     "radix-ui",
-    "eslint-import-resolver-typescript",
     "zod",
-    "expo-font",
-    "expo-splash-screen",
+    "eslint-import-resolver-typescript",
     "expo-system-ui",
     "expo-updates",
-    "expo-web-browser",
     "react-native-reanimated",
-    "react-native-worklets",
-    "@rn-primitives/label",
-    "@rn-primitives/slot"
+    "react-native-worklets"
   ],
   "ignorePatterns": [
     "apps/web/src/lib/database.types.ts",

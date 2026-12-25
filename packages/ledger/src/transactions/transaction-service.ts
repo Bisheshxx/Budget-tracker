@@ -50,6 +50,26 @@ export class TransactionService {
     return rollup(transactions)
   }
 
+  // What was spent on each day of a range, in cents. A day with no spending is
+  // left out.
+  async getDailySpending(
+    householdId: string,
+    range: PeriodRange,
+  ): Promise<Record<string, number>> {
+    const transactions = await this.repo.listInRange(
+      householdId,
+      range.start,
+      range.end,
+    )
+    const spent: Partial<Record<string, number>> = {}
+    for (const tx of transactions) {
+      if (tx.type !== 'expense') continue
+      spent[tx.transactionDate] =
+        (spent[tx.transactionDate] ?? 0) + tx.amountCents
+    }
+    return spent as Record<string, number>
+  }
+
   // Validates via the shared schema (the backstop, not just the UI), converts the
   // display-unit amount to integer cents, and persists. An empty categoryId means
   // Uncategorized (stored as null).

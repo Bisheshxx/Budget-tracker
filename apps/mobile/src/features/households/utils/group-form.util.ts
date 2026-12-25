@@ -3,7 +3,7 @@ import type { Household } from '@budget/domain/types/household.type'
 import type { UserProfile } from '@budget/domain/types/user-profile.type'
 import type {
   CreateHouseholdFormValues,
-  HouseholdSettingsFormValues,
+  HouseholdSettingsInput,
 } from '@budget/ledger/households/household.schema'
 
 type Currency = (typeof CURRENCIES)[number]
@@ -25,15 +25,16 @@ export function newGroupValues(
   }
 }
 
-export function groupSettingsValues(
+/** A Household's settings as they are, to change one of them. */
+export function settingsOf(
   household: Household,
   deviceZone: string,
-): HouseholdSettingsFormValues {
+): HouseholdSettingsInput {
   return {
     name: household.name,
-    // A free string in the row; the schema re-validates it on save.
+    // A free string in the row; the service checks it on save.
     currency: household.currency as Currency,
-    periodStartDay: String(household.periodStartDay),
+    periodStartDay: household.periodStartDay,
     timeZone: household.timeZone ?? deviceZone,
     permissions: household.permissions,
   }

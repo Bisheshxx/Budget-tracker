@@ -1,9 +1,10 @@
 import { useHouseholds } from '@budget/ledger/households/use-households'
 import { PinLedger } from '@budget/ledger/use-ledger'
 import type { Goal } from '@budget/domain/types/goal.type'
-import { Text } from '@/components/ui/text'
 import { rewardExpenseDefaults } from '@/features/goals/utils/goal-screen.util'
+import { FormError } from '@/shared/components/FormError'
 import { QuickAddForm } from '@/shared/components/QuickAddForm'
+import { SheetHeader } from '@/shared/components/Sheet'
 
 // "Add reward expense": the ordinary entry form, prefilled with the Reward.
 // It always writes to the Personal household, the ledger Goals measure, even
@@ -13,25 +14,29 @@ export function RewardExpenseForm({
   onDone,
 }: {
   goal: Goal
-  onDone: () => void
+  /** Called once it is saved, instead of closing the sheet. */
+  onDone?: () => void
 }) {
   const { households, loading } = useHouseholds()
   const personal = households.find((household) => household.isPersonal)
 
-  if (!personal) {
-    return loading ? null : (
-      <Text className="text-sm text-destructive">
-        Your personal ledger couldn't be loaded. Try again.
-      </Text>
-    )
-  }
   return (
-    <PinLedger householdId={personal.id}>
-      <QuickAddForm
-        defaults={rewardExpenseDefaults(goal)}
-        submitLabel="Add expense"
-        onDone={onDone}
+    <>
+      <SheetHeader
+        title="Add reward expense"
+        description="Saved to your Personal household."
       />
-    </PinLedger>
+      {personal ? (
+        <PinLedger householdId={personal.id}>
+          <QuickAddForm
+            defaults={rewardExpenseDefaults(goal)}
+            onDone={onDone}
+          />
+        </PinLedger>
+      ) : null}
+      {!personal && !loading ? (
+        <FormError message="Your Personal household couldn't be loaded. Try again." />
+      ) : null}
+    </>
   )
 }

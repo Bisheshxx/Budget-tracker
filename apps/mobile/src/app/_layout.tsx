@@ -2,8 +2,12 @@ import '../global.css'
 
 import { AuthProvider, useAuth } from '@budget/ledger/auth/auth-context'
 import { ServicesProvider } from '@budget/ledger/services-context'
-import { PortalHost } from '@rn-primitives/portal'
+import { Manrope_400Regular } from '@expo-google-fonts/manrope/400Regular'
+import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold'
+import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold'
+import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
@@ -13,10 +17,20 @@ import { oauthRedirectUrl, services } from '@/composition'
 import { applyStoredAppearance } from '@/lib/appearance'
 import { queryClient } from '@/lib/query-client'
 import { themeColors } from '@/lib/theme'
+import { ToastHost } from '@/shared/components/ToastHost'
 
 // Keep the splash screen up until the stored session has been resolved, so a
-// signed-in user never sees the sign-in screen flash by.
+// signed-in user never sees the sign-in screen flash by, and the font is in.
 void SplashScreen.preventAutoHideAsync()
+
+// One family per weight: Android can't pick a weight out of a single one. The
+// Tailwind config names these for font-normal, font-bold and the rest.
+const FONTS = {
+  Manrope_400Regular,
+  Manrope_600SemiBold,
+  Manrope_700Bold,
+  Manrope_800ExtraBold,
+}
 
 // Before the first render, so the app never flashes the other scheme.
 applyStoredAppearance(services.preferences)
@@ -27,7 +41,7 @@ export default function RootLayout() {
       <ServicesProvider services={services}>
         <AuthProvider oauthRedirectUrl={oauthRedirectUrl}>
           <RootNavigator />
-          <PortalHost />
+          <ToastHost />
         </AuthProvider>
       </ServicesProvider>
     </QueryClientProvider>
@@ -40,12 +54,15 @@ function RootNavigator() {
   const { session, loading } = useAuth()
   const { colorScheme } = useColorScheme()
   const colors = themeColors(colorScheme)
+  // A font that fails to load leaves the phone's own, not a blank app.
+  const [fontsLoaded, fontError] = useFonts(FONTS)
+  const ready = !loading && (fontsLoaded || fontError !== null)
 
   useEffect(() => {
-    if (!loading) void SplashScreen.hideAsync()
-  }, [loading])
+    if (ready) void SplashScreen.hideAsync()
+  }, [ready])
 
-  if (loading) return null
+  if (!ready) return null
 
   return (
     <>

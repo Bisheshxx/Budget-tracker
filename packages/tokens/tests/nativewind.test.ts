@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  nativewindBase,
-  nativewindColors,
-  nativewindRadius,
-  toChannels,
-} from '#/nativewind.ts'
+import { nativewindBase, nativewindColors, toChannels } from '#/nativewind.ts'
 import { palette } from '#/palette.ts'
 
 describe('nativewind theme', () => {
@@ -40,9 +35,5 @@ describe('nativewind theme', () => {
     expect(
       base['@media (prefers-color-scheme: dark)'][':root']['--primary'],
     ).toBe(toChannels(palette.dark.primary))
-  })
-
-  it('derives the smaller radii from the web radius', () => {
-    expect(nativewindRadius().lg).toBe('0.625rem')
   })
 })

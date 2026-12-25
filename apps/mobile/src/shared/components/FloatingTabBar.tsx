@@ -2,11 +2,11 @@ import { BottomTabBarHeightCallbackContext } from 'expo-router/js-tabs'
 import { useContext } from 'react'
 import { Platform, Pressable, View } from 'react-native'
 import type { BottomTabBarProps } from 'expo-router/js-tabs'
+import type { IconName } from '@/shared/constants/icon-paths.constant'
 import { useKeyboardShown } from '@/lib/use-keyboard-shown'
-import { useThemeColors } from '@/lib/use-theme-colors'
+import { useShadows } from '@/lib/use-shadows'
 import { cn } from '@/lib/utils'
-
-const ICON_SIZE = 22
+import { Icon } from '@/shared/components/Icon'
 
 /** On Android the bar clears the system's own navigation buttons. */
 const bottomGap = (inset: number) => (Platform.OS === 'ios' ? 24 : inset + 12)
@@ -21,8 +21,9 @@ export function FloatingTabBar({
   emitter,
   navigateToTab,
   insets,
-}: BottomTabBarProps) {
-  const colors = useThemeColors()
+  iconFor,
+}: BottomTabBarProps & { iconFor: (route: string) => IconName }) {
+  const shadows = useShadows()
   const keyboardShown = useKeyboardShown()
   const reportHeight = useContext(BottomTabBarHeightCallbackContext)
 
@@ -45,8 +46,8 @@ export function FloatingTabBar({
     >
       <View
         role="tablist"
-        className="h-[72px] flex-row items-center justify-around rounded-full bg-card"
-        style={{ boxShadow: `0 8px 30px ${colors['floating-shadow']}` }}
+        className="h-[72px] flex-row items-center justify-around rounded-[36px] bg-card"
+        style={shadows.floating}
       >
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key]
@@ -59,15 +60,16 @@ export function FloatingTabBar({
               aria-selected={focused}
               className={cn(
                 'h-[52px] w-[52px] items-center justify-center rounded-full',
-                focused ? 'bg-foreground' : 'active:bg-muted',
+                focused ? 'bg-ink' : 'active:bg-muted',
               )}
               onPress={() => press(route.key, focused)}
             >
-              {options.tabBarIcon?.({
-                focused,
-                color: focused ? colors.background : colors['muted-foreground'],
-                size: ICON_SIZE,
-              })}
+              <Icon
+                name={iconFor(route.name)}
+                size={22}
+                strokeWidth={1.8}
+                tone={focused ? 'ink-foreground' : 'muted-foreground'}
+              />
             </Pressable>
           )
         })}

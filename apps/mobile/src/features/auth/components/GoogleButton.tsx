@@ -3,8 +3,10 @@ import { View } from 'react-native'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useGoogleSignIn } from '@/features/auth/hooks/use-google-sign-in'
+import { errorMessage } from '@/lib/errors'
+import { FormError } from '@/shared/components/FormError'
 
-export function GoogleButton() {
+export function GoogleButton({ label }: { label: string }) {
   const signInWithGoogle = useGoogleSignIn()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -15,11 +17,7 @@ export function GoogleButton() {
     try {
       await signInWithGoogle()
     } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Google sign-in failed. Try again.',
-      )
+      setError(errorMessage(err, 'Google sign-in failed. Try again.'))
     } finally {
       setBusy(false)
     }
@@ -27,10 +25,18 @@ export function GoogleButton() {
 
   return (
     <View className="gap-2">
-      <Button variant="outline" disabled={busy} onPress={() => void onPress()}>
-        <Text>{busy ? 'Opening Google…' : 'Continue with Google'}</Text>
+      <Button
+        variant="outline"
+        className="gap-2.5"
+        disabled={busy}
+        onPress={() => void onPress()}
+      >
+        <Text className="font-extrabold text-[17px]" aria-hidden>
+          G
+        </Text>
+        <Text>{busy ? 'Opening Google…' : label}</Text>
       </Button>
-      {error ? <Text className="text-sm text-destructive">{error}</Text> : null}
+      <FormError message={error} />
     </View>
   )
 }

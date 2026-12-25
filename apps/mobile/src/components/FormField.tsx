@@ -7,8 +7,8 @@ import type {
   FieldPath,
   FieldValues,
 } from 'react-hook-form'
-import { Label } from '@/components/ui/label'
 import { Text } from '@/components/ui/text'
+import { FormError } from '@/shared/components/FormError'
 
 // The mobile twin of the web's shadcn Form field: a label, the control and
 // the zod message under it, bound through react-hook-form's Controller. The
@@ -23,6 +23,7 @@ export function FormField<
   name,
   label,
   description,
+  className,
   render,
 }: {
   control: Control<TValues, unknown, TOutput>
@@ -30,6 +31,7 @@ export function FormField<
   label: string
   /** A line of help under the control. */
   description?: string
+  className?: string
   render: (
     field: ControllerRenderProps<TValues, TName>,
     labelId: string,
@@ -41,15 +43,15 @@ export function FormField<
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <View className="gap-2">
-          <Label nativeID={labelId}>{label}</Label>
-          {render(field, labelId)}
-          {description ? <Text variant="muted">{description}</Text> : null}
-          {fieldState.error?.message ? (
-            <Text className="text-sm text-destructive">
-              {fieldState.error.message}
+        <View className={className}>
+          <View className="gap-1.5">
+            <Text variant="label" nativeID={labelId}>
+              {label}
             </Text>
-          ) : null}
+            {render(field, labelId)}
+            {description ? <Text variant="caption">{description}</Text> : null}
+            <FormError message={fieldState.error?.message} />
+          </View>
         </View>
       )}
     />

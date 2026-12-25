@@ -26,11 +26,11 @@ import {
 } from 'lucide-react-native'
 import { isCategoryIconName } from '@budget/domain/constants/categories.constant'
 import { useColorScheme } from 'nativewind'
-import { View } from 'react-native'
 import type { LucideIcon } from 'lucide-react-native'
 import type { CategoryIconName } from '@budget/domain/constants/categories.constant'
 import type { Category } from '@budget/domain/types/category.type'
 import { categoryColor, themeColors } from '@/lib/theme'
+import { IconCircle } from '@/shared/components/IconCircle'
 
 // The icons a category may use, typed against the shared list so the phone,
 // the web and the stored names can't drift.
@@ -64,41 +64,46 @@ const ICONS: Record<CategoryIconName, LucideIcon> = {
 /** A category's icon; the tag for none, or one this app doesn't know. */
 export function CategoryIcon({
   name,
-  size = 18,
+  size = 20,
   color,
 }: {
   name: string | null | undefined
   size?: number
   color: string
 }) {
-  const Icon = isCategoryIconName(name) ? ICONS[name] : Tag
-  return <Icon size={size} color={color} />
+  const LucideComponent = isCategoryIconName(name) ? ICONS[name] : Tag
+  return <LucideComponent size={size} color={color} strokeWidth={1.8} />
 }
 
-/** The icon on a circle of the category's colour. */
+/** A category's icon on the grey circle, `colored` where the colour matters. */
 export function CategoryAvatar({
   category,
+  colored = false,
   size = 44,
 }: {
   category: Pick<Category, 'colorHex' | 'icon'> | null
-  size?: number
+  colored?: boolean
+  size?: 44 | 56 | 64
 }) {
   const { colorScheme } = useColorScheme()
   const colors = themeColors(colorScheme)
-  const fill =
-    categoryColor(category?.colorHex, colorScheme) ?? colors['category-gray']
+  const color = colored
+    ? (categoryColor(category?.colorHex, colorScheme) ??
+      colors['category-gray'])
+    : colors.foreground
   return (
-    <View
-      className="items-center justify-center rounded-full"
-      style={{ width: size, height: size, backgroundColor: fill }}
-    >
-      {/* Card is white in light mode and near-black in dark, where the
-          category colours are light, so the icon keeps its contrast. */}
+    <IconCircle className={SIZE_CLASS[size].circle}>
       <CategoryIcon
         name={category?.icon}
-        size={Math.round(size * 0.45)}
-        color={colors.card}
+        size={SIZE_CLASS[size].icon}
+        color={color}
       />
-    </View>
+    </IconCircle>
   )
 }
+
+const SIZE_CLASS = {
+  44: { circle: '', icon: 20 },
+  56: { circle: 'h-14 w-14', icon: 24 },
+  64: { circle: 'h-16 w-16', icon: 28 },
+} as const

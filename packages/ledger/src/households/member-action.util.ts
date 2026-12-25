@@ -7,7 +7,9 @@ export type MemberAction =
   | { kind: 'remove'; member: HouseholdMember }
   | { kind: 'transfer'; member: HouseholdMember }
 
-export function memberName(member: HouseholdMember): string {
+export function memberName(
+  member: Pick<HouseholdMember, 'displayName'>,
+): string {
   return member.displayName?.trim() || 'Unnamed member'
 }
 

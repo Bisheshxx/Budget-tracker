@@ -1,152 +1,115 @@
-import { useCategoryLookup } from '@budget/ledger/categories/use-category-lookup'
-import { useEntryAuthors } from '@budget/ledger/households/use-entry-authors'
 import { useTransactionsInfinite } from '@budget/ledger/transactions/use-transactions'
-import { useLedger } from '@budget/ledger/use-ledger'
-import { useMemo, useState } from 'react'
-import {
-  ActivityIndicator,
-  RefreshControl,
-  SectionList,
-  View,
-} from 'react-native'
+import { useState } from 'react'
+import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
+import type { ReactNode } from 'react'
 import type { Transaction } from '@budget/domain/types/transaction.type'
-import type { TypeFilter } from '@/features/transactions/utils/activity.util'
+import type {
+  ActivityDay,
+  TypeFilter,
+} from '@/features/transactions/utils/activity.util'
 import { Text } from '@/components/ui/text'
 import { ActivityFilters } from '@/features/transactions/components/ActivityFilters'
-import { TransactionRow } from '@/features/transactions/components/TransactionRow'
+import { EntryRows } from '@/features/transactions/components/EntryRows'
 import { TransactionSheet } from '@/features/transactions/components/TransactionSheet'
 import {
+  allTime,
   emptyMessage,
-  listFooter,
-  toDaySections,
+  toDays,
   toFilters,
 } from '@/features/transactions/utils/activity.util'
-import { cn } from '@/lib/utils'
-import { Money } from '@/shared/components/Money'
+import { useThemeColors } from '@/lib/use-theme-colors'
+import { SCREEN_PADDING, SCREEN_TOP } from '@/shared/components/Screen'
 import { useBottomSpace } from '@/shared/hooks/use-bottom-space'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh'
+import { money } from '@/shared/utils/money-text.util'
+import { useLedgerSettings } from '@/shared/hooks/use-ledger-settings'
 
 /** How long typing must pause before the list searches. */
 const SEARCH_DELAY_MS = 300
+const GAP = 14
 
-// The Activity list: this Period's entries for the active Household, one card
-// per day, loaded a cursor page at a time as the user scrolls (never one big
-// fetch). Pressing an entry opens it for editing.
-export function ActivityList() {
-  const { ledger, today } = useLedger()
-  const currency = ledger?.currency ?? 'USD'
-  const { categoryFor } = useCategoryLookup()
-  const { authorOf } = useEntryAuthors()
+// Every entry of the active Household, one card per day, loaded a cursor page
+// at a time as the user scrolls (never one big fetch). The screen's header
+// and the filters scroll with it. Pressing an entry opens it.
+export function ActivityList({ header }: { header: ReactNode }) {
+  const { today } = useLedgerSettings()
+  const colors = useThemeColors()
   const refresh = usePullToRefresh()
   const paddingBottom = useBottomSpace()
-  const [editing, setEditing] = useState<Transaction | null>(null)
+  const [open, setOpen] = useState<Transaction | null>(null)
   const [search, setSearch] = useState('')
   const [type, setType] = useState<TypeFilter>('all')
   const filters = toFilters(type, useDebouncedValue(search, SEARCH_DELAY_MS))
-  const {
-    transactions,
-    loading,
-    isError,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-  } = useTransactionsInfinite(filters)
-
-  const sections = useMemo(
-    () => toDaySections(transactions, today),
-    [transactions, today],
-  )
-  const footer = listFooter({
-    count: transactions.length,
-    hasNextPage,
-    isFetchingNextPage,
-  })
+  const list = useTransactionsInfinite({ ...allTime(today), ...filters })
 
   return (
     <>
-      <ActivityFilters
-        search={search}
-        onSearchChange={setSearch}
-        type={type}
-        onTypeChange={setType}
-      />
-      <SectionList<Transaction, (typeof sections)[number]>
-        sections={sections}
-        keyExtractor={(tx) => tx.id}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom }}
+      <FlatList
+        data={toDays(list.transactions, today)}
+        keyExtractor={(day) => day.date}
+        contentContainerStyle={{
+          gap: GAP,
+          paddingHorizontal: SCREEN_PADDING,
+          paddingTop: SCREEN_TOP,
+          paddingBottom,
+        }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        stickySectionHeadersEnabled={false}
-        renderSectionHeader={({ section }) => (
-          <View className="flex-row items-center justify-between px-1 pb-2 pt-4">
-            <Text variant="muted" className="font-medium">
-              {section.title}
-            </Text>
-            <Money
-              cents={section.netCents}
-              currency={currency}
-              signed
-              className="text-sm text-muted-foreground"
+        ListHeaderComponent={
+          <View style={{ gap: GAP }}>
+            {header}
+            <ActivityFilters
+              search={search}
+              onSearchChange={setSearch}
+              type={type}
+              onTypeChange={setType}
             />
           </View>
-        )}
-        renderItem={({ item, index, section }) => (
-          <View
-            className={cn(
-              'overflow-hidden bg-card',
-              index === 0 && 'rounded-t-[22px]',
-              index === section.data.length - 1 && 'rounded-b-[22px]',
-            )}
-          >
-            <TransactionRow
-              transaction={item}
-              category={categoryFor(item.categoryId)}
-              currency={currency}
-              author={authorOf(item)}
-              onPress={() => setEditing(item)}
-            />
-          </View>
-        )}
+        }
+        renderItem={({ item }) => <DayCard day={item} onOpen={setOpen} />}
         onEndReachedThreshold={0.5}
         onEndReached={() => {
-          if (hasNextPage && !isFetchingNextPage) fetchNextPage()
+          if (list.hasNextPage && !list.isFetchingNextPage) list.fetchNextPage()
         }}
-        refreshControl={<RefreshControl {...refresh} />}
-        ListEmptyComponent={
-          <ListMessage>
-            {emptyMessage({ loading, isError, filters })}
-          </ListMessage>
+        refreshControl={
+          <RefreshControl {...refresh} tintColor={colors.primary} />
         }
-        ListFooterComponent={<ListFooter state={footer} />}
+        ListEmptyComponent={
+          <Text className="my-6 text-center text-muted-foreground">
+            {emptyMessage({ ...list, filters })}
+          </Text>
+        }
+        ListFooterComponent={
+          list.isFetchingNextPage ? (
+            <ActivityIndicator className="py-2" />
+          ) : undefined
+        }
       />
-      <TransactionSheet
-        transaction={editing}
-        onClose={() => setEditing(null)}
-      />
+      <TransactionSheet transaction={open} onClose={() => setOpen(null)} />
     </>
   )
 }
 
-function ListFooter({ state }: { state: 'loading' | 'end' | null }) {
-  if (state === 'loading') {
-    return (
-      <View className="flex-row items-center justify-center gap-2 py-4">
-        <ActivityIndicator />
-        <Text variant="muted">Loading more…</Text>
-      </View>
-    )
-  }
-  if (state === 'end') {
-    return <ListMessage>That's everything this period.</ListMessage>
-  }
-  return null
-}
-
-function ListMessage({ children }: { children: string }) {
+function DayCard({
+  day,
+  onOpen,
+}: {
+  day: ActivityDay
+  onOpen: (transaction: Transaction) => void
+}) {
+  const { currency } = useLedgerSettings()
   return (
-    <Text variant="muted" className="py-6 text-center">
-      {children}
-    </Text>
+    <View className="gap-1.5">
+      <View className="flex-row items-center justify-between gap-3 px-1 pt-1">
+        <Text variant="label" className="font-bold">
+          {day.title}
+        </Text>
+        <Text variant="label" className="font-bold tabular-nums">
+          {money(day.netCents, currency, { signed: true })}
+        </Text>
+      </View>
+      <EntryRows transactions={day.transactions} onOpen={onOpen} />
+    </View>
   )
 }
