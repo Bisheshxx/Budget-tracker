@@ -14,7 +14,7 @@ Each phase ends green (lint, tests, build, fallow) and is one commit.
 - [x] 4. `@budget/ledger` + `ServicesProvider`
 - [x] 5. `@budget/tokens`
 - [ ] 6. `apps/mobile` first slice (Expo)
-- [ ] 7. CI and EAS release
+- [ ] 7. CI and EAS release (configured; not yet run)
 
 ## Phase 3: `@budget/api` — done
 
@@ -173,6 +173,22 @@ commit, then fold `src/data/index.ts` into `src/composition.ts`.
 - Gotcha: a non-interactive `pnpm install` hung after the linker change
   (waiting on the purge prompt), and again after printing "Done"; run it with
   stdin from `/dev/null` (`pnpm install < /dev/null`).
+
+## Phase 7: CI and EAS — configured, not yet run
+
+- [x] `web.yml`, `mobile.yml`: path-filtered checks. Every step was run in a
+      clean clone of the working tree (frozen install, prettier, turbo,
+      expo-doctor 20/20, iOS + Android bundle).
+- [x] `mobile-release.yml`, `mobile-update.yml`, `apps/mobile/eas.json`,
+      `expo-updates` with the `fingerprint` runtime version.
+- [x] Release guard: `apps/mobile/scripts/check-release-env.ts` stops a build or
+      update whose `EXPO_PUBLIC_API_URL` is missing or not `https`.
+- [x] `fallow-duplicates.yml`: dropped `version: 11`, which conflicts with
+      `packageManager` (`pnpm@11.10.0`) in `pnpm/action-setup`.
+- [ ] Push and see the workflows pass on GitHub.
+- [ ] One-time EAS setup (`apps/mobile/README.md`): needs the Expo, Apple and
+      Google accounts, and a deployed `https` API.
+- [ ] Confirm the app id `com.bisheshxx.budget` before the first store upload.
 
 ## Notes
 
