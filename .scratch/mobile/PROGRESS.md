@@ -48,18 +48,32 @@ Each step ends green (typecheck, lint, tests, fallow, `expo-doctor`,
     `expo export` iOS + Android; Tailwind CLI output checked by hand (vars,
     dark block, `active:bg-foreground/90`). **Not yet seen on a device**: no
     simulator on this Mac; check light/dark in Expo Go at step 8 (or sooner).
-- [ ] **3. Platform + composition root**
-  - `src/platform/mobile-platform.ts`: refresh token in `expo-secure-store`;
-    `withLock` just runs `fn` (one process); no `onStorageChange`;
-    `canSchedule: true`; `openUrl` via `expo-web-browser`/`Linking`;
-    `openEventStream` (see the decision below).
-  - `src/platform/mobile-preferences.ts`: `DevicePreferences` needs
-    synchronous reads; use `expo-sqlite/kv-store` (sync API, works in Expo
-    Go) rather than MMKV (needs a dev build).
-  - `src/composition.ts`: `createApiDataSource({ baseUrl, platform })` +
-    `createServices`, with the API URL from `EXPO_PUBLIC_API_URL`.
-  - Root layout: `QueryClientProvider` → `ServicesProvider` → `AuthProvider`.
-  - Tests for the platform adapters.
+- [x] **3. Platform + composition root**
+  - `src/platform/mobile-platform.ts`: `createMobilePlatform({ secureStore,
+    openUrl })`: refresh token in `expo-secure-store` (null deletes);
+    `withLock` runs `fn`; no `onStorageChange`; `canSchedule: true`;
+    `openUrl` → `WebBrowser.openBrowserAsync` (Google sign-in will use
+    `openAuthSessionAsync` instead, step 4); `openEventStream` →
+    `readEventStream`.
+  - **Realtime transport decided: option (a).** In SDK 58 `expo/fetch` is
+    the global `fetch` on iOS/Android and streams, so the existing
+    `ApiRealtimeRepository` works unchanged. `@budget/api/event-stream`
+    (`readEventStream` + `createEventParser`) implements the
+    fetch-event-source contract on fetch + streams, tested under Node
+    (CRLF split across chunks, `retry:`, reopen on close, stop, abort).
+    No `react-native-sse`.
+  - `src/platform/mobile-preferences.ts`: `createMobilePreferences(store)`
+    over `expo-sqlite/kv-store`'s sync API.
+  - `src/composition.ts`: `EXPO_PUBLIC_API_URL` (default
+    `http://localhost:5222`), `oauthRedirectUrl` =
+    `Linking.createURL('auth/callback')`.
+  - Root layout: `QueryClientProvider` → `ServicesProvider` →
+    `AuthProvider`. `src/lib/query-client.ts` maps `AppState` to TanStack's
+    `focusManager` (foregrounding refetches stale queries).
+  - Mobile tests: plain Vitest under Node (`vitest.config.ts`, `@` alias),
+    native modules passed in as fakes (no `vi.mock`). jest-expo / RNTL not
+    added.
+  - Checks: 18/18 turbo tasks, prettier, fallow, `expo export` iOS + Android.
 - [ ] **4. Sign in (email)**
   - `(auth)/sign-in` screen: react-hook-form + `credentialsSchema` from
     `@budget/ledger/auth/auth.schema`, the same rules as the web form.

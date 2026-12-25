@@ -1,9 +1,10 @@
 // What the API layer needs from the device it runs on (ADR 0016). Each app
 // builds one and passes it to `createApiDataSource`: the web app in
 // apps/web/src/platform/web-platform.ts (localStorage, Web Locks, the
-// `storage` event, fetch-event-source), the mobile app with SecureStore and a
-// React Native SSE client. Nothing in this package touches a browser or native
-// global directly.
+// `storage` event, fetch-event-source), the mobile app in
+// apps/mobile/src/platform/mobile-platform.ts (SecureStore, and readEventStream
+// from ./event-stream over the streaming `expo/fetch`). Nothing in this
+// package touches a browser or native global directly.
 
 /** Durable key-value storage for the refresh token. */
 export interface TokenStorage {
